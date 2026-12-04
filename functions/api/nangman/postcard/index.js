@@ -1,9 +1,20 @@
 // POST /api/nangman/postcard — 재생형 엽서 만들기 (docs/nangman-postcard-share.md §3.1)
 import {
-  CANVAS, LIMITS, TTL_MS, error, json, randomToken, sha256Hex, keys,
+  CANVAS, LIMITS, TTL_MS, LONG_TTL_MS, longQuota, longTermEnabled, error, json, randomToken, sha256Hex, keys,
   validateMeta, jpegSize, readLimitedForm, ensureSchema, hasBindings,
   reserve, refusalReason, sweepExpired, parseOpensAt,
  } from "../../../../lib/nangman-postcard.js";
+import { stampAccount } from "../../../../lib/nangman-stamps.js";
+
+export async function onRequestGet({ request, env }) {
+  if (!hasBindings(env)) return error(503, "unavailable");
+  if (!longTermEnabled(env)) return json({ enabled: false });
+  const account = await stampAccount(request);
+  if (!account?.hash) return error(400, "long_account");
+  await ensureSchema(env.DB);
+  return json({ enabled: true, ...await longQuota(env.DB, account.hash, Date.now()) });
+}
+
 export async function onRequestPost({ request, env }) {
   if (!hasBindings(env)) return error(503, "unavailable");
 
@@ -28,6 +39,15 @@ export async function onRequestPost({ request, env }) {
   }
   const result = validateMeta(parsed);
   if (!result.ok) return error(result.code === "too_large" ? 413 : 400, result.code);
+  if (parsed.longTerm !== undefined && typeof parsed.longTerm !== "boolean") return error(400, "invalid");
+  const longTerm = parsed.longTerm === true;
+  let longAccount = null;
+  if (longTerm) {
+    if (!longTermEnabled(env)) return error(503, "long_unavailable");
+    const account = await stampAccount(request);
+    if (!account?.hash) return error(400, "long_account");
+    longAccount = account.hash;
+  }
   // An issued stamp's artwork is already baked into the uploaded background.
   // Keep only a catalog-safe identifier, never arbitrary user HTML or paths.
   const stamp = parsed.stamp == null ? null : parsed.stamp;
@@ -62,19 +82,21 @@ export async function onRequestPost({ request, env }) {
     ipHash,
     bytes: new TextEncoder().encode(metaJson).length + backgroundBytes.length,
     opensAt,
+    longAccount,
     // Viewable for TTL from the moment it opens.
-    expiresAt: (opensAt ?? now) + TTL_MS,
+    expiresAt: (opensAt ?? now) + (longTerm ? LONG_TTL_MS : TTL_MS),
   };
 
   // Rate limit + global caps checked and reserved in one atomic statement.
   // Stamps are artwork only. Free sending still uses the same atomic IP/storage caps.
   const reserved = await reserve(env, row, now);
   if (!reserved) {
+    if (longTerm && (await longQuota(env.DB, longAccount, now)).remaining === 0) return error(409, "long_limit");
     const reason = await refusalReason(env, ipHash, now);
     return error(reason === "rate_limited" ? 429 : 507, reason);
   }
 
-  const k = keys(idHash, opensAt != null);
+  const k = keys(idHash, opensAt != null, longTerm);
   try {
     await env.AUDIO.put(k.meta, metaJson, { httpMetadata: { contentType: "application/json" } });
     await env.AUDIO.put(k.background, backgroundBytes, { httpMetadata: { contentType: "image/jpeg" } });
@@ -92,6 +114,7 @@ export async function onRequestPost({ request, env }) {
       manageToken,
       url: `${origin}/nangman/postcard/?p=${token}`,
       expiresAt: new Date(row.expiresAt).toISOString(),
+      longTerm,
       ...(opensAt != null ? { opensAt: new Date(opensAt).toISOString() } : {}),
     },
     201
