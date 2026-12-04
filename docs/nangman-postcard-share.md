@@ -125,6 +125,7 @@ iOS 앱(`nangman-postcard-ios`), 서버(이 저장소 `functions/api/nangman/pos
 3. **최종 보장 — R2 수명 주기 규칙 (Cloudflare 대시보드 설정 필요)**: 요청이 전혀 없어도 지워지도록, `AUDIO` 바인딩 버킷에 다음 규칙을 둔다.
    - 대상 접두사 `nangman-postcard/`, **업로드 후 11일이 지나면 객체 삭제** (만료 10일 + 하루 여유. 기존 31일 규칙이 있으면 11일로 수정)
    - 대상 접두사 `nangman-postcard-sealed/`(특별 우표, §8), **업로드 후 377일이 지나면 객체 삭제** (최대 1년 잠금 + 개봉 후 10일 + 하루 여유)
+   - 대상 접두사 `nangman-postcard-long/`, **업로드 후 740일** (장기 보관 활성화 전 필수; 기본·예약 접두사 규칙과 중복되지 않게 설정)
    - 설정 위치: Cloudflare 대시보드 → R2 → (AUDIO에 연결된 버킷) → 설정 → 객체 수명 주기 규칙 → 규칙 추가
    - 이 규칙이 있어야 "10일 뒤 자동 삭제" 안내가 사실이 된다. **배포 전 필수.**
 
@@ -138,7 +139,9 @@ D1의 메타 행(토큰 해시·시각·크기만, 편지 내용 없음)은 "만
 - 재생 규칙은 stroke-format v1의 규칙 S·P·F와 같다. 골든 테스트로 앱과 같은 숫자를 낸다.
 - 취소·만료는 **링크를 새로 열 때** 적용된다. 이미 열어 둔 화면에 내려받은 엽서는 그 화면을 닫을 때까지 보인다.
 
-## 7. 우표 (무료·유료·테스트) 원장과 구매 검증
+## 7. 기존 우표 원장과 구매 검증 (레거시)
+
+**2026-12-04 변경:** 일반 및 예약 발송은 우표 차감 없음. 기존 구매 원장은 과거 결제 복구용으로 보존하고 신규 구매 안내는 비활성화한다. 아래 기존 발송 과금 규칙은 더 이상 적용하지 않는다. 장기 보관 신규 정책은 `docs/nangman-long-retention.md` 참조.
 
 계정: 앱이 키체인에 보관한 UUIDv4를 `x-nangman-stamp-account` 헤더로 보냄. 서버에는 SHA-256 해시만 저장.
 앱은 애플이 서명한 `AppTransaction`(StoreKit 2 `AppTransaction.shared`의 JWS)을 `x-nangman-app-transaction` 헤더로 보냄.
@@ -199,9 +202,9 @@ App Store Server Notifications **V2**. App Store Connect → 앱 정보 → App 
 
 - 만들기: `meta.opensAt`(ms 또는 ISO 8601)를 넣으면 예약 엽서. **보낸 시각 + 1시간 ~ + 366일**(앱 시계 차이 5분 허용), 범위 밖이면 400 `invalid_open_time` "도착 시간은 1시간 뒤부터 1년 안으로 정해 주세요."
   - `opensAt`은 D1 `nangman_postcards.opens_at`에만 저장(meta.json에 넣지 않음). 응답에 `opensAt` 추가
-  - 우표는 일반과 같이 1장(무료 출시 기간). 여러 장 차감은 결정 후
+  - 예약 개봉 자체는 무료. 장기 보관을 별도 선택할 때만 월 10건 중 1건 사용.
   - R2 경로 `nangman-postcard-sealed/<id>/…` — 11일 수명 규칙의 영향을 받지 않음
-- 보관: **개봉 시각부터 10일**. 만료·정리·전역 상한 모두 `COALESCE(opens_at, created_at)` 기준. 기존 행은 `opens_at` NULL = 일반
+- 보관: **개봉 시각부터 기본 10일**, 장기 보관 선택 시 365일. 만료·정리·전역 상한 모두 `COALESCE(opens_at, created_at)` 기준. 기존 행은 `opens_at` NULL = 일반
 - 개봉 전 (서버가 강제):
   - `GET /api/nangman/postcard/<token>` → `{format, version, sealed: true, from, opensAt, calendar, createdAt, expiresAt}` — **손글씨·배경 주소 없음**
   - `GET …/background` → 423 `sealed`

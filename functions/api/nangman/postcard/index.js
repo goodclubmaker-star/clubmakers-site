@@ -1,13 +1,19 @@
 // POST /api/nangman/postcard — 재생형 엽서 만들기 (docs/nangman-postcard-share.md §3.1)
 import {
-  CANVAS, LIMITS, TTL_MS, error, json, randomToken, sha256Hex, keys,
+  CANVAS, LIMITS, TTL_MS, LONG_TTL_MS, longQuota, longTermEnabled, error, json, randomToken, sha256Hex, keys,
   validateMeta, jpegSize, readLimitedForm, ensureSchema, hasBindings,
   reserve, refusalReason, sweepExpired, parseOpensAt,
  } from "../../../../lib/nangman-postcard.js";
-import {
-  stampAccount, ensureStampSchema, grantMonthly, stampBalance, reserveStamped, refundStamped, stampPolicy,
-} from "../../../../lib/nangman-stamps.js";
-import { mayUseTestStamps } from "../../../../lib/nangman-iap.js";
+import { stampAccount } from "../../../../lib/nangman-stamps.js";
+
+export async function onRequestGet({ request, env }) {
+  if (!hasBindings(env)) return error(503, "unavailable");
+  if (!longTermEnabled(env)) return json({ enabled: false });
+  const account = await stampAccount(request);
+  if (!account?.hash) return error(400, "long_account");
+  await ensureSchema(env.DB);
+  return json({ enabled: true, ...await longQuota(env.DB, account.hash, Date.now()) });
+}
 
 export async function onRequestPost({ request, env }) {
   if (!hasBindings(env)) return error(503, "unavailable");
@@ -33,15 +39,15 @@ export async function onRequestPost({ request, env }) {
   }
   const result = validateMeta(parsed);
   if (!result.ok) return error(result.code === "too_large" ? 413 : 400, result.code);
-  const account = await stampAccount(request);
-  if (account?.invalid) return error(400, "invalid");
-  if (!account && stampPolicy(env).requireAccount) {
-    // Old app versions without a stamp account could otherwise send for free.
-    return json({ code: "update_required", error: "낭만엽서를 최신 버전으로 업데이트한 뒤 다시 보내 주세요." }, 426);
+  if (parsed.longTerm !== undefined && typeof parsed.longTerm !== "boolean") return error(400, "invalid");
+  const longTerm = parsed.longTerm === true;
+  let longAccount = null;
+  if (longTerm) {
+    if (!longTermEnabled(env)) return error(503, "long_unavailable");
+    const account = await stampAccount(request);
+    if (!account?.hash) return error(400, "long_account");
+    longAccount = account.hash;
   }
-  // Test stamps: test servers only, and only for Apple-verified Sandbox builds.
-  const sandbox = await mayUseTestStamps(request, env);
-
   // An issued stamp's artwork is already baked into the uploaded background.
   // Keep only a catalog-safe identifier, never arbitrary user HTML or paths.
   const stamp = parsed.stamp == null ? null : parsed.stamp;
@@ -61,10 +67,6 @@ export async function onRequestPost({ request, env }) {
 
   await ensureSchema(env.DB);
   const now = Date.now();
-  if (account?.hash) {
-    await ensureStampSchema(env.DB);
-    await grantMonthly(env.DB, account.hash, now, env);
-  }
   // Delete expired content as we go (the R2 lifecycle rule is the backstop).
   await sweepExpired(env, now).catch(() => 0);
 
@@ -80,39 +82,28 @@ export async function onRequestPost({ request, env }) {
     ipHash,
     bytes: new TextEncoder().encode(metaJson).length + backgroundBytes.length,
     opensAt,
+    longAccount,
     // Viewable for TTL from the moment it opens.
-    expiresAt: (opensAt ?? now) + TTL_MS,
+    expiresAt: (opensAt ?? now) + (longTerm ? LONG_TTL_MS : TTL_MS),
   };
 
   // Rate limit + global caps checked and reserved in one atomic statement.
-  const reserved = account?.hash
-    ? await reserveStamped(env, row, account.hash, now, { sandbox })
-    : await reserve(env, row, now);
+  // Stamps are artwork only. Free sending still uses the same atomic IP/storage caps.
+  const reserved = await reserve(env, row, now);
   if (!reserved) {
-    const wallet = account?.hash ? await stampBalance(env.DB, account.hash, now, env) : null;
-    if (wallet && wallet.balance + (sandbox ? wallet.testBalance : 0) === 0) {
-      // The hint must match what the wallet can actually offer right now.
-      const error = wallet.canGetBonus
-        ? "무료 우표를 다 사용했어요. 우표함에서 출시 기념 우표를 더 받아 주세요."
-        : "우표를 다 사용했어요. 다음 달 1일에 무료 우표가 다시 들어와요.";
-      return json({ code: "out_of_stamps", error }, 409);
-    }
+    if (longTerm && (await longQuota(env.DB, longAccount, now)).remaining === 0) return error(409, "long_limit");
     const reason = await refusalReason(env, ipHash, now);
     return error(reason === "rate_limited" ? 429 : 507, reason);
   }
 
-  const k = keys(idHash, opensAt != null);
+  const k = keys(idHash, opensAt != null, longTerm);
   try {
     await env.AUDIO.put(k.meta, metaJson, { httpMetadata: { contentType: "application/json" } });
     await env.AUDIO.put(k.background, backgroundBytes, { httpMetadata: { contentType: "image/jpeg" } });
   } catch {
     // No orphans: remove whatever was written and release the reservation.
     await env.AUDIO.delete([k.meta, k.background]).catch(() => {});
-    if (account?.hash) {
-      await refundStamped(env, idHash, now).catch(() => {});
-    } else {
-      await env.DB.prepare("DELETE FROM nangman_postcards WHERE id_hash = ?1").bind(idHash).run().catch(() => {});
-    }
+    await env.DB.prepare("DELETE FROM nangman_postcards WHERE id_hash = ?1").bind(idHash).run().catch(() => {});
     return error(503, "unavailable");
   }
 
@@ -123,6 +114,7 @@ export async function onRequestPost({ request, env }) {
       manageToken,
       url: `${origin}/nangman/postcard/?p=${token}`,
       expiresAt: new Date(row.expiresAt).toISOString(),
+      longTerm,
       ...(opensAt != null ? { opensAt: new Date(opensAt).toISOString() } : {}),
     },
     201

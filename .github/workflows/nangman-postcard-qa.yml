@@ -1,0 +1,23 @@
+name: Nangman Postcard QA
+on:
+  push:
+    branches: [gpt/nangman-postcard-free-postage]
+  pull_request:
+    paths:
+      - 'lib/nangman-*.js'
+      - 'functions/api/nangman/**'
+      - 'public/nangman/postcard/**'
+      - 'scripts/nangman-postcard/**'
+      - '.github/workflows/nangman-postcard-qa.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Postcard regression
+        run: node --test scripts/nangman-postcard/*.test.mjs

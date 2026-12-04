@@ -9,7 +9,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 
 const ERRORS = {
   not_found: ["엽서를 찾을 수 없어요", "링크 주소가 끝까지 복사됐는지 확인해 주세요."],
-  expired: ["보관 기간이 종료된 엽서입니다", "엽서는 보낸 날부터 10일 동안 볼 수 있어요. 보낸 분께 다시 보내 달라고 해 주세요."],
+  expired: ["보관 기간이 종료된 엽서입니다", "설정된 보관 기간이 끝났어요. 보낸 분께 다시 보내 달라고 해 주세요."],
   revoked: ["보낸 분이 공유를 취소한 엽서예요", "이 링크로는 더 이상 엽서를 볼 수 없어요."],
   unsupported: ["새 버전 앱으로 쓴 엽서예요", "이 페이지가 아직 이 엽서를 재생하지 못해요. 잠시 후 다시 열어 주세요."],
   network: ["엽서를 불러오지 못했어요", "인터넷 연결을 확인하고 다시 불러와 주세요."],
@@ -266,7 +266,7 @@ function finish() {
 function startPlayer() {
   $("fromLine").textContent = postcard.from ? `${postcard.from}님의 손글씨` : "";
   if (postcard.expiresAt && !Number.isNaN(postcard.expiresAt.getTime())) {
-    const day = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" }).format(postcard.expiresAt);
+    const day = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" }).format(postcard.expiresAt);
     $("note").textContent = `이 엽서는 ${day}까지 볼 수 있어요.`;
   }
   view("player");

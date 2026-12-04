@@ -56,10 +56,10 @@ export async function onRequestDelete({ request, params, env }) {
   await ensureSchema(env.DB);
   const idHash = await sha256Hex(token);
   const row = await env.DB.prepare(
-    "SELECT manage_hash, revoked_at FROM nangman_postcards WHERE id_hash = ?1"
+    "SELECT manage_hash, revoked_at, long_account FROM nangman_postcards WHERE id_hash = ?1"
   ).bind(idHash).first();
   if (!row) return error(404, "not_found");
   if (row.manage_hash !== (await sha256Hex(manageToken))) return error(401, "unauthorized");
-  if (!row.revoked_at) await purge(env, idHash, Date.now(), "revoked_at");
+  if (!row.revoked_at) await purge(env, idHash, Date.now(), "revoked_at", Boolean(row.long_account));
   return json({ revoked: true });
 }
