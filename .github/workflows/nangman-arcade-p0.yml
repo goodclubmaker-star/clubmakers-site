@@ -1,0 +1,64 @@
+name: Nangman Arcade P0 upstream evaluation
+on:
+  push:
+    branches: [gpt/nangman-arcade-p0-20261214]
+    paths: ['.github/workflows/nangman-arcade-p0.yml', 'docs/nangman-arcade-p0.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  open-party-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Hartwich/Open-Party-Lab
+          ref: 94c4d32751bb61507cd78975209ec9e1ec07e5b1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked platform dependencies
+        run: npm ci
+      - name: Checkout pinned Tap Race
+        run: |
+          mkdir -p local-games
+          git clone https://github.com/Hartwich/tap-race.git local-games/tap-race
+          git -C local-games/tap-race checkout --detach e6e0a49f9cc7b5baec9fb4d0f4dd1b806c5efb6d
+      - name: Build and typecheck platform
+        run: npm run verify
+      - name: Session recovery and state delivery
+        run: npm run test:connections
+      - name: Smoke test real Socket.IO round
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run dev:server > /tmp/arcade-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/arcade-server.log' EXIT
+          for i in $(seq 1 90); do
+            if curl --silent --max-time 2 http://127.0.0.1:3000/ > /dev/null; then break; fi
+            sleep 2
+          done
+          URL=http://127.0.0.1:3000 npm run smoke:round
+  air-jam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: vucinatim/air-jam
+          ref: f4dd579368b9159a342ad8aa5b43d2e56ccb47bc
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.9.0
+          run_install: false
+      - name: Install locked workspace
+        run: pnpm install --frozen-lockfile
+      - name: Real server lifecycle and routing security tests
+        run: pnpm smoke:server
