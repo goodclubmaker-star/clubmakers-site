@@ -1,7 +1,7 @@
 // Original short synthesized cues. Game clocks and scores remain server-authoritative.
 import type { HostSocketClient, HostAppState } from "./hostSocketClient.js";
 import { readHostSoundEffectsVolume } from "./audioVolume.js";
-export type Cue = "tick" | "start" | "finish" | "milestone" | "reveal" | "advance";
+export type Cue = "tick" | "start" | "finish" | "milestone" | "reveal" | "advance" | "goal";
 export type CueInput = {key:string;gameId:string;phase:string;remainingMs:number|null;active:boolean};
 const quiet = new Set(["nangman-reaction","nangman-ten","nangman-memory"]);
 export function createCueTracker(){
@@ -14,7 +14,7 @@ export function createCueTracker(){
   // Only one finish cue per round, even as result/scoreboard/finished follow one another.
   if(["locked","result","scoreboard","finished"].includes(phase)){
    if(finished)return null;finished=true;
-   return !changed&&["playing","countdown","round_intro"].includes(previous)?"finish":null;
+   return s.gameId!=="drift-racer"&&!changed&&["playing","countdown","round_intro"].includes(previous)?"finish":null;
   }
   if(quiet.has(s.gameId))return null;
   // Preserve existing third-party effects: enhance our games and the original tap race only.
@@ -51,11 +51,60 @@ export function createGameplayCueTracker(){
   return cue;
  };
 }
+// Native game events are read-only: no change to physics, controls or scores.
+type NativeEffect={kind:"goal"|"boost"|"hit"|"lap"|"finish";label:string;name:string};
+export function createNativeEffectTracker(){
+ let key="",seq=-1,scores:Record<string,number>={},lastAt=-Infinity;
+ return (input:{key:string;gameId:string;phase:string;active:boolean;state:unknown;now:number}):NativeEffect|null=>{
+  if(!input.active||!["air-hockey","drift-racer"].includes(input.gameId)||!input.state){key="";return null}
+  const state=input.state as {scoresByPlayer?:Record<string,number>;paddles?:Record<string,{name:string}>;racers?:{playerId:string;name:string;isBot?:boolean}[];events?:{seq:number;kind:string;playerId:string;targetId?:string}[]};
+  const events=(state.events??[]).filter(e=>Number.isSafeInteger(e.seq));
+  const high=Math.max(seq,...events.map(e=>e.seq));
+  const currentScores=state.scoresByPlayer??{};
+  if(key!==input.key){key=input.key;seq=Math.max(-1,...events.map(e=>e.seq));scores={...currentScores};lastAt=-Infinity;return null}
+  if(!["playing","locked"].includes(input.phase)){seq=high;scores={...currentScores};return null}
+  let effect:NativeEffect|null=null;
+  if(input.gameId==="air-hockey"){
+   const id=Object.keys(currentScores).find(id=>currentScores[id]>(scores[id]??0));
+   if(id)effect={kind:"goal",label:"GOAL!",name:state.paddles?.[id]?.name??""};
+  }else{
+   const labels:Record<string,{kind:NativeEffect["kind"];label:string;priority:number}>={
+    finish:{kind:"finish",label:"FINISH!",priority:5},final_lap:{kind:"lap",label:"FINAL LAP",priority:4},
+    item_hit:{kind:"hit",label:"HIT!",priority:3},blue_shell:{kind:"hit",label:"IMPACT!",priority:3},lightning:{kind:"hit",label:"LIGHTNING!",priority:3},
+    rocket_start:{kind:"boost",label:"ROCKET START",priority:2},mini_turbo:{kind:"boost",label:"TURBO!",priority:2},boost_pad:{kind:"boost",label:"BOOST!",priority:2},trick:{kind:"boost",label:"TRICK!",priority:2},
+    lap:{kind:"lap",label:"LAP COMPLETE",priority:1}
+   };
+   const fresh=events.filter(e=>e.seq>seq&&labels[e.kind]&&state.racers?.some(r=>r.playerId===e.playerId&&!r.isBot));
+   fresh.sort((a,b)=>labels[b.kind].priority-labels[a.kind].priority||b.seq-a.seq);
+   const e=fresh[0];if(e){const meta=labels[e.kind];effect={kind:meta.kind,label:meta.label,name:state.racers?.find(r=>r.playerId===e.playerId)?.name??""}}
+  }
+  seq=high;scores={...currentScores};
+  if(!effect)return null;
+  if(input.now-lastAt<550&&effect.kind!=="goal"&&effect.kind!=="finish")return null;
+  lastAt=input.now;return effect;
+ };
+}
 export function mountNangmanCues(client:HostSocketClient):()=>void{
  let context:AudioContext|null=null;
  let state:HostAppState=client.getState();
  const tracker=createCueTracker();
  const gameplay=createGameplayCueTracker();
+ const native=createNativeEffectTracker();
+ const overlay=document.createElement("div");
+ overlay.id="na-native-effect";overlay.hidden=true;overlay.setAttribute("aria-hidden","true");
+ overlay.style.cssText="position:fixed;z-index:1000;bottom:10%;left:50%;transform:translateX(-50%);max-width:75vw;pointer-events:none;text-align:center;border:2px solid #f7cf7b;border-radius:18px;padding:12px 28px;background:#102432ed;color:#fff4d2;box-shadow:0 8px 34px #0006;font:900 clamp(24px,4vw,64px) system-ui;letter-spacing:.04em";
+ const label=document.createElement("div"),name=document.createElement("div");
+ name.style.cssText="font:700 clamp(14px,1.6vw,24px) system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f9dfab";
+ overlay.append(label,name);document.body.append(overlay);
+ let effectTimer=0;
+ const clearEffect=()=>{clearTimeout(effectTimer);overlay.hidden=true;overlay.getAnimations().forEach(a=>a.cancel())};
+ function showEffect(e:NativeEffect){
+  clearEffect();overlay.dataset.effect=e.kind;label.textContent=e.label;name.textContent=e.name;
+  overlay.style.borderColor=e.kind==="hit"?"#ff9e72":e.kind==="boost"?"#72e6e2":"#f7cf7b";
+  overlay.hidden=false;
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)overlay.animate([{opacity:0,transform:"translateX(-50%) translateY(12px)"},{opacity:1,transform:"translateX(-50%) translateY(0)"}],{duration:180,easing:"ease-out"});
+  effectTimer=window.setTimeout(clearEffect,e.kind==="goal"||e.kind==="finish"?1350:900);
+ }
  const voices=new Set<OscillatorNode>();
  const stop=()=>{for(const voice of voices){try{voice.stop()}catch{}}voices.clear()};
  const unlock=()=>{
@@ -75,6 +124,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
    cue==="milestone"?[[659.25,0,.08,.055],[987.77,.065,.14,.045]]:
    cue==="reveal"?[[440,0,.10,.04],[554.37,.08,.10,.04],[659.25,.16,.16,.045]]:
    cue==="advance"?[[523.25,0,.085,.045],[698.46,.07,.13,.045]]:
+   cue==="goal"?[[392,0,.16,.075],[587.33,.08,.18,.075],[783.99,.16,.28,.07],[293.66,.16,.28,.04],[987.77,.25,.28,.04]]:
    [[523.25,0,.15,.065],[659.25,.12,.15,.065],[783.99,.24,.24,.065],
     [261.63,.0,.32,.045],[392,.0,.32,.027],[329.63,.0,.32,.025],
     [196,.24,.29,.04],[493.88,.24,.29,.03],[698.46,.24,.29,.03],
@@ -90,15 +140,19 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  }
  function sync(){
   const room=state.room,r=room?.currentRound;
-  if(!state.connected||!r||room?.pausedBy||document.hidden){gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
+  if(!state.connected||!r||room?.pausedBy||document.hidden){clearEffect();native({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
   const remaining=r.phaseEndsAt===null?null:Math.max(0,r.phaseEndsAt-client.getServerTime());
   const cue=tracker({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,remainingMs:remaining,active:true});
   const actionCue=gameplay({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:state.game?.gameId===r.gameId&&state.game.roundNumber===r.roundNumber?state.game.state:null,now:performance.now()});
-  if(cue)play(cue);else if(actionCue)play(actionCue);
+  const snapshot=state.game?.gameId===r.gameId&&state.game.roundNumber===r.roundNumber?state.game.state:null;
+  const effect=native({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:snapshot,now:performance.now()});
+  if(!["air-hockey","drift-racer"].includes(r.gameId)||!["playing","locked"].includes(r.phase))clearEffect();
+  if(effect)showEffect(effect);
+  if(cue)play(cue);else if(effect?.kind==="goal")play("goal");else if(actionCue)play(actionCue);
  }
  const unsub=client.subscribe(s=>{state=s;sync()});
  const timer=window.setInterval(sync,100);
- const hide=()=>{if(document.hidden)stop()};
+ const hide=()=>{if(document.hidden){stop();clearEffect()}};
  document.addEventListener("visibilitychange",hide);
- return()=>{unsub();clearInterval(timer);stop();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
+ return()=>{unsub();clearInterval(timer);stop();clearEffect();overlay.remove();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
 }
