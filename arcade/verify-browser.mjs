@@ -118,8 +118,9 @@ try{
 
  await host.locator("#na-ceremony .na-ceremony-name").waitFor({timeout:10000});
  assert.match(await host.locator("#na-ceremony .na-ceremony-name").innerText(),/^QA-(chromium|webkit)$/);
- assert.equal(await host.locator("#na-ceremony article[data-winner]").count(),1);
- assert.equal(await host.locator("#na-ceremony article").count(),2);
+ assert.equal(await host.locator("#na-ceremony .na-ceremony-grid").first().locator("article[data-winner]").count(),1);
+ assert.equal(await host.locator("#na-ceremony .na-ceremony-grid").first().locator("article").count(),2);
+ assert.equal(await host.locator("#na-ceremony [data-overall-ranking] article").count(),2);
  await host.screenshot({path:artifacts+"/tournament-champion.png"});
  await host.emulateMedia({reducedMotion:"reduce"});
  await host.locator("#na-ceremony [data-celebrate]").click();
