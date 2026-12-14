@@ -1,0 +1,13 @@
+FROM node:22-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/nangman-arcade
+RUN git clone https://github.com/Hartwich/Open-Party-Lab.git . && git checkout --detach 94c4d32751bb61507cd78975209ec9e1ec07e5b1 && npm ci
+RUN mkdir -p local-games && git clone https://github.com/Hartwich/tap-race.git local-games/tap-race && git -C local-games/tap-race checkout --detach e6e0a49f9cc7b5baec9fb4d0f4dd1b806c5efb6d && git clone https://github.com/Hartwich/light-trails.git local-games/light-trails && git -C local-games/light-trails checkout --detach 631c878dccc9d2a6c9b7545aebb8ee02aca0200a
+RUN npm run build:hosted && chown -R node:node /opt/nangman-arcade
+COPY --chown=node:node start.sh /usr/local/bin/nangman-start
+RUN chmod 755 /usr/local/bin/nangman-start
+USER node
+ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 OPEN_PARTY_LAB_WEB_ROOT=artifacts/hosted/web
+EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+CMD ["/usr/local/bin/nangman-start"]

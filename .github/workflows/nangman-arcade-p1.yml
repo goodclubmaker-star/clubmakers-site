@@ -1,0 +1,45 @@
+name: Nangman Arcade P1 hosted runtime
+on:
+  push:
+    branches: [gpt/nangman-arcade-p0-20261214]
+    paths: ['arcade/**', '.github/workflows/nangman-arcade-p1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hosted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build actual game server and browser bundle
+        run: docker build -t nangman-arcade:ci arcade
+      - name: Require explicit public controller origin
+        run: |
+          if docker run --rm nangman-arcade:ci; then
+            echo "Missing-origin check failed"
+            exit 1
+          fi
+      - name: Launch isolated hosted runtime
+        run: |
+          docker run -d --name nangman-ci -p 127.0.0.1:3000:3000 -e PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3000/controller nangman-arcade:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/health; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Verify TV and phone HTTP assets
+        run: python3 arcade/verify-hosted.py http://127.0.0.1:3000
+      - name: Verify QR URL and game catalog over real sockets
+        run: |
+          docker exec -i nangman-ci node --input-type=module < arcade/verify-qr.mjs
+      - name: Replay full rounds on packaged server
+        run: docker exec nangman-ci npm run smoke:round
+      - name: Server logs
+        if: always()
+        run: docker logs nangman-ci || true
+      - name: Stop runtime
+        if: always()
+        run: docker rm -f nangman-ci || true

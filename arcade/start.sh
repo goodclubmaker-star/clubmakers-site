@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# Explicit origin prevents QR codes pointing to an inaccessible Docker IP.
+: "${PUBLIC_CONTROLLER_ORIGIN:?Set PUBLIC_CONTROLLER_ORIGIN to the browser-accessible URL ending in /controller}"
+node --input-type=module -e 'const u=new URL(process.env.PUBLIC_CONTROLLER_ORIGIN); if(!["http:","https:"].includes(u.protocol)||u.pathname.replace(/\/$/,"")!=="/controller"||u.username||u.password||u.search||u.hash) throw Error("Invalid controller origin")'
+exec node apps/server/dist/main.js
