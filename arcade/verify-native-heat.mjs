@@ -16,7 +16,7 @@ for(const [game,gameName,n,code] of [["air-hockey","3D 에어하키",2,"QA18"],[
  const entrants=Array.from({length:n},(_,i)=>({id:"parent-"+i,name:"Same name"}));
  const parent={code,players:new Map(entrants.map((p,i)=>[p.id,{...p,deviceId:"device-"+i,connected:true}]))};
  const t=await request(code,{action:"create",game:gameName,size:n,players:entrants,revision:0});
- const match=t.stages[0].matches[0],input=parseBoundHeat("NANGMAN HEAT:"+game+":"+code+":"+t.revision+":"+match.id);
+ const match=t.stages[0].matches[0],input=parseBoundHeat("NANGMAN HEAT:"+game+":"+code+":"+t.revision+":"+match.id+":"+t.instance);
  assert.ok(input);assert.equal(prepareBinding(parent,{...input,revision:0}),undefined);
  const binding=prepareBinding(parent,input);assert.ok(binding);
  const room={code:"HEAT",players:new Map(),currentRound:null};
@@ -34,6 +34,10 @@ for(const [game,gameName,n,code] of [["air-hockey","3D 에어하키",2,"QA18"],[
  assert.deepEqual(final.standings.map(x=>x.player.id),Array.from({length:n},(_,i)=>"parent-"+(n-1-i)));
  assert.equal(final.revision,t.revision+1);
  await request(code,{action:"reset",revision:final.revision});
+ assert.equal(collectHeat(room),false);
+ const replacement=await request(code,{action:"create",game:gameName,size:n,players:entrants,revision:0});
+ assert.notEqual(replacement.instance,t.instance);
+ assert.equal(prepareBinding(parent,input),undefined);
  assert.equal(collectHeat(room),false);
 }
 console.log("PASS bound native finish fixtures: device mapping, excluded bots, committed result only, exact ranking and duplicate/reset protection");
