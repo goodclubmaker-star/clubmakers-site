@@ -175,3 +175,21 @@ patch(catalogPath,'if(details.open&&!document.hidden)void request()','if((detail
 patch("apps/host/src/app/nangmanCeremony.ts",'winner:string|null;bye:boolean};','winner:string|null;bye:boolean;ranking:string[]};');
 patch("apps/host/src/app/nangmanCeremony.ts",'champion:Person|null};','champion:Person|null;standings:{player:Person;rank:number;stage:number;place:number}[]};');
 patch("apps/host/src/app/nangmanCeremony.ts",'content.append(grid);celebrate();return;',`content.append(grid);const ranks=el("div","","na-ceremony-grid");ranks.dataset.overallRanking="true";for(const row of next.standings){const card=el("article",row.rank+"위 · "+row.player.name);if(row.rank===1)card.dataset.winner="true";ranks.append(card)}content.append(el("h2","종합 순위"),ranks,el("p","같은 단계·같은 조 순위는 공동 순위","na-ceremony-sub"));celebrate();return;`);
+
+ // P13: support dense 10–15-person ladder displays without changing race rules.
+ const tapStage="local-games/tap-race/src/host/RaceStage.ts";
+ patch(tapStage,'"#b58a5d"];','"#b58a5d", "#d04d40", "#327a95", "#7368b5", "#9b9f36", "#ca70a3", "#498c62", "#d6c58c"];');
+ const tapHost="local-games/tap-race/src/host/index.ts";
+ patch(tapHost,'      ids = racers.map(({ id }) => id);','      ids = racers.map(({ id }) => id);\n      view.dataset.laneCount=String(ids.length);\n      view.dataset.dense=String(ids.length>=9);');
+ patch(tapHost,'        const name = element("strong", "");','        const name = element("strong", "");\n        label.setAttribute("data-lane-index",String(index+1));');
+ patch(tapHost,'      setText(lane.name, names.get(id) ?? id);','      setText(lane.name, names.get(id) ?? id);\n      lane.label.title=(names.get(id)??id)+" · "+count+" / "+target;');
+ const tapStyle="local-games/tap-race/src/host/hostStyle.ts";
+ patch(tapStyle,'@media (prefers-reduced-motion: reduce) { .tr-fallback-racer { transition: none; } }',`@media (prefers-reduced-motion: reduce) { .tr-fallback-racer { transition: none; } }
+ .tr-stage[data-dense="true"] .tr-label{width:calc(100% - 4px);max-width:calc(100% - 4px);flex-wrap:wrap;gap:3px;padding:4px 2px;font-size:clamp(9px,1vw,17px);border-radius:7px}
+ .tr-stage[data-dense="true"] .tr-label strong{max-width:calc(100% - 12px);min-width:0}
+ .tr-stage[data-dense="true"] .tr-count{width:100%;text-align:center;font-size:clamp(9px,.9vw,15px)}
+ .tr-stage[data-dense="true"] .tr-label::before{width:7px;height:7px}
+ .tr-stage[data-dense="true"] .tr-heading h1{font-size:clamp(30px,4.5vw,75px)}
+ .tr-stage[data-dense="true"] .tr-fallback-racer{max-width:90%}
+ `);
+ 
