@@ -69,9 +69,25 @@ try{
  await remote.locator("#na-remote .na-remote-status").first().filter({hasText:"● 연결됨"}).waitFor({timeout:15000});
  await remote.locator("#na-remote select").selectOption("tap-race");
  await host.locator(".na-setup-player-range").waitFor({state:"visible"});
+ await remote.waitForTimeout(500);
  await remote.locator('[data-op="menu"]').click();
  await host.locator('[data-game-id="tap-race"]').waitFor({state:"visible"});
  assert.equal(await host.locator(".opl-player-name").count(),2);
+ // Both authenticated surfaces see the same tournament and retain both lobby players.
+ await remote.locator("#na-tournament > summary").click();
+ await remote.locator('#na-tournament input[name="game"]').fill("QA 카트 경주");
+ await remote.locator('#na-tournament select[name="size"]').selectOption("2");
+ await remote.getByRole("button",{name:"자동 조 편성",exact:true}).click();
+ await remote.locator("#na-tournament [data-current]").waitFor();
+ await host.locator("#na-remote > details > summary").click();
+ await host.locator("#na-tournament > summary").click();
+ await host.locator("#na-tournament [data-current]").waitFor();
+ assert.equal(await host.locator("#na-tournament [data-current] button").count(),2);
+ remote.once("dialog",dialog=>dialog.accept());
+ await remote.locator("#na-tournament [data-current] button").first().click();
+ await host.locator("#na-tournament [data-champion]").waitFor({timeout:10000});
+ await host.screenshot({path:artifacts+"/tournament-champion.png"});
+ await host.locator("#na-remote > details > summary").click();
  await remote.screenshot({path:artifacts+"/admin-phone-remote.png"});
  await rc.close();
  await host.locator('[data-game-id="tap-race"]').click();
