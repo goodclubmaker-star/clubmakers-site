@@ -78,6 +78,7 @@ jobs:
         run: |
           docker exec -i nangman-ci node --input-type=module < arcade/verify-cues.mjs
           docker exec nangman-ci node scripts/check-host-audio.mjs
+          docker exec -i nangman-ci node --input-type=module < arcade/verify-harmony.mjs
       - name: Install isolated browser QA dependencies
         run: |
           mkdir -p "$RUNNER_TEMP/nangman-browser"

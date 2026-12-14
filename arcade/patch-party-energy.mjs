@@ -7,7 +7,7 @@ patch(music,'const manifestProfiles = new Map<string, MusicProfile>();',[
 'const manifestProfiles = new Map<string, MusicProfile>();',
 '// Fixed shared profiles bound the browser audio-buffer cache to eight short loops.',
 'const partyProfile = (template: MusicTemplate, bpm: number, rootMidi: number, masterGain: number, leadPattern: Array<number | null>, progression: number[], kick: number[], snare: number[]): MusicProfile => ({',
-'  ...createProfile(template, {bpm, rootMidi, masterGain}), bars: 8, leadPattern, barProgression: progression, kickPattern: kick, snarePattern: snare, crossfadeSeconds: .22',
+'  ...createProfile(template, {bpm, rootMidi, masterGain}), bars: 8, leadPattern, barProgression: progression, kickPattern: kick, snarePattern: snare, crossfadeSeconds: .22, harmony: progression.includes(3) ? "minor" : "major"',
 '});',
 'const fourOnFloor = [1,0,0,0,.92,0,0,0,1,0,.35,0,.92,0,0,0];',
 'const backbeat = [0,0,0,0,.8,0,0,0,0,0,0,0,.9,0,.12,.22];',
@@ -67,3 +67,30 @@ patch(shell,'      case "show-catalog":',[
 const bootstrap="apps/host/src/app/appBootstrap.ts";
 patch(bootstrap,'import { mountBackgroundMusic }','import { mountNangmanCues } from "./nangmanCues.js";\nimport { mountBackgroundMusic }');
 patch(bootstrap,'  mountBackgroundMusic(hostClient);','  mountBackgroundMusic(hostClient);\n  mountNangmanCues(hostClient);');
+
+patch(music,'import { resolveGameAudioTrack }','import { chordVoicing, scaleLead, bassNote, type HarmonyMode } from "./nangmanHarmony.js";\nimport { resolveGameAudioTrack }');
+patch(music,'  crossfadeSeconds?: number;','  crossfadeSeconds?: number;\n  harmony?: HarmonyMode;');
+patch(music,'    for (let beatIndex = 0; beatIndex < profile.padPattern.length; beatIndex += 1) {',[
+'    if (profile.harmony) {',
+'      const voicing = chordVoicing(profile.harmony, barOffset);',
+'      // Stereo chord bed, two brass-like accents, and light arpeggio. Bass stays centered.',
+'      for (let i = 0; i < voicing.length; i++) {',
+'        const note = profile.rootMidi + barOffset + voicing[i];',
+'        scheduleTone(context, masterGain, {time:barIndex*4*beatDuration,duration:beatDuration*3.92,frequency:midiToFrequency(note),wave:"triangle",gain:.031,lowpassHz:2200,pan:(i-1.5)*.30,attack:.08,release:.19});',
+'        if (isVariationSection) for (const beat of [1,3]) {',
+'          scheduleTone(context,masterGain,{time:(barIndex*4+beat)*beatDuration,duration:beatDuration*.62,frequency:midiToFrequency(note),wave:"sawtooth",gain:.014,lowpassHz:1550,pan:(i-1.5)*.24,attack:.018,release:.10});',
+'        }',
+'      }',
+'      for (let step=2;step<16;step+=4) {',
+'        const note=profile.rootMidi+barOffset+voicing[(step/4|0)%voicing.length]+12;',
+'        scheduleTone(context,masterGain,{time:(barIndex*16+step)*stepDuration,duration:stepDuration*1.6,frequency:midiToFrequency(note),wave:"sine",gain:.026,lowpassHz:3000,pan:step%8===2?-.5:.5,attack:.008,release:.07});',
+'      }',
+'      continue;',
+'    }',
+'    for (let beatIndex = 0; beatIndex < profile.padPattern.length; beatIndex += 1) {'
+].join("\n"));
+patch(music,'        frequency: midiToFrequency(profile.rootMidi - 12 + barOffset + bassOffset),','        frequency: midiToFrequency(profile.rootMidi - 12 + barOffset + (profile.harmony ? bassNote(stepInBar,bassOffset) : bassOffset)),');
+patch(music,'        frequency: midiToFrequency(profile.rootMidi + 12 + barOffset + leadOffset + leadLift),','        frequency: midiToFrequency(profile.rootMidi + 12 + barOffset + (profile.harmony ? scaleLead(profile.harmony,barOffset,leadOffset) : leadOffset) + leadLift),');
+patch(music,'        gain: profile.leadGain * leadGainMultiplier,','        gain: profile.leadGain * leadGainMultiplier * (profile.harmony ? .83 : 1),');
+// Export actual production renderer only for a local offline-audio QA module, no global browser hook.
+patch(music,'async function renderTrackLoop(profile: MusicProfile): Promise<AudioBuffer> {','async function renderTrackLoop(profile: MusicProfile): Promise<AudioBuffer> {');

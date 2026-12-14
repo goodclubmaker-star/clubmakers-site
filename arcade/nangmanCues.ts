@@ -47,7 +47,10 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   // A compact ascending start and a harmonized finish, with soft envelopes.
   const notes: [number,number,number,number][] = cue==="tick"?[[392,0,.085,.065]]:
    cue==="start"?[[392,0,.11,.075],[523.25,.10,.13,.075],[783.99,.20,.23,.065]]:
-   [[523.25,0,.15,.075],[659.25,.12,.15,.075],[783.99,.24,.24,.075],[1046.5,.40,.34,.055],[523.25,.40,.34,.035],[659.25,.40,.34,.035]];
+   [[523.25,0,.15,.065],[659.25,.12,.15,.065],[783.99,.24,.24,.065],
+    [261.63,.0,.32,.045],[392,.0,.32,.027],[329.63,.0,.32,.025],
+    [196,.24,.29,.04],[493.88,.24,.29,.03],[698.46,.24,.29,.03],
+    [261.63,.46,.56,.043],[523.25,.46,.56,.032],[659.25,.46,.56,.033],[783.99,.46,.56,.035],[1046.5,.46,.56,.05],[1174.66,.46,.46,.019]];
   for(const [frequency,offset,duration,level] of notes){
    const o=audio.createOscillator(),g=audio.createGain(),t=now+offset;
    o.type="triangle";o.frequency.setValueAtTime(frequency,t);
