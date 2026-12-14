@@ -26,7 +26,17 @@ try{
  const heat=host.locator('[data-arcade-action="fire"] [data-heat]');
  await heat.waitFor();
  await host.evaluate(()=>{window.__qaFireCard=document.querySelector('[data-arcade-action="fire"] article')});
- for(let i=1;i<=20;i++){
+ // Use synthetic browser motion events to verify the production control adapter, not a physical sensor test.
+ await phone.getByRole("button",{name:"흔들기 조작 켜기",exact:true}).tap();
+ await phone.locator('[data-motion-kind="shake"][data-motion-enabled="true"]').waitFor();
+ for(let i=1;i<=4;i++){
+  await phone.evaluate(x=>{const e=new Event("devicemotion");Object.defineProperty(e,"acceleration",{value:{x,y:0,z:0}});window.dispatchEvent(e)},i%2?10:-10);
+  await host.waitForFunction(n=>Number(document.querySelector('[data-arcade-action="fire"] [data-heat]')?.getAttribute("data-heat"))===n,i*5,{timeout:5000});
+  await phone.waitForTimeout(260);
+ }
+ await phone.getByRole("button",{name:"센서 끄기 · 터치 복귀",exact:true}).tap();
+ await phone.locator('[data-motion-kind="shake"][data-motion-enabled="false"]').waitFor();
+ for(let i=5;i<=20;i++){
   await phone.getByRole("button",{name:i%2?"오른쪽 →":"← 왼쪽",exact:true}).tap({timeout:5000});
   await host.waitForFunction(n=>Number(document.querySelector('[data-arcade-action="fire"] [data-heat]')?.getAttribute("data-heat"))===n,i*5,{timeout:5000});
   if(i===10){
