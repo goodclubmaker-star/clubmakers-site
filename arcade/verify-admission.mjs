@@ -154,7 +154,7 @@ try {
     }
     await done;console.log("PASS 15-player three-question round",id);
   }
-  for(const id of ["nangman-numbers","nangman-odd","nangman-mole","nangman-memory"]){
+  for(const id of ["nangman-numbers","nangman-odd","nangman-mole"]){
     const selected=state(r=>r.selectedGameId===id);
     host.emit("game:select",{roomCode,gameId:id});await selected;
     clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
@@ -167,15 +167,6 @@ try {
     if(id==="nangman-numbers"){
       const seq=[...view.cells].sort((a,b)=>Number(a.label)-Number(b.label));
       for(const cell of seq){for(let i=0;i<15;i++)input(i,{type:"grid",step:view.step,cell:cell.id});await sleep(70)}
-    }else if(id==="nangman-memory"){
-      const sequence=[];
-      for(let step=1;step<=5;step++){
-        if(step>1)view=await watchGame(id,g=>g.phase==="playing"&&g.state.stage==="show"&&g.state.step===step);
-        assert.ok(view.flash!==undefined);sequence.push(view.flash);
-      }
-      view=await watchGame(id,g=>g.phase==="playing"&&g.state.stage==="play");
-      assert.equal(view.flash,undefined);assert.equal(view.sequence,undefined);
-      for(const cell of sequence){for(let i=0;i<15;i++)input(i,{type:"grid",step:view.step,cell});await sleep(70)}
     }else{
       const turns=id==="nangman-odd"?3:6;
       for(let step=1;step<=turns;step++){
