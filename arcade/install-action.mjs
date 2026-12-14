@@ -4,7 +4,7 @@ const known=JSON.parse(readFileSync("config/known-games.json","utf8"));
 const variants=[
  ["nangman-stack","stack","탑 쌓기","움직이는 블록을 맞춰 높은 탑 만들기","#dbb46b","grid"],
  ["nangman-lemon","lemon","레몬 짜기","게이지의 황금 구간에서 누르기","#e6c655","star"],
- ["nangman-fire","fire","불꽃 만들기","좌우 번갈아 문질러 불꽃 완성","#ee8051","bolt"],
+ ["nangman-fire","fire","불꽃 만들기","문지르기·흔들기·입김으로 불꽃 완성","#ee8051","bolt"],
  ["nangman-lines","lines","줄 지우기","빈칸을 채워 가로·세로 줄 지우기","#6fc2a5","grid"]
 ];
 for(const [id,mode,title,description,accent,icon] of variants){
