@@ -75,6 +75,15 @@ try{
  assert.equal(await host.locator(".opl-player-name").count(),2);
  // Both authenticated surfaces see the same tournament and retain both lobby players.
  await remote.locator("#na-tournament > summary").click();
+ const motion=remote.locator('#na-tournament [data-motion-game="틸트 아레나"]');
+ await motion.click();
+ assert.equal(await remote.locator('#na-tournament input[name="game"]').inputValue(),"틸트 아레나");
+ assert.equal(await remote.locator('#na-tournament select[name="size"]').inputValue(),"4");
+ await remote.locator('#na-tournament [data-motion-game="Kaleydo 테니스"]').click();
+ assert.equal(await remote.locator('#na-tournament select[name="size"]').inputValue(),"2");
+ assert.equal(await remote.locator('#na-tournament a[href="https://kaleydo.world/"]').getAttribute("rel"),"noopener noreferrer");
+ await remote.locator('#na-tournament a[href="https://sanand0.github.io/mobile-games/tidel-garden/"]').waitFor({state:"visible"});
+
  await remote.locator('#na-tournament input[name="game"]').fill("QA 카트 경주");
  await remote.locator('#na-tournament select[name="size"]').selectOption("2");
  await remote.getByRole("button",{name:"자동 조 편성",exact:true}).click();
