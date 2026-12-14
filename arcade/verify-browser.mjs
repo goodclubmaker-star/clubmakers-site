@@ -26,6 +26,14 @@ try{
  assert.match(code,/^[A-Z0-9]{4}$/);
  await host.locator(".opl-tile").first().waitFor({timeout:15000});
  assert.equal(await host.locator(".opl-tile").count(),17);
+ for(const tile of await host.locator(".opl-tile").all()){
+   const description=tile.locator(".na-tile-description");
+   assert.ok(await description.isVisible());
+   assert.ok((await description.innerText()).trim().length>0);
+   const range=tile.locator(".na-player-range");
+   assert.ok(await range.isVisible());
+   assert.match((await range.innerText()).trim(),/^참여 (?:[1-9]\d*~)?15명$/);
+ }
  assert.equal(await host.locator('[data-game-id="buzzwort"],[data-game-id="imposter"],[data-game-id="pantomime"]').count(),0);
  await loadedImage(host,'.opl-brand img[src="/brand/logo.svg"]');
  await loadedImage(host,".opl-qr");
@@ -48,6 +56,8 @@ try{
    phonePages.push({page,label});
  }
  await host.locator('[data-game-id="tap-race"]').click();
+ await host.locator(".na-setup-player-range").waitFor({state:"visible"});
+ assert.match(await host.locator(".na-setup-player-range").innerText(),/^참여 인원: (?:[1-9]\d*~)?15명$/);
  for(const {page,label} of phonePages){
    await page.getByRole("button",{name:"준비 완료",exact:true}).click({timeout:15000});
    await page.screenshot({path:artifacts+"/phone-"+label+".png"});
