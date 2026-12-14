@@ -44,8 +44,9 @@ export async function adminLogin(req: IncomingMessage, res: ServerResponse): Pro
   res.setHeader("content-security-policy","default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
   res.setHeader("x-content-type-options","nosniff");
   if (req.method === "GET") {
+    if (isAdmin(req.headers.cookie)) { res.writeHead(303,{location:"/"}); res.end(); return; }
     res.writeHead(200, {"content-type":"text/html; charset=utf-8"});
-    res.end('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>낭만오락실 진행자</title><h1>낭만오락실 진행자 입장</h1><form method="post"><label>관리자 비밀번호 <input type="password" name="secret" required autocomplete="current-password"></label><button>입장</button></form></html>');
+    res.end('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>낭만오락실 진행자</title><h1>낭만오락실 진행자 입장</h1><form method="post"><label>관리자 비밀번호 <input type="password" name="secret" required autocomplete="current-password"></label><p><label><input type="checkbox" name="remember" value="1"> 내 PC에서 30일 동안 로그인 유지</label></p><button>입장</button></form></html>');
     return;
   }
   if (!allowBrowserOrigin(req.headers.origin)) { res.writeHead(403); res.end(); return; }
@@ -58,8 +59,9 @@ export async function adminLogin(req: IncomingMessage, res: ServerResponse): Pro
     if (body.length > 2048) { res.writeHead(413); res.end(); return; }
   }
   if (!same(new URLSearchParams(body).get("secret") ?? "", secret)) { res.writeHead(403); res.end("Invalid password"); return; }
-  const expiry = String(Date.now()+8*60*60*1000);
+  const maxAge = new URLSearchParams(body).get("remember")==="1" && process.env.PUBLIC_CONTROLLER_ORIGIN?.startsWith("https:") ? 30*24*60*60 : 8*60*60;
+  const expiry = String(Date.now()+maxAge*1000);
   const secure = process.env.PUBLIC_CONTROLLER_ORIGIN?.startsWith("https:") ? "; Secure" : "";
-  res.writeHead(303, {"location":"/","set-cookie":cookieName+"="+expiry+"."+signature(expiry)+"; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800"+secure});
+  res.writeHead(303, {"location":"/","set-cookie":cookieName+"="+expiry+"."+signature(expiry)+"; HttpOnly; SameSite=Strict; Path=/; Max-Age="+maxAge+secure});
   res.end();
 }
