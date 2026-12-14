@@ -21,6 +21,19 @@ function mount(root:unknown,source:HostGameStateSource){
  }
  type Card={card:HTMLElement;rank:HTMLElement;name:HTMLElement;arena:HTMLElement;score:HTMLElement;feedback:HTMLElement;blocks:HTMLElement[];moving:HTMLElement;fill:HTMLElement;marker:HTMLElement;flame:HTMLElement;cells:HTMLElement[];previous?:Entry};
  const cards=new Map<string,Card>();
+ // Short heat bursts attached to the authoritative heat change, never to raw input.
+ function sparks(arena:HTMLElement,heat:number){
+  if(reduce||typeof arena.animate!=="function")return;
+  for(const old of arena.querySelectorAll("[data-fire-spark]"))old.remove();
+  const count=heat===100?12:6;
+  for(let i=0;i<count;i++){
+   const p=el("i","","position:absolute;pointer-events:none;bottom:22px;left:50%;width:6px;height:6px;border-radius:50%;background:"+(i%2?"#ffde84":"#ff974c")+";box-shadow:0 0 9px #ffb251");
+   p.dataset.fireSpark="true";arena.append(p);
+   const a=p.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+((i%2?1:-1)*(15+i*5))+"px,"+(-35-i%4*12)+"px) scale(.2)",opacity:0}],{duration:500+i%3*70,easing:"ease-out"});
+   a.onfinish=()=>p.remove();a.oncancel=()=>p.remove();
+  }
+ }
+
  function create(e:Entry):Card{
   const card=el("article","","background:linear-gradient(150deg,#294b3b,#1a332b);border:1px solid #728c6b70;padding:10px;border-radius:14px;min-width:0;box-shadow:0 5px 12px #0003");
   card.dataset.playerId=e.id;
@@ -58,7 +71,7 @@ function mount(root:unknown,source:HostGameStateSource){
   const g=(raw as {game?:{gameId?:string;phase?:string;state?:S}}|null)?.game;if(g?.gameId!==manifest.id||!g.state)return;
   const s=g.state,live=g.phase==="playing"&&s.stage==="play";
   panel.dataset.phase=g.phase??"";
-  hint.textContent=live?(mode==="stack"||mode==="lemon"?"도전 "+s.step+" / 5":"휴대폰으로 조작하세요!"):s.stage==="reveal"&&g.phase==="playing"?"결과 · 다음 도전 준비":g.phase==="finished"?"최종 결과":"준비 / 결과";
+  hint.textContent=live?(mode==="stack"||mode==="lemon"?"도전 "+s.step+" / 5":mode==="fire"?"좌우로 흔들거나 문질러 불꽃을 키우세요!":"휴대폰으로 조작하세요!"):s.stage==="reveal"&&g.phase==="playing"?"결과 · 다음 도전 준비":g.phase==="finished"?"최종 결과":"준비 / 결과";
   const sorted=[...s.entries].sort((a,b)=>b.score-a.score);
   const activeIds=new Set(sorted.map(e=>e.id));
   for(const [id,c] of cards)if(!activeIds.has(id)){c.card.remove();cards.delete(id)}
@@ -90,6 +103,7 @@ function mount(root:unknown,source:HostGameStateSource){
     c.flame.style.transform="translateX(-50%) scale("+(.18+e.heat/100*.82)+")";
     c.flame.style.filter="drop-shadow(0 0 "+(e.heat*.15)+"px #ff9f4d)";
     c.arena.dataset.heat=String(e.heat);
+    if(p&&Math.floor(e.heat/25)>Math.floor(p.heat/25))sparks(c.arena,e.heat);
    }
    if(p&&e.attempts>p.attempts){
     const delta=e.score-p.score;
