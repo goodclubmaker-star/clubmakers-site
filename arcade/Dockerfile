@@ -3,8 +3,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
 WORKDIR /opt/nangman-arcade
 RUN git clone https://github.com/Hartwich/Open-Party-Lab.git . && git checkout --detach 94c4d32751bb61507cd78975209ec9e1ec07e5b1 && npm ci
 RUN mkdir -p local-games && git clone https://github.com/Hartwich/tap-race.git local-games/tap-race && git -C local-games/tap-race checkout --detach e6e0a49f9cc7b5baec9fb4d0f4dd1b806c5efb6d && git clone https://github.com/Hartwich/light-trails.git local-games/light-trails && git -C local-games/light-trails checkout --detach 631c878dccc9d2a6c9b7545aebb8ee02aca0200a
-COPY admin.ts patch-security.mjs patch-korean.mjs patch-capacity.mjs patch-dashboard.mjs dashboard.css /tmp/nangman/
-RUN node /tmp/nangman/patch-security.mjs && node /tmp/nangman/patch-korean.mjs && node /tmp/nangman/patch-capacity.mjs && node /tmp/nangman/patch-dashboard.mjs
+RUN git clone https://github.com/Hartwich/zeichnen-und-erraten.git local-games/zeichnen-und-erraten && git -C local-games/zeichnen-und-erraten checkout --detach 4a87022e25a15683e0d72408e46604bfa84882a7
+COPY admin.ts patch-security.mjs patch-korean.mjs patch-capacity.mjs patch-dashboard.mjs dashboard.css patch-drawing.mjs /tmp/nangman/
+RUN node /tmp/nangman/patch-security.mjs && node /tmp/nangman/patch-korean.mjs && node /tmp/nangman/patch-drawing.mjs && node /tmp/nangman/patch-capacity.mjs && node /tmp/nangman/patch-dashboard.mjs
 RUN npm run build:hosted && chown -R node:node /opt/nangman-arcade
 COPY --chown=node:node start.sh /usr/local/bin/nangman-start
 RUN chmod 755 /usr/local/bin/nangman-start

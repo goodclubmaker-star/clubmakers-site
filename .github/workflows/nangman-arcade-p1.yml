@@ -45,7 +45,7 @@ jobs:
           docker exec -i nangman-ci node --input-type=module < arcade/verify-qr.mjs
       - name: Verify administrator isolation and full game round
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-security.mjs
-      - name: Verify origin isolation and 15-player full rounds and 16th entrant rejection
+      - name: Verify origin isolation and 15-player full rounds including Korean drawing and 16th entrant rejection
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-admission.mjs
       - name: Server logs
         if: always()

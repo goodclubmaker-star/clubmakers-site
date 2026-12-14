@@ -67,5 +67,39 @@ try {
   clients.forEach((s,i)=>s.emit("game:input",{roomCode,playerId:joins[i].data.player.id,input:{type:"turn",direction:i%2?"left":"right",active:false}}));
   assert.equal((await trailsDone).players.length,15);
   console.log("PASS all 15 players in completed Light Trails");
+  const drawing=state(r=>r.selectedGameId==="zeichnen-und-erraten");
+  host.emit("game:select",{roomCode,gameId:"zeichnen-und-erraten"});await drawing;
+  function nextGame(s,pred,ms=20000){
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{s.off("game:state",handler);reject(Error("drawing state timeout"))},ms);
+      function handler(p){if(p.game?.gameId==="zeichnen-und-erraten"&&pred(p.game)){clearTimeout(timer);s.off("game:state",handler);resolve(p.game.state)}}
+      s.on("game:state",handler);
+    });
+  }
+  const allViews=Promise.all([host,...clients].map(s=>nextGame(s,g=>g.phase==="playing")));
+  clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
+  const [publicView,...privateViews]=await allViews;
+  assert.equal(publicView.secretWord,undefined);
+  const drawer=privateViews.findIndex(v=>v.isDrawer);
+  assert.ok(drawer>=0);assert.equal(privateViews.filter(v=>v.isDrawer).length,1);
+  const word=privateViews[drawer].secretWord;
+  assert.match(word,/[가-힣]/);
+  for(const [i,v] of privateViews.entries()) if(i!==drawer)assert.equal(v.secretWord,undefined);
+  function input(i,value){clients[i].emit("game:input",{roomCode,playerId:joins[i].data.player.id,input:value})}
+  const seen=nextGame(host,g=>g.state.strokes?.some(s=>s.points.length>=2));
+  input(drawer,{type:"draw:start",x:.2,y:.2});
+  input(drawer,{type:"draw:move",x:.4,y:.4});input(drawer,{type:"draw:end"});
+  await seen;
+  const guessers=clients.map((_,i)=>i).filter(i=>i!==drawer);
+  const wrong=nextGame(host,g=>g.state.guesses?.length>=10);
+  for(const i of guessers)input(i,{type:"guess:submit",guess:"정답아님테스트"});
+  await wrong;
+  const done=state(r=>r.selectedGameId==="zeichnen-und-erraten"&&r.currentRound?.phase==="finished");
+  const reveal=nextGame(host,g=>g.state.revealedWord===word);
+  input(guessers[0],{type:"guess:submit",guess:word});
+  const revealed=await reveal;
+  assert.equal(revealed.winnerPlayerId,joins[guessers[0]].data.player.id);
+  assert.equal((await done).players.length,15);
+  console.log("PASS 15-player Korean drawing round, private prompt, shared strokes and correct guess");
   console.log("PASS cross-origin rejection, admin login, 15 independent socket participants and synchronized readiness");
 } finally { for(const s of sockets)s.close(); }
