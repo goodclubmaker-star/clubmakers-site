@@ -67,7 +67,7 @@ try{
  assert.equal(remoteLogin.headers().location,"/host?room="+code+"&remote=1");
  await remote.goto(remoteUrl);
  await remote.locator("#na-remote .na-remote-status").first().filter({hasText:"● 연결됨"}).waitFor({timeout:15000});
- await remote.locator("#na-remote select").selectOption("tap-race");
+ await remote.getByRole("combobox",{name:"게임 선택",exact:true}).selectOption("tap-race");
  await host.locator(".na-setup-player-range").waitFor({state:"visible"});
  await remote.waitForTimeout(500);
  await remote.locator('[data-op="menu"]').click();
