@@ -29,6 +29,12 @@ try{
  assert.equal(await host.locator('[data-game-id="buzzwort"],[data-game-id="imposter"],[data-game-id="pantomime"]').count(),0);
  await loadedImage(host,'.opl-brand img[src="/brand/logo.svg"]');
  await loadedImage(host,".opl-qr");
+ await host.getByRole("button",{name:"참가 링크 복사",exact:true}).waitFor();
+ await hostContext.grantPermissions(["clipboard-read","clipboard-write"]);
+ await host.getByRole("button",{name:"참가 링크 복사",exact:true}).click();
+ const copied=await host.evaluate(()=>navigator.clipboard.readText());
+ assert.equal(new URL(copied).origin,base);
+ assert.equal(new URLSearchParams(new URL(copied).hash.slice(6)).get("room"),code);
  await host.screenshot({path:artifacts+"/host-catalog.png"});
  const phonePages=[];
  for(const [browser,label,width,height] of [[desktop,"chromium",360,800],[safari,"webkit",390,844]]){
