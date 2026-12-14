@@ -23,5 +23,7 @@ try {
   assert.notEqual(room.code, "DEBU");
   assert.ok(room.availableGames.some(g => g.id === "tap-race"));
   assert.ok(room.availableGames.some(g => g.id === "light-trails"));
-  console.log("PASS production QR origin, room code, two game manifests");
+  assert.equal(room.availableGames.find(g => g.id === "tap-race").displayName,"연타 달리기");
+  assert.equal(room.availableGames.find(g => g.id === "light-trails").displayName,"빛의 궤적");
+  console.log("PASS production QR origin, room code, Korean game catalog");
 } finally { socket.close(); }

@@ -40,7 +40,7 @@ patch("rooms/roomCode.ts",[
 // Same-origin browser transport. Native/CLI clients without Origin are still
 // subject to server-side authorization and throttling; Origin is not identity.
 patch("network/socket/createIo.ts",[
-  ['import type {','import { allowBrowserOrigin } from "./nangmanAdmin.js";\nimport type {'],
+  ['import type {\n  ClientToServerEvents,','import { allowBrowserOrigin } from "./nangmanAdmin.js";\nimport type {\n  ClientToServerEvents,'],
   ['        origin: true,','        origin: (origin, cb) => cb(null, allowBrowserOrigin(origin)),'],
   ['      connectionStateRecovery: {','      allowRequest: (req, cb) => cb(null, allowBrowserOrigin(req.headers.origin)),\n      maxHttpBufferSize: 100_000,\n      connectionStateRecovery: {']
 ]);
