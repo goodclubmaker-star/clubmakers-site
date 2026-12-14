@@ -47,6 +47,11 @@ jobs:
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-security.mjs
       - name: Verify origin isolation and 15-player full rounds including Korean drawing and 16th entrant rejection
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-admission.mjs
+      - name: Verify timing scoring edge cases on production game modules
+        run: |
+          docker cp arcade/verify-timing.mjs nangman-ci:/tmp/verify-timing.mjs
+          docker exec -u root nangman-ci cp /tmp/verify-timing.mjs /opt/nangman-arcade/verify-timing.mjs
+          docker exec nangman-ci node verify-timing.mjs
       - name: Verify existing workshop artwork is served
         run: |
           for asset in logo.svg chaecine.png nangmanpage.png woongto.png life4sec.png; do
@@ -66,6 +71,13 @@ jobs:
           export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
           echo "::add-mask::$NANGMAN_ADMIN_SECRET"
           QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-browser.mjs
+      - name: Real phone browser reaction and ten-second controls
+        run: |
+          cp arcade/verify-timing-browser.mjs "$RUNNER_TEMP/nangman-browser/"
+          cd "$RUNNER_TEMP/nangman-browser"
+          export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
+          echo "::add-mask::$NANGMAN_ADMIN_SECRET"
+          QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-timing-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
