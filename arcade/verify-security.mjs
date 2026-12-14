@@ -29,6 +29,44 @@ try {
   assert.equal(created.ok,true);
   const roomCode=created.data.room.code;
   assert.equal((await ack(p1,"room:create",{roomCode,hostName:"intruder",language:"en"})).ok,false);
+  // Tournament runs beside external games, never rewrites their rules or room scores.
+  const endpoint=base+"/nangman-tournament/"+roomCode;
+  assert.equal((await fetch(endpoint)).status,403);
+  const request=async (body,origin=base,auth=cookie)=>{
+   const response=await fetch(endpoint,{method:"POST",headers:{cookie:auth,origin,"content-type":"application/json"},body:JSON.stringify(body)});
+   return {status:response.status,data:await response.json()};
+  };
+  const entrants=Array.from({length:15},(_,i)=>({id:"entrant-"+i,name:"참가자 "+(i+1)}));
+  const create={action:"create",size:4,game:"카트 경주",players:entrants,revision:0};
+  assert.equal((await request(create,"https://wrong.example")).status,403);
+  assert.equal((await request(create,base,"")).status,403);
+  assert.equal((await request({...create,players:[entrants[0],entrants[0]]})).status,400);
+  for(const size of [2,3,4]){
+   let response=await request({...create,size});
+   assert.equal(response.status,200);
+   let t=response.data.tournament;
+   const first=t.stages[0].matches;
+   assert.equal(first.flatMap(m=>m.players).length,15);
+   assert.equal(new Set(first.flatMap(m=>m.players.map(p=>p.id))).size,15);
+   assert.ok(first.every(m=>m.players.length<=size&&(m.players.length>=2||m.bye)));
+   if(size===4)assert.deepEqual(first.map(m=>m.players.length),[4,4,4,3]);
+   if(size===2)assert.equal(first.filter(m=>m.bye).length,1);
+   const shared=await fetch(endpoint,{headers:{cookie}});assert.deepEqual((await shared.json()).tournament,t);
+   assert.equal((await request({...create,size})).status,409);
+   let rounds=0;
+   while(!t.champion){
+    assert.ok(++rounds<16);
+    const match=t.stages.at(-1).matches.find(m=>m.winner===null);
+    assert.ok(match);
+    const command={action:"winner",revision:t.revision,match:match.id,winner:match.players[0].id};
+    assert.equal((await request({...command,winner:"invalid"})).status,400);
+    response=await request(command);assert.equal(response.status,200);t=response.data.tournament;
+    assert.equal((await request(command)).status,409);
+   }
+   assert.ok(entrants.some(p=>p.id===t.champion.id));
+   assert.equal((await request({action:"reset",revision:t.revision})).status,200);
+  }
+  console.log("PASS 15 entrant tournaments, all 2/3/4 modes, byes, shared state, winner validation and stale command rejection");
   const deviceId=randomUUID();
   const a=await ack(p1,"room:join",{roomCode,playerName:"One",deviceId});
   const b=await ack(p2,"room:join",{roomCode,playerName:"Two",deviceId:randomUUID()});
