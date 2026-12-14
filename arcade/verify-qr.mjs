@@ -25,5 +25,6 @@ try {
   assert.ok(room.availableGames.some(g => g.id === "light-trails"));
   assert.equal(room.availableGames.find(g => g.id === "tap-race").displayName,"연타 달리기");
   assert.equal(room.availableGames.find(g => g.id === "light-trails").displayName,"빛의 궤적");
-  console.log("PASS production QR origin, room code, Korean game catalog");
+  assert.ok(room.availableGames.every(g=>g.maxPlayers===15 && !g.maxPlayersBySetting));
+  console.log("PASS production QR origin, room code, Korean game catalog and 15-player limits");
 } finally { socket.close(); }
