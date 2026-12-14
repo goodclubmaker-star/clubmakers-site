@@ -106,10 +106,31 @@ try {
   console.log("PASS original 16-game lobby isolated from capped native 2/4-person heat rooms");
   const deviceId=randomUUID();
   const a=await ack(p1,"room:join",{roomCode,playerName:"One",deviceId});
-  const b=await ack(p2,"room:join",{roomCode,playerName:"Two",deviceId:randomUUID()});
+  const secondDevice=randomUUID();
+  const b=await ack(p2,"room:join",{roomCode,playerName:"Two",deviceId:secondDevice});
   assert.ok(a.ok&&b.ok);
   assert.equal((await ack(p2,"room:join",{roomCode,playerName:"Imposter",deviceId})).ok,false);
   const playerId=a.data.player.id, other=b.data.player.id;
+  // Bound heat: the parent player IDs and server-recorded devices are authoritative.
+  const tournament=(await request({action:"create",size:2,game:"3D 에어하키",players:[a.data.player,b.data.player].map(p=>({id:p.id,name:p.name})),revision:0})).data.tournament;
+  assert.ok(tournament);
+  const heatName="NANGMAN HEAT:air-hockey:"+roomCode+":"+tournament.revision+":"+tournament.stages[0].matches[0].id;
+  const heatHost=await connect(cookie);
+  const heat=await ack(heatHost,"room:create",{hostName:heatName,language:"en"});assert.ok(heat.ok);
+  const heatCode=heat.data.room.code;
+  const duplicateHost=await connect(cookie);
+  assert.equal((await ack(duplicateHost,"room:create",{hostName:heatName,language:"en"})).data.room.code,heatCode);
+  const heatPhone1=await connect(),heatPhone2=await connect(),outsider=await connect();
+  assert.equal((await ack(outsider,"room:join",{roomCode:heatCode,playerName:"One",deviceId:randomUUID()})).ok,false);
+  assert.equal((await ack(p1,"room:join",{roomCode:heatCode,playerName:"One",deviceId})).ok,false);
+  const one=await ack(heatPhone1,"room:join",{roomCode:heatCode,playerName:"Same name",deviceId});
+  const two=await ack(heatPhone2,"room:join",{roomCode:heatCode,playerName:"Same name",deviceId:secondDevice});
+  assert.ok(one.ok&&two.ok);
+  assert.equal((await ack(host,"room:create",{roomCode,hostName:"Host",language:"en"})).data.room.players.length,2);
+  assert.equal((await request({action:"reset",revision:tournament.revision})).status,200);
+  assert.equal((await ack(heatHost,"room:create",{hostName:heatName,language:"en"})).ok,false);
+  console.log("PASS bound heat device roster, same-name players, duplicate room reuse, main identity preservation and stale request rejection");
+
   assert.equal((await ack(p1,"host-control:request",{roomCode,playerId})).ok,false);
   let denied=event(p1,"room:error");p1.emit("game:select",{roomCode,gameId:"tap-race"});await denied;
   denied=event(p1,"room:error");p1.emit("player:ready",{roomCode,playerId:other,isReady:true});await denied;
