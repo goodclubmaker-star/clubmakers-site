@@ -116,6 +116,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  function play(cue:Cue){
   if(!context||context.state!=="running"||readHostSoundEffectsVolume()===0)return;
   const audio=context;
+  if(cue==="finish"||cue==="goal"||cue==="start"||cue==="reveal")window.dispatchEvent(new CustomEvent("nangman-music-duck",{detail:cue==="finish"?1200:cue==="goal"?700:420}));
   stop();
   const now=audio.currentTime+.015;
   // A compact ascending start and a harmonized finish, with soft envelopes.
@@ -147,8 +148,8 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   const snapshot=state.game?.gameId===r.gameId&&state.game.roundNumber===r.roundNumber?state.game.state:null;
   const effect=native({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:snapshot,now:performance.now()});
   if(!["air-hockey","drift-racer"].includes(r.gameId)||!["playing","locked"].includes(r.phase))clearEffect();
-  if(effect)showEffect(effect);
-  if(cue)play(cue);else if(effect?.kind==="goal")play("goal");else if(actionCue)play(actionCue);
+  if(effect){showEffect(effect);if(r.gameId==="drift-racer"&&readHostSoundEffectsVolume()>0)window.dispatchEvent(new CustomEvent("nangman-music-duck",{detail:effect.kind==="finish"?1200:effect.kind==="hit"?500:300}))}
+  if(cue)play(cue);else if(effect?.kind==="goal")play("goal");else if(actionCue&&r.gameId!=="nangman-fire")play(actionCue);
  }
  const unsub=client.subscribe(s=>{state=s;sync()});
  const timer=window.setInterval(sync,100);
