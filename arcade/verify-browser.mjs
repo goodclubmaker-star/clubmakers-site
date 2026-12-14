@@ -26,6 +26,12 @@ try{
  assert.match(code,/^[A-Z0-9]{4}$/);
  await host.locator(".opl-tile").first().waitFor({timeout:15000});
  assert.equal(await host.locator(".opl-tile").count(),17);
+ assert.equal(await host.locator(".opl-tile .na-game-art").count(),17);
+ assert.equal(await host.locator(".opl-tile .na-tile-category").count(),17);
+ assert.equal(await host.locator(".opl-tile .na-tile-input").count(),17);
+ assert.equal(await host.locator(".opl-tile .na-game-art").evaluateAll(nodes=>new Set(nodes.map(n=>n.innerHTML)).size),17);
+ assert.ok(await host.locator(".opl-tile .na-game-art").first().isVisible());
+
  for(const tile of await host.locator(".opl-tile").all()){
    const description=tile.locator(".na-tile-description");
    assert.ok(await description.isVisible());
