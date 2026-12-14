@@ -25,11 +25,11 @@ try{
  const code=(await host.locator(".opl-room-code").innerText()).trim();
  assert.match(code,/^[A-Z0-9]{4}$/);
  await host.locator(".opl-tile").first().waitFor({timeout:15000});
- assert.equal(await host.locator(".opl-tile").count(),17);
- assert.equal(await host.locator(".opl-tile .na-game-art").count(),17);
- assert.equal(await host.locator(".opl-tile .na-tile-category").count(),17);
- assert.equal(await host.locator(".opl-tile .na-tile-input").count(),17);
- assert.equal(await host.locator(".opl-tile .na-game-art").evaluateAll(nodes=>new Set(nodes.map(n=>n.innerHTML)).size),17);
+ assert.equal(await host.locator(".opl-tile").count(),16);
+ assert.equal(await host.locator(".opl-tile .na-game-art").count(),16);
+ assert.equal(await host.locator(".opl-tile .na-tile-category").count(),16);
+ assert.equal(await host.locator(".opl-tile .na-tile-input").count(),16);
+ assert.equal(await host.locator(".opl-tile .na-game-art").evaluateAll(nodes=>new Set(nodes.map(n=>n.innerHTML)).size),16);
  assert.ok(await host.locator(".opl-tile .na-game-art").first().isVisible());
 
  for(const tile of await host.locator(".opl-tile").all()){
@@ -40,7 +40,7 @@ try{
    assert.ok(await range.isVisible());
    assert.match((await range.innerText()).trim(),/^참여 (?:[1-9]\d*~)?15명$/);
  }
- assert.equal(await host.locator('[data-game-id="buzzwort"],[data-game-id="imposter"],[data-game-id="pantomime"]').count(),0);
+ assert.equal(await host.locator('[data-game-id="buzzwort"],[data-game-id="imposter"],[data-game-id="pantomime"],[data-game-id="nangman-memory"]').count(),0);
  await loadedImage(host,'.opl-brand img[src="/brand/logo.svg"]');
  await loadedImage(host,".opl-qr");
  await host.getByRole("button",{name:"참가 링크 복사",exact:true}).waitFor();
@@ -160,7 +160,7 @@ try{
  await loadedImage(host,'aside[aria-label="낭만공작소 작품 소개"] img:nth-of-type(2)');
  await host.screenshot({path:artifacts+"/host-finished-brand.png"});
  assert.deepEqual(errors,[]);
- console.log("PASS Chromium TV, Chromium/WebKit mobile join and ready, 17 real catalog entries, actual Tap Race touch input and finish, result brand image, QR/logo and mobile width");
+ console.log("PASS Chromium TV, Chromium/WebKit mobile join and ready, 16 real catalog entries, actual Tap Race touch input and finish, result brand image, QR/logo and mobile width");
 } catch(error){
  for(const {page,label} of pages){await page.screenshot({path:artifacts+"/failure-"+label+".png",fullPage:true}).catch(()=>{});console.error(label, (await page.locator("body").innerText().catch(()=>"")).slice(0,1200));}
  throw error;
