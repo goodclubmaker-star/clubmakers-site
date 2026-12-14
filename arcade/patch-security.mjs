@@ -36,3 +36,18 @@ patch("rooms/roomCode.ts",[
   ['const roomCodeAlphabet','import { randomInt } from "node:crypto";\nconst roomCodeAlphabet'],
   ['Math.floor(Math.random() * roomCodeAlphabet.length)','randomInt(roomCodeAlphabet.length)']
 ]);
+
+// Same-origin browser transport. Native/CLI clients without Origin are still
+// subject to server-side authorization and throttling; Origin is not identity.
+patch("network/socket/createIo.ts",[
+  ['import type {','import { allowBrowserOrigin } from "./nangmanAdmin.js";\nimport type {'],
+  ['        origin: true,','        origin: (origin, cb) => cb(null, allowBrowserOrigin(origin)),'],
+  ['      connectionStateRecovery: {','      allowRequest: (req, cb) => cb(null, allowBrowserOrigin(req.headers.origin)),\n      maxHttpBufferSize: 100_000,\n      connectionStateRecovery: {']
+]);
+patch("network/socket/registerSocketHandlers.ts",[
+  ['import { isAdmin }','import { isAdmin, allowAdmission }'],
+  ['        if(joinTokens<1) { next(new Error("join rate limit")); return; }','        if(joinTokens<1 || !allowAdmission(socket.handshake.address)) { next(new Error("join rate limit")); return; }'],
+  ['      if (socket.data.roomCode !== payload.roomCode || !socket.data.playerId) return;','      if (socket.data.roomCode !== payload.roomCode || !socket.data.playerId) return;\n      if (roomManager.getRoom(payload.roomCode)?.players.get(socket.data.playerId)?.socketId !== socket.id) return;'],
+  ['      if (socket.data.role !== "controller" || socket.data.playerId !== payload.playerId) {\n        stateBroadcaster.emitError(\n          socket,\n          "player/forbidden",\n          text.ownCharacterOnly','      if (socket.data.role !== "controller" || socket.data.roomCode !== room.code || socket.data.playerId !== payload.playerId || room.players.get(payload.playerId)?.socketId !== socket.id) {\n        stateBroadcaster.emitError(\n          socket,\n          "player/forbidden",\n          text.ownCharacterOnly'],
+  ['      if (socket.data.role !== "controller" || socket.data.playerId !== payload.playerId) {\n        ack(ackError(text.ownCharacterOnly));','      if (socket.data.role !== "controller" || socket.data.roomCode !== room.code || socket.data.playerId !== payload.playerId || room.players.get(payload.playerId)?.socketId !== socket.id) {\n        ack(ackError(text.ownCharacterOnly));']
+]);

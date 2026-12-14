@@ -22,10 +22,17 @@ jobs:
             echo "Missing-origin check failed"
             exit 1
           fi
+      - name: Reject unencrypted public-mode startup
+        run: |
+          if docker run --rm -e PUBLIC_CONTROLLER_ORIGIN=http://example.invalid/controller -e NANGMAN_ADMIN_SECRET=$(openssl rand -hex 32) nangman-arcade:ci; then
+            exit 1
+          fi
+      - name: Validate HTTPS proxy compose configuration
+        run: NANGMAN_DOMAIN=arcade.example.invalid NANGMAN_ADMIN_SECRET=$(openssl rand -hex 32) docker compose -f arcade/compose.yaml config --quiet
       - name: Launch isolated hosted runtime
         run: |
           export NANGMAN_ADMIN_SECRET=$(openssl rand -hex 32)
-          docker run -d -e NANGMAN_ADMIN_SECRET --name nangman-ci -p 127.0.0.1:3000:3000 -e PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3000/controller nangman-arcade:ci
+          docker run -d -e NANGMAN_ALLOW_INSECURE_LAN=1 -e NANGMAN_ADMIN_SECRET --name nangman-ci -p 127.0.0.1:3000:3000 -e PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3000/controller nangman-arcade:ci
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:3000/health; then exit 0; fi
             sleep 2
@@ -38,6 +45,8 @@ jobs:
           docker exec -i nangman-ci node --input-type=module < arcade/verify-qr.mjs
       - name: Verify administrator isolation and full game round
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-security.mjs
+      - name: Verify origin isolation and 20 simultaneous controller sockets
+        run: docker exec -i nangman-ci node --input-type=module < arcade/verify-admission.mjs
       - name: Server logs
         if: always()
         run: docker logs nangman-ci || true
