@@ -74,6 +74,36 @@ try {
    assert.equal((await request({action:"reset",revision:t.revision})).status,200);
   }
   console.log("PASS 15 entrant tournaments, all 2/3/4 modes, byes, shared state, winner validation and stale command rejection");
+  // P17: native room isolation, no capacity inflation or game changes across rooms.
+  assert.equal(created.data.room.availableGames.length,16);
+  assert.ok(created.data.room.availableGames.every(g=>g.id!=="air-hockey"&&g.id!=="drift-racer"));
+  for(const [id,cap] of [["air-hockey",2],["drift-racer",4]]){
+   const driver=await connect(cookie);
+   const heat=await ack(driver,"room:create",{hostName:"NANGMAN HEAT:"+id,language:"en"});
+   assert.ok(heat.ok);
+   const code=heat.data.room.code;
+   assert.notEqual(code,roomCode);
+   assert.equal(heat.data.room.selectedGameId,id);
+   assert.deepEqual(heat.data.room.availableGames.map(g=>[g.id,g.maxPlayers]),[[id,cap]]);
+   const viewers=await Promise.all(Array.from({length:cap+1},()=>connect()));
+   for(let i=0;i<cap;i++){
+    const joined=await ack(viewers[i],"room:join",{roomCode:code,playerName:"Heat "+i,deviceId:randomUUID()});
+    assert.ok(joined.ok);
+    assert.equal(joined.data.room.players.length,i+1);
+   }
+   assert.equal((await ack(viewers[cap],"room:join",{roomCode:code,playerName:"Extra",deviceId:randomUUID()})).ok,false);
+   const deniedHeat=event(driver,"room:error");driver.emit("game:select",{roomCode:code,gameId:"tap-race"});await deniedHeat;
+   const deniedMain=event(host,"room:error");host.emit("game:select",{roomCode,gameId:id});await deniedMain;
+   const attached=await ack(driver,"room:create",{roomCode:code,hostName:"Reattach",language:"en"});
+   assert.equal(attached.data.room.selectedGameId,id);
+   assert.equal(attached.data.room.players.length,cap);
+   assert.equal(attached.data.room.availableGames.length,1);
+   assert.equal((await ack(viewers[cap],"room:create",{hostName:"NANGMAN HEAT:"+id,language:"en"})).ok,false);
+  }
+  const original=await ack(host,"room:create",{roomCode,hostName:"Host",language:"en"});
+  assert.equal(original.data.room.players.length,0);
+  assert.equal(original.data.room.availableGames.length,16);
+  console.log("PASS original 16-game lobby isolated from capped native 2/4-person heat rooms");
   const deviceId=randomUUID();
   const a=await ack(p1,"room:join",{roomCode,playerName:"One",deviceId});
   const b=await ack(p2,"room:join",{roomCode,playerName:"Two",deviceId:randomUUID()});
