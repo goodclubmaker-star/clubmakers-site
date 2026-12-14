@@ -4,8 +4,7 @@ const known=JSON.parse(readFileSync("config/known-games.json","utf8"));
 const variants=[
  ["nangman-numbers","numbers","숫자 사냥","섞인 1~16 숫자를 순서대로 누르기","#55b7b0","grid"],
  ["nangman-odd","odd","다른 색 찾기","16칸 중 색이 다른 하나를 찾기","#d76ba0","sparkles"],
- ["nangman-mole","mole","두더지 잡기","나타난 두더지를 빠르게 누르기","#b89458","hand"],
- ["nangman-memory","memory","반짝 기억","차례로 켜지는 다섯 칸을 기억하기","#9a88d5","star"]
+ ["nangman-mole","mole","두더지 잡기","나타난 두더지를 빠르게 누르기","#b89458","hand"]
 ];
 for(const [id,mode,title,description,accent,icon] of variants){
  const base="local-games/"+id,packageName="@open-party-lab/game-"+id;
