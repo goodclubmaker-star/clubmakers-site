@@ -8,7 +8,12 @@ await mkdir(artifacts,{recursive:true});
 const desktop=await chromium.launch({headless:true});
 const safari=await webkit.launch({headless:true});
 const errors=[];
-function observe(page,label){page.on("pageerror",e=>errors.push(label+": "+e.message));}
+const pages=[];
+async function loadedImage(page,selector){
+ await page.waitForFunction(sel=>{const img=document.querySelector(sel);return img instanceof HTMLImageElement&&img.complete&&img.naturalWidth>0},selector,{timeout:15000});
+}
+async function progress(page,count){await page.waitForFunction(n=>Number(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow"))===n,count,{timeout:10000});}
+function observe(page,label){pages.push({page,label});page.on("pageerror",e=>errors.push(label+": "+e.message));}
 try{
  const hostContext=await desktop.newContext({viewport:{width:1920,height:1080},locale:"ko-KR"});
  const login=await hostContext.request.post(base+"/nangman-admin",{form:{secret:process.env.NANGMAN_ADMIN_SECRET},maxRedirects:0});
@@ -16,14 +21,14 @@ try{
  const host=await hostContext.newPage();observe(host,"host");
  await host.goto(base+"/");
  await host.locator(".hosted-create").click({timeout:15000});
- const code=await host.locator(".opl-room-code").innerText({timeout:20000});
+ await host.waitForFunction(()=>/^[A-Z0-9]{4}$/.test(document.querySelector(".opl-room-code")?.textContent?.trim()??""),null,{timeout:20000});
+ const code=(await host.locator(".opl-room-code").innerText()).trim();
  assert.match(code,/^[A-Z0-9]{4}$/);
  await host.locator(".opl-tile").first().waitFor({timeout:15000});
  assert.equal(await host.locator(".opl-tile").count(),17);
  assert.equal(await host.locator('[data-game-id="buzzwort"],[data-game-id="imposter"],[data-game-id="pantomime"]').count(),0);
- assert.ok(await host.locator('img[src="/host/brand/logo.svg"]').first().evaluate(img=>img.complete&&img.naturalWidth>0));
- await host.locator(".opl-qr").waitFor({timeout:15000});
- assert.ok(await host.locator(".opl-qr").evaluate(img=>img.complete&&img.naturalWidth>0));
+ await loadedImage(host,'.opl-brand img[src="/host/brand/logo.svg"]');
+ await loadedImage(host,".opl-qr");
  await host.screenshot({path:artifacts+"/host-catalog.png"});
  const phonePages=[];
  for(const [browser,label,width,height] of [[desktop,"chromium",360,800],[safari,"webkit",390,844]]){
@@ -47,12 +52,23 @@ try{
  await host.screenshot({path:artifacts+"/host-ready.png"});
  await host.locator('[data-action="start-round"]').click({timeout:15000});
  for(const {page} of phonePages){
-   const tap=page.getByRole("button",{name:"TAP",exact:true});
+   const tap=page.getByRole("button",{name:"연타!",exact:true});
    await tap.tap({timeout:20000});
-   await page.getByText("1 tap",{exact:true}).first().waitFor({timeout:10000});
+   await progress(page,1);
  }
  for(const {page,label} of phonePages)await page.screenshot({path:artifacts+"/phone-"+label+"-playing.png"});
  await host.screenshot({path:artifacts+"/host-playing.png"});
+ // Finish by real touch events, not synthetic socket traffic; verify result artwork is actually visible.
+ const winner=phonePages[0].page;
+ const button=winner.getByRole("button",{name:"연타!",exact:true});
+ for(let n=2;n<=50;n++){await button.tap({timeout:10000});await progress(winner,n);}
+ const badge=host.locator('aside[aria-label="낭만공작소 작품 소개"]');
+ await badge.waitFor({state:"visible",timeout:30000});
+ await loadedImage(host,'aside[aria-label="낭만공작소 작품 소개"] img:nth-of-type(2)');
+ await host.screenshot({path:artifacts+"/host-finished-brand.png"});
  assert.deepEqual(errors,[]);
- console.log("PASS Chromium TV, Chromium/WebKit mobile join and ready, 17 real catalog entries, actual Tap Race touch input, QR/logo and mobile width");
+ console.log("PASS Chromium TV, Chromium/WebKit mobile join and ready, 17 real catalog entries, actual Tap Race touch input and finish, result brand image, QR/logo and mobile width");
+} catch(error){
+ for(const {page,label} of pages){await page.screenshot({path:artifacts+"/failure-"+label+".png",fullPage:true}).catch(()=>{});console.error(label, (await page.locator("body").innerText().catch(()=>"")).slice(0,1200));}
+ throw error;
 } finally{await desktop.close();await safari.close()}
