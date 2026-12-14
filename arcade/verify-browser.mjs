@@ -55,6 +55,25 @@ try{
    await host.locator(".opl-player-name").filter({hasText:"QA-"+label}).waitFor({timeout:15000});
    phonePages.push({page,label});
  }
+ // An independent phone is a second authenticated host, not a player.
+ const rc=await desktop.newContext({viewport:{width:390,height:844},hasTouch:true});
+ const remote=await rc.newPage();observe(remote,"admin-phone");
+ const remoteUrl=base+"/host?room="+code+"&remote=1";
+ await remote.goto(remoteUrl);
+ await remote.locator(".na-remote-login").waitFor({state:"visible"});
+ assert.equal(await remote.locator('#na-remote button[data-op="start"]').isDisabled(),true);
+ const remoteLogin=await rc.request.post(base+"/nangman-admin?room="+code,{form:{secret:process.env.NANGMAN_ADMIN_SECRET},maxRedirects:0});
+ assert.equal(remoteLogin.status(),303);
+ assert.equal(remoteLogin.headers().location,"/host?room="+code+"&remote=1");
+ await remote.goto(remoteUrl);
+ await remote.locator("#na-remote .na-remote-status").first().filter({hasText:"● 연결됨"}).waitFor({timeout:15000});
+ await remote.locator("#na-remote select").selectOption("tap-race");
+ await host.locator(".na-setup-player-range").waitFor({state:"visible"});
+ await remote.locator('[data-op="menu"]').click();
+ await host.locator('[data-game-id="tap-race"]').waitFor({state:"visible"});
+ assert.equal(await host.locator(".opl-player-name").count(),2);
+ await remote.screenshot({path:artifacts+"/admin-phone-remote.png"});
+ await rc.close();
  await host.locator('[data-game-id="tap-race"]').click();
  await host.locator(".na-setup-player-range").waitFor({state:"visible"});
  assert.match(await host.locator(".na-setup-player-range").innerText(),/^참여 인원: (?:[1-9]\d*~)?15명$/);
