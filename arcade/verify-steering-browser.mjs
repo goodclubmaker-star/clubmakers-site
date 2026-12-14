@@ -41,6 +41,23 @@ try{
  // Native touch click in both engines and native held keyboard on Chromium.
  await Promise.all(phones.map(page=>page.locator('button[data-steering="left"]').tap()));
  await hold(phones[0],"right");
+ const gyro=phones[0];
+ await gyro.getByRole("button",{name:"기울이기 조작 켜기",exact:true}).tap();
+ await gyro.locator('[data-motion-kind="tilt"][data-motion-enabled="true"]').waitFor();
+ const sendTilt=gamma=>gyro.evaluate(gamma=>{const e=new Event("deviceorientation");Object.defineProperty(e,"gamma",{value:gamma});window.dispatchEvent(e)},gamma);
+ await sendTilt(0);
+ await sendTilt(-24);
+ await gyro.locator('[data-motion-kind="tilt"][data-motion-direction="left"]').waitFor();
+ assert.ok(await gyro.locator('button[data-steering="left"]').isDisabled());
+ await sendTilt(0);
+ await gyro.locator('[data-motion-kind="tilt"][data-motion-direction="neutral"]').waitFor();
+ await sendTilt(25);
+ await gyro.locator('[data-motion-kind="tilt"][data-motion-direction="right"]').waitFor();
+ await gyro.evaluate(()=>window.dispatchEvent(new Event("blur")));
+ await gyro.locator('[data-motion-kind="tilt"][data-motion-enabled="false"]').waitFor();
+ assert.ok(await gyro.locator('button[data-steering="left"]').isEnabled());
+ console.log("PASS synthetic tilt calibration, left/right/neutral and blur fallback");
+
  for(const [i,page] of phones.entries()){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   await page.screenshot({path:dir+"/steering-phone-"+i+".png"});
