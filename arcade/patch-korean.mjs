@@ -17,3 +17,6 @@ connectionFailed:"서버 연결 실패",tryAgainTimeout:"응답이 없습니다.
 });
 edit("local-games/tap-race/src/catalogText.ts",s=>once(once(s,'"en": {\n    "displayName": "Tap Race"','"en": {\n    "displayName": "연타 달리기"'),'"Tap faster than the other players to reach the finish first."','"휴대폰을 빠르게 눌러 결승선에 먼저 도착하세요."'));
 edit("local-games/light-trails/src/catalogText.ts",s=>once(s,'name: "Light Trails", description: "Dodge light trails and survive across three arenas."','name: "빛의 궤적", description: "빛의 궤적을 피하면서 마지막까지 살아남으세요."'));
+
+// The controller has a nested inputs.ready as well as a top-level ready. Localize the lobby label explicitly.
+edit("apps/controller/src/i18n/controllerText.ts",s=>once(s,'    ready: "Ready",','    ready: "준비 완료",'));

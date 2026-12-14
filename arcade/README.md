@@ -63,3 +63,6 @@ P3-G CI #49220361495 통과: 18종 전체 경기 자동 검증. Buzzwort (Apache
 
 ## QA-06 독립 실사용 테스트 준비
 최신 QA-05 #49234584990에서 17종 경기, 이미지 실제 MIME 및 파일 시그니처, 방향 조작 서버 검사 통과. 브라우저 3개 검사는 참가자 이름이 화면 2곳에 표시되어 strict locator 중복으로 중단. 명단의 .opl-player-name으로 범위를 제한했다. Render 무료 단일 테스트 서비스 Blueprint 및 HTTPS origin 자동 구성, 동적 PORT 검사 추가. 기존 홈페이지/운영 DNS 변경 없음. 실제 Render 계정 연결·서비스 생성·Live 상태 확인 전이며 신규 CI/물리 휴대폰 검증 전. [테스트 서버 안내](TEST-SERVER.md).
+
+## 테스트 서버 QA 보완
+CI #49240836632: Render HTTPS origin/동적 포트, 17종 15인 서버 경기, 점수 및 방향 판정 통과. Chromium/WebKit 둘 다 참가 완료(명단 2/15). 세 브라우저 테스트가 한국어 준비 완료 버튼을 찾지 못해 실패: nested inputs.ready가 먼저 번역되고 실제 대기실 ready는 Ready로 남아 있었음. 실제 대기실 문구를 명시적으로 한글화. 최신 CI 및 외부 배포 주소 확인 전.
