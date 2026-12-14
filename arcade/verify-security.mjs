@@ -58,12 +58,19 @@ try {
     assert.ok(++rounds<16);
     const match=t.stages.at(-1).matches.find(m=>m.winner===null);
     assert.ok(match);
-    const command={action:"winner",revision:t.revision,match:match.id,winner:match.players[0].id};
-    assert.equal((await request({...command,winner:"invalid"})).status,400);
+    const command={action:"ranking",revision:t.revision,match:match.id,ranking:match.players.map(p=>p.id)};
+    assert.equal((await request({...command,ranking:match.players.map(()=>match.players[0].id)})).status,400);
+    if(match.players.length>2)assert.equal((await request({action:"winner",revision:t.revision,match:match.id,winner:match.players[0].id})).status,400);
     response=await request(command);assert.equal(response.status,200);t=response.data.tournament;
     assert.equal((await request(command)).status,409);
    }
    assert.ok(entrants.some(p=>p.id===t.champion.id));
+   assert.equal(t.standings.length,15);
+   assert.equal(new Set(t.standings.map(p=>p.player.id)).size,15);
+   assert.equal(t.standings[0].player.id,t.champion.id);
+   assert.equal(t.standings[0].rank,1);
+   assert.ok(t.standings.every((p,i)=>i===0||p.rank>=t.standings[i-1].rank));
+   if(size===4)assert.deepEqual(t.standings.map(p=>p.rank),[1,2,3,4,5,5,5,5,9,9,9,9,13,13,13]);
    assert.equal((await request({action:"reset",revision:t.revision})).status,200);
   }
   console.log("PASS 15 entrant tournaments, all 2/3/4 modes, byes, shared state, winner validation and stale command rejection");
