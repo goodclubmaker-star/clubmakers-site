@@ -1,6 +1,8 @@
 services:
   arcade:
-    build: .
+    build:
+      context: ..
+      dockerfile: arcade/Dockerfile
     restart: unless-stopped
     environment:
       PUBLIC_CONTROLLER_ORIGIN: "https://${NANGMAN_DOMAIN:?Set public domain}/controller"

@@ -35,3 +35,8 @@ patch("server/index.ts",[
  ['language === "en" ? "Correct word guess"','language === "en" ? "정답 맞히기"'],
  ['language === "en" ? "Word successfully drawn"','language === "en" ? "그림 정답 성공"']
 ]);
+
+patch("server/words.ts",[
+ ['(language === "de" || language === "en" || translatedDrawingWord','(language === "de" || translatedDrawingWord'],
+ ['(language === "de" || language === "en" ? entry[language] : entry.en)','(language === "de" ? entry.de : entry.en)']
+]);

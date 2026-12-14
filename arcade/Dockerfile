@@ -4,12 +4,17 @@ WORKDIR /opt/nangman-arcade
 RUN git clone https://github.com/Hartwich/Open-Party-Lab.git . && git checkout --detach 94c4d32751bb61507cd78975209ec9e1ec07e5b1 && npm ci
 RUN mkdir -p local-games && git clone https://github.com/Hartwich/tap-race.git local-games/tap-race && git -C local-games/tap-race checkout --detach e6e0a49f9cc7b5baec9fb4d0f4dd1b806c5efb6d && git clone https://github.com/Hartwich/light-trails.git local-games/light-trails && git -C local-games/light-trails checkout --detach 631c878dccc9d2a6c9b7545aebb8ee02aca0200a
 RUN git clone https://github.com/Hartwich/zeichnen-und-erraten.git local-games/zeichnen-und-erraten && git -C local-games/zeichnen-und-erraten checkout --detach 4a87022e25a15683e0d72408e46604bfa84882a7
-COPY admin.ts patch-security.mjs patch-korean.mjs patch-capacity.mjs patch-dashboard.mjs dashboard.css patch-drawing.mjs /tmp/nangman/
-COPY install-timing.mjs /tmp/nangman/
-COPY timing/ /tmp/nangman/timing/
-RUN node /tmp/nangman/install-timing.mjs && node /tmp/nangman/patch-security.mjs && node /tmp/nangman/patch-korean.mjs && node /tmp/nangman/patch-drawing.mjs && node /tmp/nangman/patch-capacity.mjs && node /tmp/nangman/patch-dashboard.mjs
+COPY arcade/admin.ts arcade/patch-security.mjs arcade/patch-korean.mjs arcade/patch-capacity.mjs arcade/patch-dashboard.mjs arcade/dashboard.css arcade/patch-drawing.mjs /tmp/nangman/
+COPY arcade/install-timing.mjs /tmp/nangman/
+COPY arcade/timing/ /tmp/nangman/timing/
+COPY arcade/install-choice.mjs arcade/patch-brand.mjs /tmp/nangman/
+COPY arcade/choice/ /tmp/nangman/choice/
+COPY arcade/nangmanBrand.ts apps/host/src/app/nangmanBrand.ts
+COPY public/nangman/logo-mark-20261010.svg apps/host/public/brand/logo.svg
+COPY public/nangman/icons/chaecine.png public/nangman/icons/nangmanpage.png public/nangman/icons/woongto.png public/nangman/icons/life4sec.png apps/host/public/brand/
+RUN node /tmp/nangman/install-choice.mjs && node /tmp/nangman/install-timing.mjs && node /tmp/nangman/patch-security.mjs && node /tmp/nangman/patch-korean.mjs && node /tmp/nangman/patch-drawing.mjs && node /tmp/nangman/patch-capacity.mjs && node /tmp/nangman/patch-dashboard.mjs && node /tmp/nangman/patch-brand.mjs
 RUN npm run build:hosted && chown -R node:node /opt/nangman-arcade
-COPY --chown=node:node start.sh /usr/local/bin/nangman-start
+COPY --chown=node:node arcade/start.sh /usr/local/bin/nangman-start
 RUN chmod 755 /usr/local/bin/nangman-start
 USER node
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 OPEN_PARTY_LAB_WEB_ROOT=artifacts/hosted/web

@@ -2,7 +2,7 @@ name: Nangman Arcade P1 hosted runtime
 on:
   push:
     branches: [gpt/nangman-arcade-p0-20261214]
-    paths: ['arcade/**', '.github/workflows/nangman-arcade-p1.yml']
+    paths: ['arcade/**', 'public/nangman/logo-mark-20261010.svg', 'public/nangman/icons/**', '.github/workflows/nangman-arcade-p1.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build actual game server and browser bundle
-        run: docker build -t nangman-arcade:ci arcade
+        run: docker build -f arcade/Dockerfile -t nangman-arcade:ci .
       - name: Require explicit public controller origin
         run: |
           if docker run --rm nangman-arcade:ci; then
@@ -47,6 +47,12 @@ jobs:
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-security.mjs
       - name: Verify origin isolation and 15-player full rounds including Korean drawing and 16th entrant rejection
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-admission.mjs
+      - name: Verify existing workshop artwork is served
+        run: |
+          for asset in logo.svg chaecine.png nangmanpage.png woongto.png life4sec.png; do
+            curl -fsS "http://127.0.0.1:3000/host/brand/$asset" -o /tmp/brand-asset
+            test -s /tmp/brand-asset
+          done
       - name: Server logs
         if: always()
         run: docker logs nangman-ci || true

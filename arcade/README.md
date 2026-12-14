@@ -7,7 +7,7 @@ P0 CI #49206523136 성공: Open Party Lab 게임 시나리오 22/22, 연결 테�
 ## 개발 PC 테스트 (Docker 필요)
 저장소 루트에서: 관리자 비밀번호는 32자 이상의 무작위 문자열을 로컬 환경변수 NANGMAN_ADMIN_SECRET에 설정 (소스에 저장 금지).
 ```sh
-docker build -t nangman-arcade:dev arcade
+docker build -f arcade/Dockerfile -t nangman-arcade:dev .
 docker run --rm -e NANGMAN_ALLOW_INSECURE_LAN=1 -e NANGMAN_ADMIN_SECRET -p 127.0.0.1:3000:3000 -e PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3000/controller nangman-arcade:dev
 ```
 PC 브라우저 http://127.0.0.1:3000/nangman-admin 에서 로그인 후 방 생성. 동일 PC의 브라우저 탭으로 참가 가능.
@@ -39,3 +39,6 @@ P2-C CI #49211429302 통과 (서버 및 통신 테스트, 실제 브라우저 �
 
 ## P3-B 타이밍 게임 2종
 P3-A CI #49213600693 실패 원인: 다국어 catalogText의 18+ 중복 패치 앵커. 영어 문맥으로 좁히고 고정 원본 4개 파일에 패치 적용 검증 완료. 신규 순간포착/10초 맞히기는 기존 tap_mash 및 호스트 DOM SDK 재사용, 서버 수신 시각 기준, 첫 입력만 인정, 조기 입력 실격, 15명 점수/결과. 반응시간에는 네트워크 및 화면 지연이 포함되며 정밀 반응속도 측정 도구가 아님. 자동 15인 전체 경기 테스트 추가. 신규 빌드 및 실기기 검증 전.
+
+## P3-C 선택형 게임 및 낭만공작소 이미지
+가위바위보·홀짝 계산기·왼쪽 오른쪽·색깔 풍선의 3문제 공통 엔진, 서버 판정·중복/지연 입력 방지, 정답 공개 및 15명 테스트 추가. 가위바위보는 모든 참가자가 같은 컴퓨터와 대결하는 방식이다. 공작소의 기존 달과 마술봉 SVG 로고를 입장/카탈로그에 배치하고, 경기 finished 단계에만 채CINE·낭만페이지·웅토·인생4초의 기존 아이콘을 순환 표시한다. 진행 강제 중단이나 경기 중 광고 오버레이 없음. 실제 운영 서버 미배포, 새 CI 및 브라우저 검증 전. P3-B 그림 빌드 오류(TS2367)와 타이밍 컨트롤러 필수 progress 모델 누락 수정. Docker 빌드 컨텍스트는 저장소 루트로 변경하여 기존 이미지 원본을 재사용한다.

@@ -134,5 +134,25 @@ try {
     await done;
     console.log("PASS 15-player full timing round",id);
   }
+  for(const id of ["nangman-rps","nangman-parity","nangman-direction","nangman-color"]){
+    const selected=state(r=>r.selectedGameId===id);
+    host.emit("game:select",{roomCode,gameId:id});await selected;
+    clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
+    await sleep(300);
+    let q=watchGame(id,g=>g.phase==="playing"&&g.state.turn===1&&g.state.stage==="question");
+    host.emit("round:start",{roomCode});
+    const done=state(r=>r.selectedGameId===id&&r.currentRound?.phase==="finished");
+    for(let turn=1;turn<=3;turn++){
+      const current=await q;
+      assert.equal(current.entries.length,15);assert.equal(current.question.answer,undefined);
+      const revealed=watchGame(id,g=>g.state.turn===turn&&g.state.stage==="reveal");
+      for(let i=0;i<15;i++)input(i,{type:"choice",turn,choice:current.question.options[i%current.question.options.length].id});
+      const reveal=await revealed;
+      assert.ok(reveal.question.answer!==undefined);
+      assert.equal(reveal.entries.filter(e=>e.choice!==undefined).length,15);
+      if(turn<3)q=watchGame(id,g=>g.phase==="playing"&&g.state.turn===turn+1&&g.state.stage==="question");
+    }
+    await done;console.log("PASS 15-player three-question round",id);
+  }
   console.log("PASS cross-origin rejection, admin login, 15 independent socket participants and synchronized readiness");
 } finally { for(const s of sockets)s.close(); }
