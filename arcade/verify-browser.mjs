@@ -102,10 +102,27 @@ try{
  await host.locator("#na-tournament > summary").click();
  await host.locator("#na-tournament [data-current]").waitFor();
  assert.equal(await host.locator("#na-tournament [data-current] button").count(),2);
+ await host.locator("[data-show-ceremony]").click();
+ await host.locator("#na-ceremony h1").filter({hasText:"결승전"}).waitFor();
+ await host.screenshot({path:artifacts+"/tournament-final-tv.png"});
+
  remote.once("dialog",dialog=>dialog.accept());
  await remote.locator("#na-tournament [data-current] button").first().click();
- await host.locator("#na-tournament [data-champion]").waitFor({timeout:10000});
+ await host.locator("#na-tournament [data-champion]").waitFor({state:"attached",timeout:10000});
+
+ await host.locator("#na-ceremony .na-ceremony-name").waitFor({timeout:10000});
+ assert.match(await host.locator("#na-ceremony .na-ceremony-name").innerText(),/^QA-(chromium|webkit)$/);
+ assert.equal(await host.locator("#na-ceremony article[data-winner]").count(),1);
+ assert.equal(await host.locator("#na-ceremony article").count(),2);
  await host.screenshot({path:artifacts+"/tournament-champion.png"});
+ await host.emulateMedia({reducedMotion:"reduce"});
+ await host.locator("#na-ceremony [data-celebrate]").click();
+ assert.equal(await host.locator("#na-ceremony .na-confetti i").count(),0);
+ await host.keyboard.press("Escape");
+ assert.equal(await host.locator("#na-ceremony").isVisible(),false);
+ assert.equal(await host.locator("#na-ceremony .na-confetti i").count(),0);
+ await host.emulateMedia({reducedMotion:"no-preference"});
+
  await host.locator("#na-remote > details > summary").click();
  await remote.screenshot({path:artifacts+"/admin-phone-remote.png"});
  await rc.close();
