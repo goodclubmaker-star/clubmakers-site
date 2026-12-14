@@ -10,3 +10,13 @@ patch("local-games/tap-race/src/controller/index.ts",'en: ["Round intro", "Count
 patch(root+"layouts/models.ts",'export interface TapMashLayoutModel {\n','export interface TapMashLayoutModel {\n  signalTone?: "neutral" | "stop" | "go" | "complete";\n');
 patch(root+"layouts/TapMashLayout.tsx",'        style={{ opacity: model.disabled ? 0.55 : 1 }}','        data-signal={model.signalTone}\n        style={{ opacity: model.disabled && !model.signalTone ? 0.55 : 1, ...(model.signalTone ? { background: { neutral: "#42534e", stop: "#9e2934", go: "#167346", complete: "#374d45" }[model.signalTone], color: "#ffffff" } : {}) }}');
 patch(root+"layouts/TapMashLayout.tsx",'{model.subtitle ? <span style={{ color: "var(--text-muted)" }}>','{model.subtitle ? <span role={model.signalTone ? "status" : undefined} style={{ color: "var(--text-muted)" }}>');
+
+// Existing upstream HoldButton already releases on pointer cancel, lost capture, blur, pagehide and disabled.
+patch(root+"common/HoldButton.tsx",'      aria-pressed={active}','      aria-pressed={active}\n      data-steering={direction}');
+const catalog="local-games/light-trails/src/catalogText.ts";
+const original=readFileSync(catalog,"utf8"),begin=original.indexOf("  en: {"),end=original.indexOf("\n  es: {",begin);
+if(begin<0||end<0)throw Error("Light Trails English locale anchor");
+let block=original.slice(begin,end);
+for(const [from,to] of Object.entries({"Arena":"경기장","Reactor":"장애물 경기장","Two barriers plus phase and boost pickups.":"장애물 두 개와 능력 아이템","Classic":"기본 경기장","Open floor with gaps in the trails.":"빈 공간과 궤적 사이 틈","Collapse":"좁아지는 경기장","The field shrinks three times. Watch for the new boundary.":"경기장이 세 번 좁아집니다. 경계선을 확인하세요.","Hold left or right":"왼쪽 또는 오른쪽을 누르세요","Hold to steer":"누르고 있는 동안 방향을 바꿉니다.","Left":"왼쪽","Right":"오른쪽","Phase · Cross trails":"통과 · 궤적 통과 가능","Boost · More speed":"부스트 · 속도 증가","Racing":"경기 중","Victory":"승리!","You survived!":"생존 성공!","Draw":"무승부","Eliminated":"탈락","Time is up · Draw":"시간 종료 · 무승부","Hit the boundary":"경계 충돌","Hit a trail":"궤적 충돌","Head-on crash":"정면 충돌","Time is up":"시간 종료","Hit a barrier":"장애물 충돌","Outside the arena":"경기장 밖","Next round":"다음 경기","Get ready":"준비하세요"}))block=block.split(JSON.stringify(from)).join(JSON.stringify(to));
+block=block.replace(' wins\`','님 승리\`').replace(' ready\`','명 준비\`');
+writeFileSync(catalog,original.slice(0,begin)+block+original.slice(end));

@@ -52,12 +52,11 @@ jobs:
           docker cp arcade/verify-timing.mjs nangman-ci:/tmp/verify-timing.mjs
           docker exec -u root nangman-ci cp /tmp/verify-timing.mjs /opt/nangman-arcade/verify-timing.mjs
           docker exec nangman-ci node verify-timing.mjs
-      - name: Verify existing workshop artwork is served
+      - name: Verify steering on actual upstream game module
         run: |
-          for asset in logo.svg chaecine.png nangmanpage.png woongto.png life4sec.png; do
-            curl -fsS "http://127.0.0.1:3000/host/brand/$asset" -o /tmp/brand-asset
-            test -s /tmp/brand-asset
-          done
+          docker cp arcade/verify-steering.mjs nangman-ci:/tmp/verify-steering.mjs
+          docker exec -u root nangman-ci cp /tmp/verify-steering.mjs /opt/nangman-arcade/verify-steering.mjs
+          docker exec nangman-ci node verify-steering.mjs
       - name: Install isolated browser QA dependencies
         run: |
           mkdir -p "$RUNNER_TEMP/nangman-browser"
@@ -72,12 +71,21 @@ jobs:
           echo "::add-mask::$NANGMAN_ADMIN_SECRET"
           QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-browser.mjs
       - name: Real phone browser reaction and ten-second controls
+        if: success() || failure()
         run: |
           cp arcade/verify-timing-browser.mjs "$RUNNER_TEMP/nangman-browser/"
           cd "$RUNNER_TEMP/nangman-browser"
           export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
           echo "::add-mask::$NANGMAN_ADMIN_SECRET"
           QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-timing-browser.mjs
+      - name: Real phone browser steering controls
+        if: success() || failure()
+        run: |
+          cp arcade/verify-steering-browser.mjs "$RUNNER_TEMP/nangman-browser/"
+          cd "$RUNNER_TEMP/nangman-browser"
+          export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
+          echo "::add-mask::$NANGMAN_ADMIN_SECRET"
+          QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-steering-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

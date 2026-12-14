@@ -37,3 +37,12 @@ for route in ("", "host", "controller/"):
         content_type, content = get(url)
         assert expected in content_type and content, (url, content_type)
     print("PASS", page, len(parser.urls), "assets")
+
+# HTTP 200 alone is insufficient: the SPA fallback returns index.html for missing files.
+for filename in ("logo.svg", "chaecine.png", "nangmanpage.png", "woongto.png", "life4sec.png"):
+    kind, body = get(urljoin(base, "brand/" + filename))
+    if filename.endswith(".svg"):
+        assert kind == "image/svg+xml" and b"<svg" in body[:512], (filename, kind)
+    else:
+        assert kind == "image/png" and body.startswith(bytes.fromhex("89504e470d0a1a0a")), (filename, kind)
+    print("PASS decoded asset signature", filename, kind)

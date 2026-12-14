@@ -27,7 +27,7 @@ try{
  await host.locator(".opl-tile").first().waitFor({timeout:15000});
  assert.equal(await host.locator(".opl-tile").count(),17);
  assert.equal(await host.locator('[data-game-id="buzzwort"],[data-game-id="imposter"],[data-game-id="pantomime"]').count(),0);
- await loadedImage(host,'.opl-brand img[src="/host/brand/logo.svg"]');
+ await loadedImage(host,'.opl-brand img[src="/brand/logo.svg"]');
  await loadedImage(host,".opl-qr");
  await host.screenshot({path:artifacts+"/host-catalog.png"});
  const phonePages=[];

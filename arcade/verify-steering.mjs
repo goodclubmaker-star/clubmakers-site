@@ -1,0 +1,20 @@
+// Verify upstream real server engine at deterministic times, 15 participants.
+import assert from "node:assert/strict";
+import {serverGame as game} from "./local-games/light-trails/dist/server/index.js";
+const players=Array.from({length:15},(_,i)=>({id:"p"+i,name:"QA "+i,color:"#339988",connected:true,score:0,isReady:true}));
+const c={now:1000,roomCode:"TEST",language:"en",players,roundNumber:1,roomSettings:{arena:"classic"}};
+const start=()=>game.startRound(game.createInitialState(c),c);
+const input=(s,direction,active,id="p0")=>game.handleInput(s,{type:"turn",playerId:id,direction,active,sentAt:c.now},c);
+const neutral=s=>{const p=s.players.p0;assert.equal(p.turnInput,0);assert.equal(p.leftPressed,false);assert.equal(p.rightPressed,false)};
+let s=start();assert.equal(Object.keys(s.players).length,15);neutral(s);
+s=input(s,"left",true);assert.equal(s.players.p0.turnInput,-1);
+assert.equal(input(s,"left",true),s);
+s=input(s,"right",true);assert.equal(s.players.p0.turnInput,1);
+s=input(s,"right",false);assert.equal(s.players.p0.turnInput,-1);
+s=input(s,"left",false);neutral(s);
+assert.equal(input(s,"bad",true),s);assert.equal(input(s,"left","true"),s);
+s=input(s,"right",true);s=game.onPause(s,c);neutral(s);assert.equal(s.players.p0.pendingTurn,0);
+s=input(s,"left",true);players[0].connected=false;c.now+=20;s=game.tick(s,20,c);neutral(s);assert.equal(s.players.p0.pendingTurn,0);
+players[0].connected=true;c.now+=20;s=game.tick(s,20,c);neutral(s);
+assert.equal(Object.keys(game.toControllerStateForPlayer(s,c,"p0").players).length,1);
+console.log("PASS 15-player upstream steering, both-button priority, release, malformed input, pause, disconnect and reconnect neutrality");
