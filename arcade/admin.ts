@@ -130,6 +130,11 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
   // A 1v1 winner implies the other player's place. Larger heats require all places.
   const ranking=input.action==="ranking"?input.ranking:match.players.length===2&&typeof input.winner==="string"?[input.winner,...match.players.filter(p=>p.id!==input.winner).map(p=>p.id)]:null;
   if(!Array.isArray(ranking)||ranking.length!==match.players.length||new Set(ranking).size!==ranking.length||!ranking.every(id=>typeof id==="string"&&match.players.some(p=>p.id===id))){fail(400,"현재 조의 모든 참가자 순위를 중복 없이 입력하세요.");return}
+  applyRanking(current,stage,match,ranking);tournamentJson(res,200,{tournament:current});
+}
+
+// P18: server-side binding to the exact tournament and match, never a name match.
+function applyRanking(current:Tournament,stage:Stage,match:Match,ranking:string[]){
   match.ranking=[...ranking];match.winner=ranking[0];
   if(stage.matches.every(m=>m.winner!==null)){
     const winners=stage.matches.map(m=>m.players.find(p=>p.id===m.winner)!);
@@ -154,5 +159,17 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
       current.standings=standings;
     }else current.stages.push(makeStage(winners,current.size,stage.number+1));
   }
-  current.revision++;current.updatedAt=Date.now();tournamentJson(res,200,{tournament:current});
+  current.revision++;current.updatedAt=Date.now();
+}
+export type NativeHeat={tournament:Tournament;stage:Stage;match:Match;revision:number;game:"air-hockey"|"drift-racer"};
+export function getNativeHeat(code:string,revision:number,matchId:string,game:"air-hockey"|"drift-racer"):NativeHeat|undefined{
+ const tournament=tournaments.get(code),stage=tournament?.stages.at(-1),match=stage?.matches.find(m=>m.winner===null);
+ if(!tournament||!stage||!match||tournament.champion||tournament.revision!==revision||match.id!==matchId)return;
+ if(tournament.game!==(game==="air-hockey"?"3D 에어하키":"3D 드리프트 레이서")||match.players.length<2||match.players.length>(game==="air-hockey"?2:4))return;
+ return {tournament,stage,match,revision,game};
+}
+export function nativeHeatCurrent(code:string,heat:NativeHeat){return tournaments.get(code)===heat.tournament&&heat.tournament.revision===heat.revision&&!heat.match.winner}
+export function commitNativeHeat(code:string,heat:NativeHeat,ranking:string[]):boolean{
+ if(!nativeHeatCurrent(code,heat)||ranking.length!==heat.match.players.length||new Set(ranking).size!==ranking.length||!ranking.every(id=>heat.match.players.some(p=>p.id===id)))return false;
+ applyRanking(heat.tournament,heat.stage,heat.match,ranking);return true;
 }
