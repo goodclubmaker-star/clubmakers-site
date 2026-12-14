@@ -11,7 +11,7 @@ patch("server/index.ts",'const avatarDone = Object.fromEntries(players.filter(({
 patch("server/index.ts",'avatars: { ...avatars }, avatarDone,','avatars: {}, avatarDone,');
 patch("server/index.ts",'    const avatars = { ...previous?.avatars, ...profileAvatars };','');
 patch("server/index.ts",'    const profileAvatars = Object.fromEntries(players.flatMap((player) =>\n      "avatar" in player && typeof player.avatar === "string" && player.avatar\n        ? [[player.id, player.avatar]] : []));','');
-patch("server/index.ts",'.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "")','.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").replace(/[^a-z0-9가-힣]/g, "")');
+patch("server/index.ts",'.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]/g, "")','.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").normalize("NFC").replace(/[^a-z0-9가-힣]/g, "")');
 patch("server/index.ts",'if (!guess || guess.length > 100) return state;','if (!guess || guess.length > 100 || !normalizeGuess(guess)) return state;');
 patch("server/words.ts",'export function getWords(language: SupportedLanguage, pool: unknown): WordPack[] {',`export function getWords(language: SupportedLanguage, pool: unknown): WordPack[] {
   if (String(language) === "en") {
