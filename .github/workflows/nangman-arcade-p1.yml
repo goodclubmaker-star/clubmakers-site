@@ -62,6 +62,8 @@ jobs:
           docker exec -i nangman-ci node --input-type=module < arcade/verify-qr.mjs
       - name: Verify administrator isolation and full game round
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-security.mjs
+      - name: Verify bound native heat results and duplicate protection
+        run: docker exec -i nangman-ci node --input-type=module < arcade/verify-native-heat.mjs
       - name: Verify origin isolation and 15-player full rounds including Korean drawing and 16th entrant rejection
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-admission.mjs
       - name: Verify timing scoring edge cases on production game modules
