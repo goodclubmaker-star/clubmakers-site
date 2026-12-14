@@ -35,6 +35,47 @@ try{
   }
  }
  await host.screenshot({path:dir+"/fire-complete-tv.png"});
+ // Check visual feedback against real phone events in isolated rooms.
+ for(const [id,selector] of [["nangman-numbers",'[data-arcade-grid="numbers"]'],["nangman-rps",'[data-arcade-choice="rps"]']]){
+  const c=await browser.newContext({viewport:{width:1920,height:1080},reducedMotion:"reduce"});
+  const mobile=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,locale:"ko-KR"});
+  try{
+   const auth=await c.request.post(base+"/nangman-admin",{form:{secret:process.env.NANGMAN_ADMIN_SECRET},maxRedirects:0});assert.equal(auth.status(),303);
+   const tv=await c.newPage(),pad=await mobile.newPage();
+   tv.on("pageerror",e=>errors.push(e.message));pad.on("pageerror",e=>errors.push(e.message));
+   await tv.goto(base+"/");await tv.locator(".hosted-create").click();
+   await tv.waitForFunction(()=>/^[A-Z0-9]{4}$/.test(document.querySelector(".opl-room-code")?.textContent?.trim()??""));
+   const room=(await tv.locator(".opl-room-code").innerText()).trim();
+   await pad.goto(base+"/controller/#join?room="+room+"&lang=en");
+   await pad.locator("form input").nth(0).fill(room);
+   await pad.locator("form input").nth(1).fill("그래픽 QA");
+   await pad.locator('form button[type="submit"]').click();
+   await tv.locator(".opl-player-name").filter({hasText:"그래픽 QA"}).waitFor();
+   await tv.locator('[data-game-id="'+id+'"]').click();
+   await pad.getByRole("button",{name:"준비 완료",exact:true}).tap();
+   await tv.locator('[data-action="start-round"]').click();
+   const arena=tv.locator(selector+'[data-phase="playing"]');
+   await arena.waitFor({timeout:20000});
+   const card=await arena.locator("article").first().elementHandle();
+   assert.ok(card);
+   if(id==="nangman-numbers"){
+    const one=arena.locator("[data-cell-id]").filter({hasText:/^1$/});
+    const cell=Number(await one.getAttribute("data-cell-id"));
+    assert.ok(Number.isInteger(cell)&&cell>=0&&cell<16);
+    await pad.getByRole("button",{name:"칸 "+(cell+1),exact:true}).tap();
+    await arena.locator('[data-score="1"]').waitFor({timeout:5000});
+    assert.match(await arena.locator("article").first().innerText(),/성공/);
+   }else{
+    assert.equal(await arena.locator('[data-revealed="true"]').count(),0);
+    await pad.getByRole("button",{name:/가위/}).tap();
+    await arena.locator('[data-revealed="true"]').waitFor({timeout:5000});
+    assert.equal(await arena.locator('[data-revealed="true"]').count(),1);
+   }
+   assert.ok(await card.evaluate(n=>n.isConnected));
+   await tv.screenshot({path:dir+"/"+id+"-visual-tv.png"});
+   await pad.screenshot({path:dir+"/"+id+"-visual-phone.png"});
+  }finally{await mobile.close();await c.close()}
+ }
  assert.deepEqual(errors,[]);
  console.log("PASS actual touch fire progression, stable host DOM, full heat and visual snapshots");
 }catch(e){await host?.screenshot({path:dir+"/failure-fire-tv.png"}).catch(()=>{});await phone?.screenshot({path:dir+"/failure-fire-phone.png"}).catch(()=>{});throw e}
