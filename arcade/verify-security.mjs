@@ -114,7 +114,7 @@ try {
   // Bound heat: the parent player IDs and server-recorded devices are authoritative.
   const tournament=(await request({action:"create",size:2,game:"3D 에어하키",players:[a.data.player,b.data.player].map(p=>({id:p.id,name:p.name})),revision:0})).data.tournament;
   assert.ok(tournament);
-  const heatName="NANGMAN HEAT:air-hockey:"+roomCode+":"+tournament.revision+":"+tournament.stages[0].matches[0].id;
+  const heatName="NANGMAN HEAT:air-hockey:"+roomCode+":"+tournament.revision+":"+tournament.stages[0].matches[0].id+":"+tournament.instance;
   const heatHost=await connect(cookie);
   const heat=await ack(heatHost,"room:create",{hostName:heatName,language:"en"});assert.ok(heat.ok);
   const heatCode=heat.data.room.code;
