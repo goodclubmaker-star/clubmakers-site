@@ -69,12 +69,12 @@ patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 �
  const bindings=new WeakMap<RoomRecord,Binding>();
  const roomsByMatch=new WeakMap<NativeHeat["match"],RoomRecord>();
  export function parseBoundHeat(name:string){
-  const m=/^NANGMAN HEAT:(air-hockey|drift-racer):([A-Z0-9]{4}):(\\d+):(\\d+-\\d+)$/.exec(name);
+  const m=/^NANGMAN HEAT:(air-hockey|drift-racer):([A-Z0-9]{4}):(\\d+):(\\d+-\\d+):([a-f0-9-]{36})$/.exec(name);
   if(!m)return undefined;
-  return {game:m[1] as SmallGame,code:m[2],revision:Number(m[3]),match:m[4]};
+  return {game:m[1] as SmallGame,code:m[2],revision:Number(m[3]),match:m[4],instance:m[5]};
  }
  export function prepareBinding(parent:RoomRecord,request:NonNullable<ReturnType<typeof parseBoundHeat>>):Binding|undefined{
-  const heat=getNativeHeat(parent.code,request.revision,request.match,request.game);
+  const heat=getNativeHeat(parent.code,request.revision,request.match,request.game,request.instance);
   if(!heat)return;
   const devices=new Map<string,string>();
   for(const member of heat.match.players){const player=parent.players.get(member.id);if(!player||devices.has(player.deviceId))return;devices.set(player.deviceId,player.id)}
@@ -106,7 +106,7 @@ patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 �
  }`);
  patch(nativePath,'return smallMode(room)==="air-hockey"?2:smallMode(room)==="drift-racer"?4:15','return bindings.get(room)?.devices.size??(smallMode(room)==="air-hockey"?2:smallMode(room)==="drift-racer"?4:15)');
  patch(socket,'parseSmallMode,setSmallMode,roomLimit,allowsGame','parseSmallMode,setSmallMode,roomLimit,allowsGame,parseBoundHeat,prepareBinding,existingHeat,bindHeat,canJoinHeat,canStartHeat');
- patch(socket,'      const heatMode=parseSmallMode(requestedName);','      const boundRequest=parseBoundHeat(requestedName);\n      const heatMode=boundRequest?.game??parseSmallMode(requestedName);');
+ patch(socket,'      const heatMode=parseSmallMode(requestedName);','      const boundRequest=parseBoundHeat(requestedName);\n      const heatMode=boundRequest?.game??parseSmallMode(requestedName);\n      if(requestedName.startsWith("NANGMAN HEAT:")&&!heatMode){ack(ackError("경기방 링크를 다시 열어 주세요."));return;}');
  patch(socket,'      const existingRoom = requestedRoomCode ? roomManager.getRoom(requestedRoomCode) : undefined;',`      const parent=boundRequest?roomManager.getRoom(boundRequest.code):undefined;
       const binding=parent&&boundRequest?prepareBinding(parent,boundRequest):undefined;
       if(boundRequest&&(!binding||requestedRoomCode)){ack(ackError("현재 조와 참가 명단을 확인하세요."));return;}
@@ -124,6 +124,8 @@ patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 �
  patch(broadcaster,'import {allowsGame} from "../rooms/nangmanSmallMatch.js";','import {allowsGame,collectHeat} from "../rooms/nangmanSmallMatch.js";');
  patch(broadcaster,'  createRoomSnapshot(room: RoomRecord) {','  createRoomSnapshot(room: RoomRecord) {\n    collectHeat(room);');
  patch(landing,'  const requestedHeat=new URLSearchParams(window.location.search).get("small");','  const heatParams=new URLSearchParams(window.location.search);\n  const requestedHeat=heatParams.get("small");');
- patch(landing,'hostName: heatMode?"NANGMAN HEAT:"+heatMode:"Hosted Screen"','hostName: heatMode?"NANGMAN HEAT:"+heatMode+(heatParams.has("parent")?":"+heatParams.get("parent")+":"+heatParams.get("revision")+":"+heatParams.get("match"):""):"Hosted Screen"');
- patch(tournament,'link.href="/?small="+id;','link.href="/?"+new URLSearchParams({small:id,parent:roomCode,revision:String(data.revision),match:match.id}).toString();');
+ patch(landing,'hostName: heatMode?"NANGMAN HEAT:"+heatMode:"Hosted Screen"','hostName: heatMode?"NANGMAN HEAT:"+heatMode+(heatParams.has("parent")?":"+heatParams.get("parent")+":"+heatParams.get("revision")+":"+heatParams.get("match")+":"+heatParams.get("instance"):""):"Hosted Screen"');
+ patch(tournament,'link.href="/?small="+id;','link.href="/?"+new URLSearchParams({small:id,parent:roomCode,revision:String(data.revision),match:match.id,instance:data.instance}).toString();');
  patch(tournament,'결과는 대진표에 직접 입력하세요.','기존 참가 기기의 새 탭으로 입장하면 종료 결과가 자동 반영됩니다. 수동 확정은 예외용입니다.');
+
+patch(tournament,'type State={revision:number;','type State={instance:string;revision:number;');
