@@ -190,5 +190,32 @@ try {
     const completed=await done;assert.equal(completed.players.length,15);
     console.log("PASS 15-player grid round",id);
   }
+  for(const id of ["nangman-stack","nangman-lemon","nangman-fire","nangman-lines"]){
+    const selected=state(r=>r.selectedGameId===id);
+    host.emit("game:select",{roomCode,gameId:id});await selected;
+    clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
+    await sleep(300);
+    const first=watchGame(id,g=>g.phase==="playing");
+    const done=state(r=>r.selectedGameId===id&&r.currentRound?.phase==="finished");
+    host.emit("round:start",{roomCode});
+    let view=await first;
+    assert.equal(view.entries.length,15);
+    if(id==="nangman-stack"||id==="nangman-lemon"){
+      for(let step=1;step<=5;step++){
+        view=await watchGame(id,g=>g.phase==="playing"&&g.state.stage==="play"&&g.state.step===step&&Math.abs(g.state.position-(id==="nangman-stack"?50:70))<=12);
+        const reveal=watchGame(id,g=>g.state.stage==="reveal"&&g.state.step===step);
+        for(let i=0;i<15;i++)input(i,{type:"action",step,action:"press"});
+        view=await reveal;assert.ok(view.entries.every(e=>e.attempts===step));
+      }
+      assert.ok(view.entries.every(e=>e.score>0));
+    }else if(id==="nangman-fire"){
+      for(let n=0;n<20;n++){for(let i=0;i<15;i++)input(i,{type:"action",step:1,action:n%2?"left":"right"});await sleep(100)}
+    }else{
+      const cells=[1,3,4,6,10,11,12,13];
+      for(const cell of cells){for(let i=0;i<15;i++)input(i,{type:"action",step:1,action:"fill",cell});await sleep(100)}
+    }
+    const completed=await done;assert.equal(completed.players.length,15);
+    console.log("PASS 15-player arcade action round",id);
+  }
   console.log("PASS cross-origin rejection, admin login, 15 independent socket participants and synchronized readiness");
 } finally { for(const s of sockets)s.close(); }

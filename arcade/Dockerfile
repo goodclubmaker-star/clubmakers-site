@@ -11,10 +11,12 @@ COPY arcade/install-choice.mjs arcade/patch-brand.mjs /tmp/nangman/
 COPY arcade/choice/ /tmp/nangman/choice/
 COPY arcade/install-grid.mjs arcade/patch-grid.mjs /tmp/nangman/
 COPY arcade/grid/ /tmp/nangman/grid/
+COPY arcade/install-action.mjs arcade/patch-action.mjs /tmp/nangman/
+COPY arcade/action/ /tmp/nangman/action/
 COPY arcade/nangmanBrand.ts apps/host/src/app/nangmanBrand.ts
 COPY public/nangman/logo-mark-20261010.svg apps/host/public/brand/logo.svg
 COPY public/nangman/icons/chaecine.png public/nangman/icons/nangmanpage.png public/nangman/icons/woongto.png public/nangman/icons/life4sec.png apps/host/public/brand/
-RUN node /tmp/nangman/install-grid.mjs && node /tmp/nangman/patch-grid.mjs && node /tmp/nangman/install-choice.mjs && node /tmp/nangman/install-timing.mjs && node /tmp/nangman/patch-security.mjs && node /tmp/nangman/patch-korean.mjs && node /tmp/nangman/patch-drawing.mjs && node /tmp/nangman/patch-capacity.mjs && node /tmp/nangman/patch-dashboard.mjs && node /tmp/nangman/patch-brand.mjs
+RUN node /tmp/nangman/install-grid.mjs && node /tmp/nangman/patch-grid.mjs && node /tmp/nangman/install-action.mjs && node /tmp/nangman/patch-action.mjs && node /tmp/nangman/install-choice.mjs && node /tmp/nangman/install-timing.mjs && node /tmp/nangman/patch-security.mjs && node /tmp/nangman/patch-korean.mjs && node /tmp/nangman/patch-drawing.mjs && node /tmp/nangman/patch-capacity.mjs && node /tmp/nangman/patch-dashboard.mjs && node /tmp/nangman/patch-brand.mjs
 RUN npm run build:hosted && chown -R node:node /opt/nangman-arcade
 COPY --chown=node:node arcade/start.sh /usr/local/bin/nangman-start
 RUN chmod 755 /usr/local/bin/nangman-start
