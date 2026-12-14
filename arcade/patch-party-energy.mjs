@@ -177,8 +177,7 @@ patch("apps/host/src/app/nangmanCeremony.ts",'champion:Person|null};','champion:
 patch("apps/host/src/app/nangmanCeremony.ts",'content.append(grid);celebrate();return;',`content.append(grid);const ranks=el("div","","na-ceremony-grid");ranks.dataset.overallRanking="true";for(const row of next.standings){const card=el("article",row.rank+"위 · "+row.player.name);if(row.rank===1)card.dataset.winner="true";ranks.append(card)}content.append(el("h2","종합 순위"),ranks,el("p","같은 단계·같은 조 순위는 공동 순위","na-ceremony-sub"));celebrate();return;`);
 
  // P13: support dense 10–15-person ladder displays without changing race rules.
- const tapStage="local-games/tap-race/src/host/RaceStage.ts";
- patch(tapStage,'"#b58a5d"];','"#b58a5d", "#d04d40", "#327a95", "#7368b5", "#9b9f36", "#ca70a3", "#498c62", "#d6c58c"];');
+ // The capacity patch already supplies fifteen distinct lane colors.
  const tapHost="local-games/tap-race/src/host/index.ts";
  patch(tapHost,'      ids = racers.map(({ id }) => id);','      ids = racers.map(({ id }) => id);\n      view.dataset.laneCount=String(ids.length);\n      view.dataset.dense=String(ids.length>=9);');
  patch(tapHost,'        const name = element("strong", "");','        const name = element("strong", "");\n        label.setAttribute("data-lane-index",String(index+1));');
