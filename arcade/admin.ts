@@ -67,3 +67,71 @@ export async function adminLogin(req: IncomingMessage, res: ServerResponse): Pro
   res.writeHead(303, {"location":destination,"set-cookie":cookieName+"="+expiry+"."+signature(expiry)+"; HttpOnly; SameSite=Strict; Path=/; Max-Age="+maxAge+secure});
   res.end();
 }
+
+
+// Independent tournament organizer. External games retain their original engine.
+// Only authenticated administrators can read or commit results.
+type Entrant={id:string;name:string};
+type Match={id:string;players:Entrant[];winner:string|null;bye:boolean};
+type Stage={number:number;matches:Match[]};
+type Tournament={revision:number;size:2|3|4;game:string;stages:Stage[];champion:Entrant|null;updatedAt:number};
+const tournaments=new Map<string,Tournament>();
+function makeStage(players:Entrant[],size:2|3|4,number:number):Stage {
+  const groups=Math.ceil(players.length/size),base=Math.floor(players.length/groups),extra=players.length%groups;
+  let cursor=0;
+  const matches=Array.from({length:groups},(_,i)=>{
+    const members=players.slice(cursor,cursor+=base+(i<extra?1:0));
+    return {id:number+"-"+(i+1),players:members,winner:members.length===1?members[0].id:null,bye:members.length===1};
+  });
+  return {number,matches};
+}
+function pruneTournaments(now:number) {
+  for(const [code,t] of tournaments)if(now-t.updatedAt>12*60*60*1000)tournaments.delete(code);
+}
+function tournamentJson(res:ServerResponse,status:number,value:unknown){
+  res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});
+  res.end(JSON.stringify(value));
+}
+export async function handleTournament(req:IncomingMessage,res:ServerResponse,code:string):Promise<void>{
+  const fail=(status:number,error:string)=>tournamentJson(res,status,{error});
+  if(!isAdmin(req.headers.cookie)||!allowBrowserOrigin(req.headers.origin)){fail(403,"관리자 로그인이 필요합니다.");return}
+  if(!/^[A-Z0-9]{4}$/.test(code)){fail(400,"게임방 코드를 확인하세요.");return}
+  pruneTournaments(Date.now());
+  if(req.method==="GET"){tournamentJson(res,200,{tournament:tournaments.get(code)??null});return}
+  if(req.method!=="POST"){fail(405,"허용되지 않는 요청");return}
+  if(!req.headers.origin||!String(req.headers["content-type"]).startsWith("application/json")){fail(403,"동일 출처 JSON 요청만 허용합니다.");return}
+  let body="";
+  for await(const chunk of req){body+=String(chunk);if(Buffer.byteLength(body)>12000){fail(413,"요청이 너무 큽니다.");return}}
+  let input:Record<string,unknown>;
+  try{const value:unknown=JSON.parse(body);if(!value||typeof value!=="object"||Array.isArray(value))throw Error();input=value as Record<string,unknown>}catch{fail(400,"요청 형식을 확인하세요.");return}
+  const current=tournaments.get(code);
+  if(input.revision!==(current?.revision??0)){fail(409,"다른 관리자가 변경했습니다. 화면을 새로 고쳐 주세요.");return}
+  if(input.action==="create"){
+    if(current&&!current.champion){fail(409,"진행 중인 토너먼트를 먼저 종료하세요.");return}
+    const size=input.size,game=input.game,raw=input.players;
+    if((size!==2&&size!==3&&size!==4)||typeof game!=="string"||!game.trim()||game.length>80||!Array.isArray(raw)||raw.length<2||raw.length>15){fail(400,"게임명, 인원, 조 크기를 확인하세요.");return}
+    const players:Entrant[]=[];
+    for(const p of raw){
+      if(!p||typeof p.id!=="string"||!p.id||p.id.length>128||typeof p.name!=="string"||!p.name.trim()||p.name.length>32||players.some(x=>x.id===p.id)){fail(400,"참가자 정보가 잘못되었습니다.");return}
+      players.push({id:p.id,name:p.name.trim()});
+    }
+    if(!current&&tournaments.size>=100){fail(503,"토너먼트 수용량 초과");return}
+    // Preserve explicit admin-approved roster, shuffle once on server.
+    for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
+    const t:Tournament={revision:(current?.revision??0)+1,size,game:game.trim(),stages:[makeStage(players,size,1)],champion:null,updatedAt:Date.now()};
+    tournaments.set(code,t);tournamentJson(res,200,{tournament:t});return;
+  }
+  if(!current){fail(404,"토너먼트가 없습니다.");return}
+  if(input.action==="reset"){tournaments.delete(code);tournamentJson(res,200,{tournament:null});return}
+  if(input.action!=="winner"||current.champion){fail(400,"진행할 경기가 없습니다.");return}
+  const stage=current.stages[current.stages.length-1];
+  const match=stage.matches.find(m=>m.winner===null);
+  if(!match||input.match!==match.id||typeof input.winner!=="string"||!match.players.some(p=>p.id===input.winner)){fail(400,"현재 경기의 참가자 중 승자를 선택하세요.");return}
+  match.winner=input.winner;
+  if(stage.matches.every(m=>m.winner!==null)){
+    const winners=stage.matches.map(m=>m.players.find(p=>p.id===m.winner)!);
+    if(winners.length===1)current.champion=winners[0];
+    else current.stages.push(makeStage(winners,current.size,stage.number+1));
+  }
+  current.revision++;current.updatedAt=Date.now();tournamentJson(res,200,{tournament:current});
+}
