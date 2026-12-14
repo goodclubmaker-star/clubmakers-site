@@ -17,3 +17,24 @@ for(const mode of ["major","minor"])for(const offset of [0,2,3,5,7])for(let note
 for(let step=0;step<16;step++){assert.ok([0,7].includes(bassNote(step,-5)));assert.equal(bassNote(step,0),0)}
 assert.equal(bassNote(0,7),0);assert.equal(bassNote(8,7),0);
 console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained melody, root/fifth bass");
+
+ // Exercise the actual generated music routing function, not a duplicate lookup.
+ const music=readFileSync("apps/host/src/app/backgroundMusic.ts","utf8");
+ const start=music.indexOf("function resolveDesiredTrackId("),end=music.indexOf("\nfunction ",start+1);
+ assert.ok(start>=0&&end>start);
+ const groups=music.split("\n").filter(l=>/^const (raceGames|actionGames|quietGames) = /.test(l)).join("\n");
+ const routing='const LOBBY_TRACK_ID="lobby";\n'+groups+"\n"+music.slice(start,end)+"\nexport {resolveDesiredTrackId};";
+ const compiled=ts.transpileModule(routing,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+ const {resolveDesiredTrackId}=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));
+ const choose=(id,phase="playing")=>resolveDesiredTrackId({room:{selectedGameId:id,currentRound:{phase}}});
+ for(const [id,track] of [["drift-racer","na-kart"],["air-hockey","na-hockey"],["light-trails","na-trails"],["zeichnen-und-erraten","na-drawing"],["tap-race","na-race"],["nangman-stack","na-action"],["nangman-rps","na-puzzle"],["nangman-fire","na-silent"]])assert.equal(choose(id),track);
+ for(const id of ["nangman-reaction","nangman-ten"])for(const phase of ["round_intro","countdown","playing"])assert.equal(choose(id,phase),"na-silent");
+ assert.equal(choose("drift-racer","countdown"),"na-ready");
+ assert.equal(choose("nangman-fire","finished"),"na-result");
+ assert.equal(choose(null),"lobby");
+ // Guard the independent music ducking graph; actual listening is a device QA item.
+ assert.ok(music.includes("this.masterGain.connect(this.duckGain)"));
+ assert.ok(music.includes("this.duckGain.connect(this.audioContext.destination)"));
+ assert.ok(music.includes('window.removeEventListener("nangman-music-duck",this.duckHandler)'));
+ assert.ok(music.includes("Math.min(1800,duration)"));
+ console.log("PASS genre music routing, microphone/timing silence, separate bounded ducking graph and cleanup");
