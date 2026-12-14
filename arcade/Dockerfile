@@ -24,5 +24,5 @@ RUN chmod 755 /usr/local/bin/nangman-start
 USER node
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 OPEN_PARTY_LAB_WEB_ROOT=artifacts/hosted/web
 EXPOSE 3000
-HEALTHCHECK --interval=10s --timeout=3s --start-period=10s CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
 CMD ["/usr/local/bin/nangman-start"]

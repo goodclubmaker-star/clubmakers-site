@@ -38,7 +38,7 @@ try{
    await page.locator("form input").nth(0).fill(code);
    await page.locator("form input").nth(1).fill("QA-"+label);
    await page.locator('form button[type="submit"]').click({timeout:15000});
-   await host.getByText("QA-"+label,{exact:true}).waitFor({timeout:15000});
+   await host.locator(".opl-player-name").filter({hasText:"QA-"+label}).waitFor({timeout:15000});
    phonePages.push({page,label});
  }
  await host.locator('[data-game-id="tap-race"]').click();

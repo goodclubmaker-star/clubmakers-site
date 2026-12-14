@@ -30,7 +30,7 @@ try{
   await page.locator("form input").nth(0).fill(code);
   await page.locator("form input").nth(1).fill("QA-"+name);
   await page.locator('form button[type="submit"]').click();
-  await host.getByText("QA-"+name,{exact:true}).waitFor();
+  await host.locator(".opl-player-name").filter({hasText:"QA-"+name}).waitFor();
   phones.push(page);
  }
  await host.locator('[data-game-id="light-trails"]').click();

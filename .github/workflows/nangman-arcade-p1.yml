@@ -2,7 +2,7 @@ name: Nangman Arcade P1 hosted runtime
 on:
   push:
     branches: [gpt/nangman-arcade-p0-20261214]
-    paths: ['arcade/**', 'public/nangman/logo-mark-20261010.svg', 'public/nangman/icons/**', '.github/workflows/nangman-arcade-p1.yml']
+    paths: ['arcade/**', 'render.yaml', 'public/nangman/logo-mark-20261010.svg', 'public/nangman/icons/**', '.github/workflows/nangman-arcade-p1.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,23 @@ jobs:
           if docker run --rm -e PUBLIC_CONTROLLER_ORIGIN=http://example.invalid/controller -e NANGMAN_ADMIN_SECRET=$(openssl rand -hex 32) nangman-arcade:ci; then
             exit 1
           fi
+      - name: Verify isolated Render URL bootstrap and dynamic health port
+        run: |
+          secret=$(openssl rand -hex 32)
+          if docker run --rm -e NANGMAN_RENDER_TEST=1 -e RENDER_EXTERNAL_URL=http://test.onrender.com -e NANGMAN_ADMIN_SECRET="$secret" nangman-arcade:ci; then
+            exit 1
+          fi
+          docker run -d --name nangman-render-qa -e NANGMAN_RENDER_TEST=1 -e RENDER_EXTERNAL_URL=https://nangman-test.onrender.com -e NANGMAN_ADMIN_SECRET="$secret" -e PORT=10000 -p 127.0.0.1:10000:10000 nangman-arcade:ci
+          trap 'docker rm -f nangman-render-qa >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:10000/health; then
+              docker exec nangman-render-qa sh -c 'tr "\\000" "\\n" </proc/1/environ | grep -Fx "PUBLIC_CONTROLLER_ORIGIN=https://nangman-test.onrender.com/controller"'
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs nangman-render-qa
+          exit 1
       - name: Validate HTTPS proxy compose configuration
         run: NANGMAN_DOMAIN=arcade.example.invalid NANGMAN_ADMIN_SECRET=$(openssl rand -hex 32) docker compose -f arcade/compose.yaml config --quiet
       - name: Launch isolated hosted runtime
