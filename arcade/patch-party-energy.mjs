@@ -63,3 +63,7 @@ patch(shell,'      case "show-catalog":',[
 '      }',
 '      case "show-catalog":'
 ].join("\n"));
+
+const bootstrap="apps/host/src/app/appBootstrap.ts";
+patch(bootstrap,'import { mountBackgroundMusic }','import { mountNangmanCues } from "./nangmanCues.js";\nimport { mountBackgroundMusic }');
+patch(bootstrap,'  mountBackgroundMusic(hostClient);','  mountBackgroundMusic(hostClient);\n  mountNangmanCues(hostClient);');
