@@ -217,5 +217,59 @@ try {
     const completed=await done;assert.equal(completed.players.length,15);
     console.log("PASS 15-player arcade action round",id);
   }
+  // Original Imposter round, 15 players, secret roles and global score.
+  const liarSelected=state(r=>r.selectedGameId==="imposter");
+  host.emit("game:select",{roomCode,gameId:"imposter"});
+  const before=await liarSelected;
+  function watchLiar(socket,pred,ms=30000){
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{socket.off("game:state",handler);reject(Error("imposter timeout"))},ms);
+      function handler(p){if(p.game?.gameId==="imposter"&&pred(p.game)){clearTimeout(timer);socket.off("game:state",handler);resolve(p.game.state)}}
+      socket.on("game:state",handler);
+    });
+  }
+  const views=Promise.all([host,...clients].map(s=>watchLiar(s,g=>g.phase==="playing"&&g.state.stage==="clues")));
+  clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
+  const [publicLiar,...roles]=await views;
+  assert.equal(publicLiar.secretWord,undefined);
+  assert.equal(publicLiar.imposterRevealId,undefined);
+  assert.equal(roles.filter(r=>r.role==="imposter").length,1);
+  const liarIndex=roles.findIndex(r=>r.role==="imposter");
+  const liarId=joins[liarIndex].data.player.id;
+  const wordKo=roles.find(r=>r.role==="crew").secretWord;
+  assert.match(wordKo,/[가-힣]/);
+  assert.equal(roles[liarIndex].secretWord,undefined);
+  assert.ok(roles.filter(r=>r.role==="crew").every(r=>r.secretWord===wordKo));
+  assert.equal(publicLiar.players.length,15);
+  assert.ok(publicLiar.players.every(p=>!p.avatar));
+  const rid=publicLiar.roundId;
+  let current=publicLiar;
+  for(let n=0;n<30;n++){
+    const actorIndex=joins.findIndex(j=>j.data.player.id===current.currentTurnPlayerId);
+    assert.ok(actorIndex>=0);
+    const next=watchLiar(host,g=>g.state.currentTurnIndex===n+1);
+    input(actorIndex,{type:"submit_clue",roundId:rid,turnIndex:n});
+    current=await next;
+  }
+  assert.equal(current.stage,"voting");
+  const singleVote=watchLiar(host,g=>g.state.stage==="voting"&&g.state.submittedCount===1);
+  const citizen=joins.findIndex((_,i)=>i!==liarIndex);
+  input(citizen,{type:"vote_player",roundId:rid,suspectPlayerId:liarId});
+  const hiddenVotes=await singleVote;
+  assert.deepEqual(hiddenVotes.voteCounts,[]);
+  const finalVote=watchLiar(host,g=>g.state.stage==="imposter_guess");
+  for(let i=0;i<15;i++)if(i!==citizen)input(i,{type:"vote_player",roundId:rid,suspectPlayerId:i===liarIndex?joins[citizen].data.player.id:liarId});
+  const lastChance=await finalVote;
+  assert.equal(lastChance.imposterRevealId,liarId);
+  assert.equal(lastChance.secretWord,undefined);
+  const solved=watchLiar(host,g=>g.state.stage==="resolved");
+  const finished=state(r=>r.selectedGameId==="imposter"&&r.currentRound?.phase==="finished");
+  input(liarIndex,{type:"guess_word",roundId:rid,guessWord:wordKo.normalize("NFD")});
+  const verdict=await solved;
+  assert.equal(verdict.secretWord,wordKo);assert.equal(verdict.imposterWon,true);
+  const after=await finished;
+  const scoresBefore=new Map(before.players.map(p=>[p.id,p.score]));
+  for(const p of after.players)assert.equal(p.score,scoresBefore.get(p.id)+(p.id===liarId?2:0));
+  console.log("PASS 15-player upstream Korean Imposter: private roles, 30 clues, secret vote, Hangul guess, global score");
   console.log("PASS cross-origin rejection, admin login, 15 independent socket participants and synchronized readiness");
 } finally { for(const s of sockets)s.close(); }
