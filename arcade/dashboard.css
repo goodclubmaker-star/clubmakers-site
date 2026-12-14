@@ -43,3 +43,23 @@
 @media(max-width:800px){.opl-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(110px,28vh);gap:8px;padding:8px}.opl-shell .opl-dock{flex-wrap:wrap;gap:5px;padding:6px}.opl-shell .opl-dock-button{width:32px;height:32px}.opl-shell .opl-brand{width:32px;height:32px}.na-brand-title{font-size:15px}.opl-shell .na-header-room .opl-room-card{grid-template-columns:auto 48px;padding:0 4px}.opl-shell .na-header-room .opl-qr{width:48px;height:48px}.opl-shell .na-header-room .opl-room-code{font-size:18px}.opl-shell .opl-rail{grid-column:1;grid-row:3;gap:5px;padding:8px}.na-ranking-title{font-size:14px}.opl-shell .opl-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.opl-shell .opl-main{padding:4px}.na-count{font-size:10px}.opl-shell .opl-start{padding:8px}}
 
 .opl-shell .na-header-room .opl-room-card{grid-template-rows:auto auto auto}.opl-shell .na-header-room .opl-qr{grid-row:1/4}.na-share{grid-column:1;grid-row:3;font:700 11px system-ui;color:#f5ce81;background:#ffffff14;border:1px solid #f5ce8160;border-radius:6px;padding:6px 9px;cursor:pointer;white-space:nowrap}.na-share:hover,.na-share:focus-visible{background:#f5ce81;color:#172f27}
+
+/* P11 — illustrated game menu. Real descriptions and player limits remain server-backed. */
+.opl-shell .opl-catalog{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.opl-shell .opl-tile{border-radius:14px;background:linear-gradient(155deg,#2b483d,#1a322a);text-align:left}
+.opl-shell .opl-tile-art{height:auto;aspect-ratio:16/9;border-radius:13px 13px 0 0;isolation:isolate}
+.na-game-art{display:block;width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+.na-tile-number,.na-tile-category{position:absolute;top:7px;z-index:1;background:#10231fdf;color:#fff5dc;font-size:10px;font-weight:800;padding:4px 6px;border-radius:5px;line-height:1.15}
+.na-tile-number{left:7px;color:#f5ce81}
+.na-tile-category{right:7px}
+.opl-shell .opl-tile-body{padding:10px 11px 12px;width:100%;box-sizing:border-box}
+.opl-shell .opl-tile-name{font-size:clamp(15px,1.1vw,19px);font-weight:900;letter-spacing:-.035em}
+.opl-shell .na-tile-description{min-height:2.8em;color:#d3e1d5}
+.na-tile-input{display:inline-block;margin:1px 0 4px;padding:4px 7px;border:1px solid #83a79775;border-radius:5px;color:#dbeee4;font-size:11px;font-weight:700;line-height:1.2}
+.opl-shell .opl-tile-meta{justify-content:flex-start}
+.opl-shell .opl-tile:focus-visible{outline:2px solid #f5ce81;outline-offset:-3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.na-game-art{transition:transform .22s ease}.opl-tile:hover .na-game-art{transform:scale(1.045)}}
+@media(max-width:1450px){.opl-shell .opl-catalog{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1100px){.opl-shell .opl-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.opl-shell .opl-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.opl-shell .opl-tile-body{padding:8px}.na-tile-category{max-width:70%;font-size:9px}.na-tile-input{font-size:10px}}
+@media(max-width:350px){.opl-shell .opl-catalog{grid-template-columns:1fr}}
