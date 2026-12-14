@@ -271,5 +271,28 @@ try {
   const scoresBefore=new Map(before.players.map(p=>[p.id,p.score]));
   for(const p of after.players)assert.equal(p.score,scoresBefore.get(p.id)+(p.id===liarId?2:0));
   console.log("PASS 15-player upstream Korean Imposter: private roles, 30 clues, secret vote, Hangul guess, global score");
+  const buzzSelected=state(r=>r.selectedGameId==="buzzwort");
+  host.emit("game:select",{roomCode,gameId:"buzzwort"});await buzzSelected;
+  function watchBuzz(socket,pred,ms=20000){
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{socket.off("game:state",handler);reject(Error("buzzwort timeout"))},ms);
+      function handler(p){if(p.game?.gameId==="buzzwort"&&pred(p.game)){clearTimeout(timer);socket.off("game:state",handler);resolve(p.game.state)}}
+      socket.on("game:state",handler);
+    });
+  }
+  const buzzViews=Promise.all([host,...clients].map(s=>watchBuzz(s,g=>g.phase==="playing"&&g.state.turnPhase==="active")));
+  clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
+  const [buzzPublic,...buzzPrivate]=await buzzViews;
+  assert.equal(buzzPublic.card,undefined);
+  const explainer=buzzPrivate.findIndex(v=>v.role==="explainer"),watcher=buzzPrivate.findIndex(v=>v.role==="watcher");
+  assert.ok(explainer>=0&&watcher>=0&&explainer!==watcher);
+  assert.match(buzzPrivate[explainer].card.term,/[가-힣]/);
+  assert.equal(buzzPrivate.filter(v=>v.card).length,2);
+  assert.deepEqual(buzzPrivate[explainer].card,buzzPrivate[watcher].card);
+  const guessed=watchBuzz(host,g=>g.state.turnSolved===1);
+  input(explainer,{type:"buzzwort_correct",guessedPlayerId:buzzPrivate[explainer].guessTargetPlayerIds[0],pressedAt:Date.now()});
+  await guessed;
+  assert.equal((await ack(host,"round:abort",{roomCode})).ok,true);
+  console.log("PASS 15-player upstream Buzzword sockets, private card, correct claim, host abort");
   console.log("PASS cross-origin rejection, admin login, 15 independent socket participants and synchronized readiness");
 } finally { for(const s of sockets)s.close(); }
