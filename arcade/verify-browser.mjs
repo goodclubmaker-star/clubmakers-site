@@ -75,6 +75,16 @@ try{
  assert.equal(await host.locator(".opl-player-name").count(),2);
  // Both authenticated surfaces see the same tournament and retain both lobby players.
  await remote.locator("#na-tournament > summary").click();
+ await remote.locator('#na-tournament [data-voice-game="입김 열기구"]').click();
+ assert.equal(await remote.locator('#na-tournament input[name="game"]').inputValue(),"입김 열기구");
+ assert.equal(await remote.locator('#na-tournament select[name="size"]').inputValue(),"4");
+ await remote.locator('#na-tournament [data-voice-game="박수 리듬"]').click();
+ assert.equal(await remote.locator('#na-tournament input[name="game"]').inputValue(),"박수 리듬");
+ await remote.locator('#na-tournament a[href="https://sanand0.github.io/mobile-games/voice-choir/"]').waitFor({state:"visible"});
+ for(const link of await remote.locator('#na-tournament a[target="_blank"]').all()){
+  assert.equal(await link.getAttribute("rel"),"noopener noreferrer");
+ }
+
  const motion=remote.locator('#na-tournament [data-motion-game="틸트 아레나"]');
  await motion.click();
  assert.equal(await remote.locator('#na-tournament input[name="game"]').inputValue(),"틸트 아레나");
