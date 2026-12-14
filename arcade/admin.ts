@@ -72,16 +72,16 @@ export async function adminLogin(req: IncomingMessage, res: ServerResponse): Pro
 // Independent tournament organizer. External games retain their original engine.
 // Only authenticated administrators can read or commit results.
 type Entrant={id:string;name:string};
-type Match={id:string;players:Entrant[];winner:string|null;bye:boolean};
+type Match={id:string;players:Entrant[];winner:string|null;bye:boolean;ranking:string[]};
 type Stage={number:number;matches:Match[]};
-type Tournament={revision:number;size:2|3|4;game:string;stages:Stage[];champion:Entrant|null;updatedAt:number};
+type Tournament={revision:number;size:2|3|4;game:string;stages:Stage[];champion:Entrant|null;standings:{player:Entrant;rank:number;stage:number;place:number}[];updatedAt:number};
 const tournaments=new Map<string,Tournament>();
 function makeStage(players:Entrant[],size:2|3|4,number:number):Stage {
   const groups=Math.ceil(players.length/size),base=Math.floor(players.length/groups),extra=players.length%groups;
   let cursor=0;
   const matches=Array.from({length:groups},(_,i)=>{
     const members=players.slice(cursor,cursor+=base+(i<extra?1:0));
-    return {id:number+"-"+(i+1),players:members,winner:members.length===1?members[0].id:null,bye:members.length===1};
+    return {id:number+"-"+(i+1),players:members,winner:members.length===1?members[0].id:null,bye:members.length===1,ranking:members.length===1?[members[0].id]:[]};
   });
   return {number,matches};
 }
@@ -118,20 +118,41 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
     if(!current&&tournaments.size>=100){fail(503,"토너먼트 수용량 초과");return}
     // Preserve explicit admin-approved roster, shuffle once on server.
     for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
-    const t:Tournament={revision:(current?.revision??0)+1,size,game:game.trim(),stages:[makeStage(players,size,1)],champion:null,updatedAt:Date.now()};
+    const t:Tournament={revision:(current?.revision??0)+1,size,game:game.trim(),stages:[makeStage(players,size,1)],champion:null,standings:[],updatedAt:Date.now()};
     tournaments.set(code,t);tournamentJson(res,200,{tournament:t});return;
   }
   if(!current){fail(404,"토너먼트가 없습니다.");return}
   if(input.action==="reset"){tournaments.delete(code);tournamentJson(res,200,{tournament:null});return}
-  if(input.action!=="winner"||current.champion){fail(400,"진행할 경기가 없습니다.");return}
+  if((input.action!=="winner"&&input.action!=="ranking")||current.champion){fail(400,"진행할 경기가 없습니다.");return}
   const stage=current.stages[current.stages.length-1];
   const match=stage.matches.find(m=>m.winner===null);
-  if(!match||input.match!==match.id||typeof input.winner!=="string"||!match.players.some(p=>p.id===input.winner)){fail(400,"현재 경기의 참가자 중 승자를 선택하세요.");return}
-  match.winner=input.winner;
+  if(!match||input.match!==match.id){fail(400,"현재 경기를 확인하세요.");return}
+  // A 1v1 winner implies the other player's place. Larger heats require all places.
+  const ranking=input.action==="ranking"?input.ranking:match.players.length===2&&typeof input.winner==="string"?[input.winner,...match.players.filter(p=>p.id!==input.winner).map(p=>p.id)]:null;
+  if(!Array.isArray(ranking)||ranking.length!==match.players.length||new Set(ranking).size!==ranking.length||!ranking.every(id=>typeof id==="string"&&match.players.some(p=>p.id===id))){fail(400,"현재 조의 모든 참가자 순위를 중복 없이 입력하세요.");return}
+  match.ranking=[...ranking];match.winner=ranking[0];
   if(stage.matches.every(m=>m.winner!==null)){
     const winners=stage.matches.map(m=>m.players.find(p=>p.id===m.winner)!);
-    if(winners.length===1)current.champion=winners[0];
-    else current.stages.push(makeStage(winners,current.size,stage.number+1));
+    if(winners.length===1){
+      current.champion=winners[0];
+      // Finalists are directly ranked. Earlier eliminations share placement
+      // only when eliminated at the same stage with the same heat place.
+      // No invented tie-break between different heats.
+      const standings: Tournament["standings"]=[];
+      for(const st of [...current.stages].reverse()){
+        const buckets=new Map<number,Entrant[]>();
+        for(const m of st.matches)for(const [i,id] of m.ranking.entries()){
+          if(st!==stage&&i===0)continue;
+          const player=m.players.find(p=>p.id===id)!;
+          const list=buckets.get(i+1)??[];list.push(player);buckets.set(i+1,list);
+        }
+        for(const [place,players] of [...buckets].sort((a,b)=>a[0]-b[0])){
+          const rank=standings.length+1;
+          for(const player of players)standings.push({player,rank,stage:st.number,place});
+        }
+      }
+      current.standings=standings;
+    }else current.stages.push(makeStage(winners,current.size,stage.number+1));
   }
   current.revision++;current.updatedAt=Date.now();tournamentJson(res,200,{tournament:current});
 }
