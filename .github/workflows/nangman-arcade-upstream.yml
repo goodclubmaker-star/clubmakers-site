@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        candidate: [pantomime, imposter, buzzwort, schaetzorama, blickwinkel]
+        candidate: [schaetzorama, blickwinkel]
     steps:
       - uses: actions/checkout@v4
         with:

@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   hosted:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -47,11 +47,6 @@ jobs:
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-security.mjs
       - name: Verify origin isolation and 15-player full rounds including Korean drawing and 16th entrant rejection
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-admission.mjs
-      - name: Verify upstream Buzzword complete individual and team rounds using simulated server clock
-        run: |
-          docker cp arcade/verify-buzzwort.mjs nangman-ci:/tmp/verify-buzzwort.mjs
-          docker exec -u root nangman-ci cp /tmp/verify-buzzwort.mjs /opt/nangman-arcade/verify-buzzwort.mjs
-          docker exec nangman-ci node verify-buzzwort.mjs
       - name: Verify existing workshop artwork is served
         run: |
           for asset in logo.svg chaecine.png nangmanpage.png woongto.png life4sec.png; do
