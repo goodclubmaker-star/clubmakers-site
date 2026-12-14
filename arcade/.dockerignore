@@ -1,3 +1,5 @@
 *
 !Dockerfile
 !start.sh
+!admin.ts
+!patch-security.mjs

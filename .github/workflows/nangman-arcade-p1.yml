@@ -24,7 +24,8 @@ jobs:
           fi
       - name: Launch isolated hosted runtime
         run: |
-          docker run -d --name nangman-ci -p 127.0.0.1:3000:3000 -e PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3000/controller nangman-arcade:ci
+          export NANGMAN_ADMIN_SECRET=$(openssl rand -hex 32)
+          docker run -d -e NANGMAN_ADMIN_SECRET --name nangman-ci -p 127.0.0.1:3000:3000 -e PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3000/controller nangman-arcade:ci
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:3000/health; then exit 0; fi
             sleep 2
@@ -35,8 +36,8 @@ jobs:
       - name: Verify QR URL and game catalog over real sockets
         run: |
           docker exec -i nangman-ci node --input-type=module < arcade/verify-qr.mjs
-      - name: Replay full rounds on packaged server
-        run: docker exec nangman-ci npm run smoke:round
+      - name: Verify administrator isolation and full game round
+        run: docker exec -i nangman-ci node --input-type=module < arcade/verify-security.mjs
       - name: Server logs
         if: always()
         run: docker logs nangman-ci || true

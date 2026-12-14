@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { io } from "socket.io-client";
-const socket = io("http://127.0.0.1:3000", { transports: ["websocket"], autoConnect: false });
+const login = await fetch("http://127.0.0.1:3000/nangman-admin", {method:"POST", body:new URLSearchParams({secret:process.env.NANGMAN_ADMIN_SECRET}), redirect:"manual"});
+assert.equal(login.status,303);
+const cookie=login.headers.get("set-cookie").split(";")[0];
+const socket = io("http://127.0.0.1:3000", { transports: ["websocket"], autoConnect: false, extraHeaders:{cookie} });
 try {
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(Error("hello timeout")), 10000);
