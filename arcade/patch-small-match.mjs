@@ -60,3 +60,70 @@ patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 �
      }
      card.append(el("small","재경기는 결과를 확정하지 않고 원본 게임을 다시 실행하세요."));
     }`);
+
+ // P18: native heat bindings and server-authoritative results; no client-supplied ranks.
+ const nativePath=root+"rooms/nangmanSmallMatch.ts";
+ patch(nativePath,'import type {RoomRecord} from "./roomStore.js";',`import type {RoomRecord} from "./roomStore.js";
+ import {getNativeHeat,nativeHeatCurrent,commitNativeHeat,type NativeHeat} from "../network/socket/nangmanAdmin.js";
+ type Binding={parent:RoomRecord;heat:NativeHeat;devices:Map<string,string>};
+ const bindings=new WeakMap<RoomRecord,Binding>();
+ const roomsByMatch=new WeakMap<NativeHeat["match"],RoomRecord>();
+ export function parseBoundHeat(name:string){
+  const m=/^NANGMAN HEAT:(air-hockey|drift-racer):([A-Z0-9]{4}):(\\d+):(\\d+-\\d+)$/.exec(name);
+  if(!m)return undefined;
+  return {game:m[1] as SmallGame,code:m[2],revision:Number(m[3]),match:m[4]};
+ }
+ export function prepareBinding(parent:RoomRecord,request:NonNullable<ReturnType<typeof parseBoundHeat>>):Binding|undefined{
+  const heat=getNativeHeat(parent.code,request.revision,request.match,request.game);
+  if(!heat)return;
+  const devices=new Map<string,string>();
+  for(const member of heat.match.players){const player=parent.players.get(member.id);if(!player||devices.has(player.deviceId))return;devices.set(player.deviceId,player.id)}
+  return {parent,heat,devices};
+ }
+ export function existingHeat(binding:Binding){return roomsByMatch.get(binding.heat.match)}
+ export function bindHeat(room:RoomRecord,binding:Binding){bindings.set(room,binding);roomsByMatch.set(binding.heat.match,room)}
+ export function canJoinHeat(room:RoomRecord,deviceId:string){const b=bindings.get(room);return !b||(nativeHeatCurrent(b.parent.code,b.heat)&&b.devices.has(deviceId))}
+ export function canStartHeat(room:RoomRecord){
+  const b=bindings.get(room);if(!b)return true;
+  return nativeHeatCurrent(b.parent.code,b.heat)&&room.players.size===b.devices.size&&[...room.players.values()].every(p=>p.connected&&b.devices.has(p.deviceId));
+ }
+ export function collectHeat(room:RoomRecord){
+  const b=bindings.get(room),round=room.currentRound;
+  if(!b||!round||round.phase!=="finished"||round.gameId!==b.heat.game||round.scoreCommittedAt===null||!nativeHeatCurrent(b.parent.code,b.heat))return false;
+  const byId=new Map([...room.players.values()].map(p=>[p.id,b.devices.get(p.deviceId)]));
+  if(byId.size!==b.devices.size||[...byId.values()].some(id=>!id))return false;
+  const state=round.state as {winnerPlayerId?:string;racers?:{playerId:string;rank:number;isBot:boolean}[]};
+  let ids:string[];
+  if(b.heat.game==="air-hockey"){
+   if(!state.winnerPlayerId||!byId.has(state.winnerPlayerId))return false;
+   ids=[state.winnerPlayerId,...[...byId.keys()].filter(id=>id!==state.winnerPlayerId)];
+  }else{
+   const racers=(state.racers??[]).filter(r=>!r.isBot);
+   if(racers.length!==byId.size||racers.some(r=>!byId.has(r.playerId)||!Number.isInteger(r.rank)||r.rank<1)||new Set(racers.map(r=>r.rank)).size!==racers.length)return false;
+   ids=[...racers].sort((a,b)=>a.rank-b.rank).map(r=>r.playerId);
+  }
+  return commitNativeHeat(b.parent.code,b.heat,ids.map(id=>byId.get(id)!));
+ }`);
+ patch(nativePath,'return smallMode(room)==="air-hockey"?2:smallMode(room)==="drift-racer"?4:15','return bindings.get(room)?.devices.size??(smallMode(room)==="air-hockey"?2:smallMode(room)==="drift-racer"?4:15)');
+ patch(socket,'parseSmallMode,setSmallMode,roomLimit,allowsGame','parseSmallMode,setSmallMode,roomLimit,allowsGame,parseBoundHeat,prepareBinding,existingHeat,bindHeat,canJoinHeat,canStartHeat');
+ patch(socket,'      const heatMode=parseSmallMode(requestedName);','      const boundRequest=parseBoundHeat(requestedName);\n      const heatMode=boundRequest?.game??parseSmallMode(requestedName);');
+ patch(socket,'      const existingRoom = requestedRoomCode ? roomManager.getRoom(requestedRoomCode) : undefined;',`      const parent=boundRequest?roomManager.getRoom(boundRequest.code):undefined;
+      const binding=parent&&boundRequest?prepareBinding(parent,boundRequest):undefined;
+      if(boundRequest&&(!binding||requestedRoomCode)){ack(ackError("현재 조와 참가 명단을 확인하세요."));return;}
+      const previousHeat=binding?existingHeat(binding):undefined;
+      const reusableHeat=previousHeat&&roomManager.getRoom(previousHeat.code)===previousHeat?previousHeat:undefined;
+      const existingRoom = requestedRoomCode ? roomManager.getRoom(requestedRoomCode) : undefined;`);
+ patch(socket,'      if (!requestedRoomCode || createLocalPrimaryRoom) {','      if ((!requestedRoomCode || createLocalPrimaryRoom)&&!reusableHeat) {');
+ patch(socket,'      const room = requestedRoomCode && !createLocalPrimaryRoom\n        ? existingRoom\n        : roomManager.createRoom(hostName, normalizeLanguage(payload.language));','      const room = reusableHeat??(requestedRoomCode && !createLocalPrimaryRoom\n        ? existingRoom\n        : roomManager.createRoom(hostName, normalizeLanguage(payload.language)));');
+ patch(socket,'      if(heatMode&&!requestedRoomCode){setSmallMode(room,heatMode);gameRuntime.selectGame(room,heatMode)}','      if(heatMode&&!requestedRoomCode&&!reusableHeat){setSmallMode(room,heatMode);if(binding)bindHeat(room,binding);gameRuntime.selectGame(room,heatMode)}');
+ patch(socket,'      const existingPlayer = [...room.players.values()].find((player) => player.deviceId === payload.deviceId);',`      if(!canJoinHeat(room,payload.deviceId)||socket.data.role==="controller"&&socket.data.roomCode!==room.code&&parseSmallMode(room.hostName)!==undefined){ack(ackError("이번 조 참가자만 새 탭에서 입장하세요."));return;}
+      const existingPlayer = [...room.players.values()].find((player) => player.deviceId === payload.deviceId);`);
+ // Do not move a participant's existing main-room socket into a heat.
+ patch(socket,'parseSmallMode(room.hostName)!==undefined','roomLimit(room)<15');
+ patch(socket,'    roomManager.clearPause(room);\n    const startedState = gameRuntime.startRound(room);','    if(!canStartHeat(room))return false;\n    roomManager.clearPause(room);\n    const startedState = gameRuntime.startRound(room);');
+ patch(broadcaster,'import {allowsGame} from "../rooms/nangmanSmallMatch.js";','import {allowsGame,collectHeat} from "../rooms/nangmanSmallMatch.js";');
+ patch(broadcaster,'  createRoomSnapshot(room: RoomRecord) {','  createRoomSnapshot(room: RoomRecord) {\n    collectHeat(room);');
+ patch(landing,'  const requestedHeat=new URLSearchParams(window.location.search).get("small");','  const heatParams=new URLSearchParams(window.location.search);\n  const requestedHeat=heatParams.get("small");');
+ patch(landing,'hostName: heatMode?"NANGMAN HEAT:"+heatMode:"Hosted Screen"','hostName: heatMode?"NANGMAN HEAT:"+heatMode+(heatParams.has("parent")?":"+heatParams.get("parent")+":"+heatParams.get("revision")+":"+heatParams.get("match"):""):"Hosted Screen"');
+ patch(tournament,'link.href="/?small="+id;','link.href="/?"+new URLSearchParams({small:id,parent:roomCode,revision:String(data.revision),match:match.id}).toString();');
+ patch(tournament,'결과는 대진표에 직접 입력하세요.','기존 참가 기기의 새 탭으로 입장하면 종료 결과가 자동 반영됩니다. 수동 확정은 예외용입니다.');
