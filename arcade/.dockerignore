@@ -5,3 +5,5 @@
 !patch-security.mjs
 !patch-korean.mjs
 !patch-capacity.mjs
+!patch-dashboard.mjs
+!dashboard.css
