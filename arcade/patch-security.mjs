@@ -12,7 +12,7 @@ function patch(file, pairs) {
   writeFileSync(path,s);
 }
 patch("network/http/createHttpServer.ts",[
-  ['import { randomUUID } from "node:crypto";','import { randomUUID } from "node:crypto";\nimport { adminLogin } from "../socket/nangmanAdmin.js";'],
+  ['import { randomUUID } from "node:crypto";','import { randomUUID } from "node:crypto";\nimport { adminLogin, handleTournament } from "../socket/nangmanAdmin.js";'],
   ['    if (request.method === "OPTIONS") {','    if (url.pathname === "/nangman-admin") {\n      void adminLogin(request,response).catch(() => { if (!response.headersSent) response.writeHead(400); response.end(); });\n      return;\n    }\n    if (url.pathname.startsWith("/debug/")) { response.writeHead(404); response.end(); return; }\n    if (request.method === "OPTIONS") {']
 ]);
 patch("network/socket/registerSocketHandlers.ts",[
@@ -50,4 +50,9 @@ patch("network/socket/registerSocketHandlers.ts",[
   ['      if (socket.data.roomCode !== payload.roomCode || !socket.data.playerId) return;','      if (socket.data.roomCode !== payload.roomCode || !socket.data.playerId) return;\n      if (roomManager.getRoom(payload.roomCode)?.players.get(socket.data.playerId)?.socketId !== socket.id) return;'],
   ['      if (socket.data.role !== "controller" || socket.data.playerId !== payload.playerId) {\n        stateBroadcaster.emitError(\n          socket,\n          "player/forbidden",\n          text.ownCharacterOnly','      if (socket.data.role !== "controller" || socket.data.roomCode !== room.code || socket.data.playerId !== payload.playerId || room.players.get(payload.playerId)?.socketId !== socket.id) {\n        stateBroadcaster.emitError(\n          socket,\n          "player/forbidden",\n          text.ownCharacterOnly'],
   ['      if (socket.data.role !== "controller" || socket.data.playerId !== payload.playerId) {\n        ack(ackError(text.ownCharacterOnly));','      if (socket.data.role !== "controller" || socket.data.roomCode !== room.code || socket.data.playerId !== payload.playerId || room.players.get(payload.playerId)?.socketId !== socket.id) {\n        ack(ackError(text.ownCharacterOnly));']
+]);
+
+// Tournament API is admin-only, same-origin and independent of the game engine.
+patch("network/http/createHttpServer.ts",[
+ ['    if (url.pathname === "/nangman-admin") {','    if (url.pathname.startsWith("/nangman-tournament/")) {\n      void handleTournament(request,response,url.pathname.slice("/nangman-tournament/".length)).catch(() => { if (!response.headersSent) response.writeHead(400); response.end(); });\n      return;\n    }\n    if (url.pathname === "/nangman-admin") {']
 ]);
