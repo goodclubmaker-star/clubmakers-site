@@ -5,7 +5,7 @@ function patch(p,a,b){let s=readFileSync(p,"utf8");if(s.split(a).length!==2)thro
 const music="apps/host/src/app/backgroundMusic.ts";
 patch(music,'const manifestProfiles = new Map<string, MusicProfile>();',[
 'const manifestProfiles = new Map<string, MusicProfile>();',
-'// Fixed shared profiles bound the browser audio-buffer cache to eight short loops.',
+'// Fixed shared profiles bound the browser audio-buffer cache to a finite set of short loops.',
 'const partyProfile = (template: MusicTemplate, bpm: number, rootMidi: number, masterGain: number, leadPattern: Array<number | null>, progression: number[], kick: number[], snare: number[]): MusicProfile => ({',
 '  ...createProfile(template, {bpm, rootMidi, masterGain}), bars: 8, leadPattern, barProgression: progression, kickPattern: kick, snarePattern: snare, crossfadeSeconds: .22, harmony: progression.includes(3) ? "minor" : "major"',
 '});',
@@ -19,6 +19,10 @@ patch(music,'const manifestProfiles = new Map<string, MusicProfile>();',[
 '  "na-action": partyProfile(musicTemplates.battle, 140, 47, .22, [0,null,7,10,null,12,7,null, 5,7,null,10,12,null,10,7, 0,3,7,null,10,12,15,null, 12,10,7,5,null,7,3,null], [0,3,5,7,0,3,7,5], groove, backbeat),',
 '  "na-puzzle": partyProfile(musicTemplates.kitchen, 118, 53, .17, [0,null,4,7,null,9,7,null, 5,null,7,9,null,12,9,null, 0,4,7,null,12,9,7,null, 5,7,null,9,7,4,2,null], [0,5,0,7,0,5,2,7], groove, backbeat),',
 '  "na-result": partyProfile(musicTemplates.sports, 132, 55, .20, [0,4,7,12,null,12,null,7, 9,12,16,null,12,null,7,null, 0,4,7,12,16,null,12,null, 7,9,12,null,16,12,7,null], [0,5,0,7,0,5,7,0], fourOnFloor, backbeat),',
+'  "na-kart": partyProfile({...musicTemplates.chase,leadWave:"sawtooth",bassWave:"triangle",drumGain:.19,lowpassHz:2300}, 164, 43, .18, [0,7,12,15,12,7,10,7,0,7,12,15,17,15,12,7], [0,0,3,7,0,5,7,0], fourOnFloor, backbeat),',
+'  "na-hockey": partyProfile({...musicTemplates.sports,leadWave:"triangle",bassWave:"square",drumGain:.15}, 136, 50, .17, [0,null,7,12,null,7,10,null,5,null,9,12,null,9,7,null], [0,5,0,7,0,5,7,0], groove, backbeat),',
+'  "na-trails": partyProfile({...musicTemplates.battle,leadWave:"sine",bassWave:"sawtooth",lowpassHz:1900}, 148, 45, .19, [0,7,null,10,12,null,10,7,0,3,7,null,12,15,null,10], [0,3,0,5,0,7,5,3], fourOnFloor, backbeat),',
+'  "na-drawing": partyProfile({...musicTemplates.gentle,leadWave:"sine",bassWave:"triangle",drumGain:.075}, 104, 55, .15, [0,null,4,null,7,null,9,null,7,null,4,null,2,null,0,null], [0,5,0,7,0,5,9,7], [1,0,0,0,0,0,0,0,.5,0,0,0,0,0,0,0], backbeat),',
 '  "na-silent": {...createProfile(musicTemplates.gentle,{bpm:120,rootMidi:48,masterGain:0}),bars:1,crossfadeSeconds:.1}',
 '});',
 'const raceGames = new Set(["tap-race","light-trails","nangman-mole","nangman-fire"]);',
@@ -31,6 +35,12 @@ patch(music,'  return resolveManifestProfile(state)?.id ?? LOOKUP_DEFAULT_TRACK_
 '  if (phase === "finished" || phase === "result" || phase === "scoreboard" || phase === "locked") return "na-result";',
 '  if (quietGames.has(id) && (phase === "round_intro" || phase === "countdown" || phase === "playing")) return "na-silent";',
 '  if (phase !== "playing") return "na-ready";',
+'  if (id === "drift-racer") return "na-kart";',
+'  if (id === "air-hockey") return "na-hockey";',
+'  if (id === "light-trails") return "na-trails";',
+'  if (id === "zeichnen-und-erraten") return "na-drawing";',
+'  // A shared TV speaker can trigger microphone-controlled Fire. Keep its live play silent.',
+'  if (id === "nangman-fire") return "na-silent";',
 '  return raceGames.has(id) ? "na-race" : actionGames.has(id) ? "na-action" : "na-puzzle";'
 ].join("\n"));
 patch(music,'      resolveManifestProfile(state);\n      this.desiredTrackId', '      this.desiredTrackId');
@@ -192,3 +202,27 @@ patch("apps/host/src/app/nangmanCeremony.ts",'content.append(grid);celebrate();r
  .tr-stage[data-dense="true"] .tr-fallback-racer{max-width:90%}
  `);
  
+// P20: a separate ducking gain preserves the administrator's music volume setting.
+patch(music,'  private masterGain: GainNode | null = null;',`  private masterGain: GainNode | null = null;
+  private duckGain: GainNode | null = null;
+  private duckUntil = 0;
+  private duckTimer = 0;
+  private readonly duckHandler = (event: Event) => {
+    const duration = (event as CustomEvent<number>).detail;
+    if(!this.duckGain||!this.audioContext||document.hidden||!Number.isFinite(duration)||duration<=0)return;
+    this.duckUntil=Math.max(this.duckUntil,performance.now()+Math.min(1800,duration));
+    const now=this.audioContext.currentTime;
+    this.duckGain.gain.cancelScheduledValues(now);
+    this.duckGain.gain.setTargetAtTime(.38,now,.025);
+    window.clearTimeout(this.duckTimer);
+    const restore=()=>{
+      const remaining=this.duckUntil-performance.now();
+      if(remaining>0){this.duckTimer=window.setTimeout(restore,remaining);return}
+      if(this.duckGain&&this.audioContext)this.duckGain.gain.setTargetAtTime(1,this.audioContext.currentTime,.12);
+    };
+    this.duckTimer=window.setTimeout(restore,Math.max(0,this.duckUntil-performance.now()));
+  };`);
+patch(music,'    document.addEventListener("visibilitychange", this.visibilityHandler);','    document.addEventListener("visibilitychange", this.visibilityHandler);\n    window.addEventListener("nangman-music-duck",this.duckHandler);');
+patch(music,'    document.removeEventListener("visibilitychange", this.visibilityHandler);','    document.removeEventListener("visibilitychange", this.visibilityHandler);\n    window.removeEventListener("nangman-music-duck",this.duckHandler);\n    window.clearTimeout(this.duckTimer);');
+patch(music,'    this.masterGain.connect(this.audioContext.destination);','    this.duckGain=this.audioContext.createGain();\n    this.duckGain.gain.value=1;\n    this.masterGain.connect(this.duckGain);\n    this.duckGain.connect(this.audioContext.destination);');
+patch(music,'    this.masterGain?.disconnect();','    this.masterGain?.disconnect();\n    this.duckGain?.disconnect();\n    this.duckGain=null;');
