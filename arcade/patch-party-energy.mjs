@@ -140,3 +140,20 @@ patch(catalogPath,'  form.querySelector<HTMLInputElement>(\'[name="game"]\')!.fo
  });`);
 patch(catalogPath,'  external.querySelector<HTMLButtonElement>("[data-external-select]")!.disabled=form.hidden;',`  external.querySelector<HTMLButtonElement>("[data-external-select]")!.disabled=form.hidden;
   for(const button of motion.querySelectorAll<HTMLButtonElement>("[data-motion-game]"))button.disabled=form.hidden;`);
+
+// P9: microphone games are original external pages. Single-player records
+// are compared sequentially, never advertised as simultaneous multiplayer.
+patch(catalogPath,' details.insertBefore(motion,details.querySelector("form"));',` details.insertBefore(motion,details.querySelector("form"));
+ const voice=document.createElement("section");
+ voice.style.cssText="margin:10px 0;padding:12px;border:1px solid #82998466;border-radius:12px;background:linear-gradient(145deg,#543b62,#29203d)";
+ voice.innerHTML='<h3 style="margin:0;color:#f5ce81">VOICE &amp; WIND · 소리와 입김</h3><p style="font-size:12px;line-height:1.6">마이크 권한 허용 후 한 명씩 플레이. 2~4명은 조별 순차 기록 비교로 진행합니다. 배경음악을 줄이고 같은 기기와 설정을 사용하세요. 무리하게 큰 소리를 내거나 오래 숨을 참지 마세요.</p><p><strong>입김 열기구 · Blown Away</strong><br>입김과 방향 조작으로 공중 장애물 피하기 · 원본 1명 (PC 마우스 권장) · 기록 대결 2~4명</p><button type="button" data-voice-game="입김 열기구" data-size="4">대진 만들기</button><a href="https://f4b1.itch.io/blown-away" target="_blank" rel="noopener noreferrer">원본 게임 열기 ↗</a><small>코드 MIT / 그래픽·음원 비상업 라이선스 · 외부 링크만</small><hr><p><strong>보이스 큐브</strong><br>짧은 소리·박수로 장애물 점프 · 원본 1명 · 기록 대결 2~4명</p><button type="button" data-voice-game="보이스 큐브" data-size="4">대진 만들기</button><a href="https://audio-games.net/games/cube/" target="_blank" rel="noopener noreferrer">원본 게임 열기 ↗</a><hr><p><strong>박수 리듬</strong><br>박자에 맞춰 박수 치고 타이밍 정확도 비교 · 원본 1명 · 기록 대결 2~4명</p><button type="button" data-voice-game="박수 리듬" data-size="4">대진 만들기</button><a href="https://dsiegel.github.io/clapping_game/" target="_blank" rel="noopener noreferrer">원본 게임 열기 ↗</a><hr><p><strong>목소리 모험 · Echo Messenger</strong><br>음높이와 길이로 캐릭터 이동·점프 · 원본 1명 · PC 우선 체험</p><a href="https://siyu0209.github.io/echo-messenger/" target="_blank" rel="noopener noreferrer">원본 게임 열기 ↗</a><hr><p><strong>우리들의 합창 · Voice Choir</strong><br>각자의 음을 맞춰 대형 화면에 화음과 빛의 파동 만들기 · 원본 2~300명 · 15명 전원 협동</p><a href="https://sanand0.github.io/mobile-games/voice-choir/" target="_blank" rel="noopener noreferrer">합창 열기 ↗</a><small>외부 QR · 연구 데이터 제공 선택은 끄고 진행</small>';
+ details.insertBefore(voice,details.querySelector("form"));`);
+patch(catalogPath,' for(const button of motion.querySelectorAll<HTMLButtonElement>("[data-motion-game]"))button.addEventListener("click",()=>{',` for(const button of voice.querySelectorAll<HTMLButtonElement>("[data-voice-game]"))button.addEventListener("click",()=>{
+  if(data&&!data.champion)return;
+  form.querySelector<HTMLInputElement>('[name="game"]')!.value=button.dataset.voiceGame??"";
+  form.querySelector<HTMLSelectElement>('[name="size"]')!.value=button.dataset.size??"4";
+  form.querySelector<HTMLInputElement>('[name="game"]')!.focus();
+ });
+ for(const button of motion.querySelectorAll<HTMLButtonElement>("[data-motion-game]"))button.addEventListener("click",()=>{`);
+patch(catalogPath,'  for(const button of motion.querySelectorAll<HTMLButtonElement>("[data-motion-game]"))button.disabled=form.hidden;',`  for(const button of motion.querySelectorAll<HTMLButtonElement>("[data-motion-game]"))button.disabled=form.hidden;
+  for(const button of voice.querySelectorAll<HTMLButtonElement>("[data-voice-game]"))button.disabled=form.hidden;`);
