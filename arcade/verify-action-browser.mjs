@@ -36,7 +36,27 @@ try{
  }
  await phone.getByRole("button",{name:"센서 끄기 · 터치 복귀",exact:true}).tap();
  await phone.locator('[data-motion-kind="shake"][data-motion-enabled="false"]').waitFor();
- for(let i=5;i<=20;i++){
+ // Inject a local test stream and controlled analyser envelope. No physical microphone required.
+ await phone.evaluate(()=>{
+  const audio=new AudioContext(),destination=audio.createMediaStreamDestination();
+  window.__qaMic={audio,stream:destination.stream,level:0};
+  Object.defineProperty(navigator.mediaDevices,"getUserMedia",{configurable:true,value:async()=>destination.stream});
+  AnalyserNode.prototype.getFloatTimeDomainData=function(samples){samples.fill(window.__qaMic.level)};
+ });
+ await phone.getByRole("button",{name:"입김·소리 조작 켜기",exact:true}).tap();
+ await phone.getByText("가볍게 후! 또는 짧은 소리 · 소리 사이 쉬기",{exact:true}).waitFor({timeout:10000});
+ for(let i=5;i<=6;i++){
+  await phone.evaluate(()=>{window.__qaMic.level=.14});
+  await host.waitForFunction(n=>Number(document.querySelector('[data-arcade-action="fire"] [data-heat]')?.getAttribute("data-heat"))===n,i*5,{timeout:5000});
+  await phone.waitForTimeout(400);
+  assert.equal(Number(await heat.getAttribute("data-heat")),i*5,"sustained sound must not repeat");
+  await phone.evaluate(()=>{window.__qaMic.level=0});
+  await phone.waitForTimeout(150);
+ }
+ await phone.getByRole("button",{name:"마이크 끄기 · 터치 복귀",exact:true}).tap();
+ await phone.waitForFunction(()=>window.__qaMic.stream.getTracks().every(t=>t.readyState==="ended"));
+ await phone.evaluate(()=>window.__qaMic.audio.close());
+ for(let i=7;i<=20;i++){
   await phone.getByRole("button",{name:i%2?"오른쪽 →":"← 왼쪽",exact:true}).tap({timeout:5000});
   await host.waitForFunction(n=>Number(document.querySelector('[data-arcade-action="fire"] [data-heat]')?.getAttribute("data-heat"))===n,i*5,{timeout:5000});
   if(i===10){
