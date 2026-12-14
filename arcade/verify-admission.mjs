@@ -101,5 +101,38 @@ try {
   assert.equal(revealed.winnerPlayerId,joins[guessers[0]].data.player.id);
   assert.equal((await done).players.length,15);
   console.log("PASS 15-player Korean drawing round, private prompt, shared strokes and correct guess");
+  function watchGame(id,pred,ms=30000){
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{host.off("game:state",h);reject(Error("timing state timeout "+id))},ms);
+      function h(p){if(p.game?.gameId===id&&pred(p.game)){clearTimeout(timer);host.off("game:state",h);resolve(p.game.state)}}
+      host.on("game:state",h);
+    });
+  }
+  for(const id of ["nangman-reaction","nangman-ten"]){
+    const choice=state(r=>r.selectedGameId===id);
+    host.emit("game:select",{roomCode,gameId:id});await choice;
+    clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
+    await sleep(300);
+    const playing=watchGame(id,g=>g.phase==="playing");
+    host.emit("round:start",{roomCode});const initial=await playing;
+    assert.equal(initial.entries.length,15);
+    assert.equal(initial.cueAt,undefined);
+    const done=state(r=>r.selectedGameId===id&&r.currentRound?.phase==="finished");
+    const result=watchGame(id,g=>g.phase==="locked"||g.phase==="result");
+    if(id==="nangman-reaction"){
+      const cue=watchGame(id,g=>g.phase==="playing"&&g.state.cue===true);
+      input(0,{type:"tap"});await cue;
+      for(let i=1;i<15;i++)input(i,{type:"tap"});
+    }else{
+      await sleep(10000);
+      for(let i=0;i<15;i++)input(i,{type:"tap"});
+    }
+    const final=await result;
+    assert.equal(final.entries.length,15);
+    if(id==="nangman-reaction")assert.equal(final.entries[0].status,"early");
+    assert.equal(final.entries.filter(e=>e.status==="done").length,id==="nangman-reaction"?14:15);
+    await done;
+    console.log("PASS 15-player full timing round",id);
+  }
   console.log("PASS cross-origin rejection, admin login, 15 independent socket participants and synchronized readiness");
 } finally { for(const s of sockets)s.close(); }

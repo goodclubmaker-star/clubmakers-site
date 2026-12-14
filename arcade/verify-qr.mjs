@@ -26,6 +26,7 @@ try {
   assert.equal(room.availableGames.find(g => g.id === "tap-race").displayName,"연타 달리기");
   assert.equal(room.availableGames.find(g => g.id === "light-trails").displayName,"빛의 궤적");
   assert.equal(room.availableGames.find(g => g.id === "zeichnen-und-erraten")?.displayName,"그림 맞히기");
+  for(const id of ["nangman-reaction","nangman-ten"]) assert.ok(room.availableGames.some(g=>g.id===id),"missing "+id);
   assert.ok(room.availableGames.every(g=>g.maxPlayers===15 && !g.maxPlayersBySetting));
   console.log("PASS production QR origin, room code, Korean game catalog and 15-player limits");
 } finally { socket.close(); }

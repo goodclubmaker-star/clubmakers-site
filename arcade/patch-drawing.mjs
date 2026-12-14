@@ -12,7 +12,7 @@ patch("catalogText.ts",[
  ['"One player draws on the phone while everyone else guesses the word."','"한 사람이 휴대폰에 그림을 그리면 나머지가 정답을 맞혀요."'],
  ['"Word category"','"제시어 종류"'],['"Choose which words may appear in this round."','"이번 경기의 제시어를 선택하세요."'],
  ['"Category"','"종류"'],['"Family"','"일상"'],['"Family-friendly drawing words."','"일상에서 볼 수 있는 친숙한 단어"'],
- ['"18+"','"친구 모임"'],['"Adult party words."','"모임과 겨울에 어울리는 단어"'],
+ ['"label": "18+",\n              "description": "Adult party words."','"label": "친구 모임",\n              "description": "Adult party words."'],['"Adult party words."','"모임과 겨울에 어울리는 단어"'],
  ['"All"','"전체"'],['"Family and adult words mixed together."','"일상 및 모임 단어 모두"'],
  ['"Round time in seconds (0 = unlimited)"','"제한 시간 (초)"'],['"Choose how long players have to guess."','"정답을 맞힐 시간을 설정하세요."'],
  ['"Drawing"','"그림"']

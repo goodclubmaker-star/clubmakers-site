@@ -8,3 +8,6 @@
 !patch-dashboard.mjs
 !dashboard.css
 !patch-drawing.mjs
+!install-timing.mjs
+!timing/
+!timing/**
