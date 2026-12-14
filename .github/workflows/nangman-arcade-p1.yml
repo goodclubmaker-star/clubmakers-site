@@ -58,6 +58,25 @@ jobs:
             curl -fsS "http://127.0.0.1:3000/host/brand/$asset" -o /tmp/brand-asset
             test -s /tmp/brand-asset
           done
+      - name: Install isolated browser QA dependencies
+        run: |
+          mkdir -p "$RUNNER_TEMP/nangman-browser"
+          cd "$RUNNER_TEMP/nangman-browser"
+          npm install --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - name: Real browser TV and phone smoke
+        run: |
+          cp arcade/verify-browser.mjs "$RUNNER_TEMP/nangman-browser/"
+          cd "$RUNNER_TEMP/nangman-browser"
+          export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
+          echo "::add-mask::$NANGMAN_ADMIN_SECRET"
+          QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nangman-browser-qa
+          path: arcade-qa-artifacts/
+          if-no-files-found: ignore
       - name: Server logs
         if: always()
         run: docker logs nangman-ci || true
