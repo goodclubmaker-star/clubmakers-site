@@ -1,5 +1,5 @@
 // Nangman Arcade additions; upstream Apache-2.0 notices remain in the image.
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 const secret = process.env.NANGMAN_ADMIN_SECRET ?? "";
 const enabled = secret.length >= 32;
@@ -74,7 +74,7 @@ export async function adminLogin(req: IncomingMessage, res: ServerResponse): Pro
 type Entrant={id:string;name:string};
 type Match={id:string;players:Entrant[];winner:string|null;bye:boolean;ranking:string[]};
 type Stage={number:number;matches:Match[]};
-type Tournament={revision:number;size:2|3|4;game:string;stages:Stage[];champion:Entrant|null;standings:{player:Entrant;rank:number;stage:number;place:number}[];updatedAt:number};
+type Tournament={instance:string;revision:number;size:2|3|4;game:string;stages:Stage[];champion:Entrant|null;standings:{player:Entrant;rank:number;stage:number;place:number}[];updatedAt:number};
 const tournaments=new Map<string,Tournament>();
 function makeStage(players:Entrant[],size:2|3|4,number:number):Stage {
   const groups=Math.ceil(players.length/size),base=Math.floor(players.length/groups),extra=players.length%groups;
@@ -110,6 +110,7 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
     if(current&&!current.champion){fail(409,"진행 중인 토너먼트를 먼저 종료하세요.");return}
     const size=input.size,game=input.game,raw=input.players;
     if((size!==2&&size!==3&&size!==4)||typeof game!=="string"||!game.trim()||game.length>80||!Array.isArray(raw)||raw.length<2||raw.length>15){fail(400,"게임명, 인원, 조 크기를 확인하세요.");return}
+    if(game.trim()==="3D 에어하키"&&size!==2){fail(400,"에어하키는 2인 경기입니다.");return}
     const players:Entrant[]=[];
     for(const p of raw){
       if(!p||typeof p.id!=="string"||!p.id||p.id.length>128||typeof p.name!=="string"||!p.name.trim()||p.name.length>32||players.some(x=>x.id===p.id)){fail(400,"참가자 정보가 잘못되었습니다.");return}
@@ -118,7 +119,7 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
     if(!current&&tournaments.size>=100){fail(503,"토너먼트 수용량 초과");return}
     // Preserve explicit admin-approved roster, shuffle once on server.
     for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
-    const t:Tournament={revision:(current?.revision??0)+1,size,game:game.trim(),stages:[makeStage(players,size,1)],champion:null,standings:[],updatedAt:Date.now()};
+    const t:Tournament={instance:randomUUID(),revision:(current?.revision??0)+1,size,game:game.trim(),stages:[makeStage(players,size,1)],champion:null,standings:[],updatedAt:Date.now()};
     tournaments.set(code,t);tournamentJson(res,200,{tournament:t});return;
   }
   if(!current){fail(404,"토너먼트가 없습니다.");return}
@@ -162,9 +163,9 @@ function applyRanking(current:Tournament,stage:Stage,match:Match,ranking:string[
   current.revision++;current.updatedAt=Date.now();
 }
 export type NativeHeat={tournament:Tournament;stage:Stage;match:Match;revision:number;game:"air-hockey"|"drift-racer"};
-export function getNativeHeat(code:string,revision:number,matchId:string,game:"air-hockey"|"drift-racer"):NativeHeat|undefined{
+export function getNativeHeat(code:string,revision:number,matchId:string,game:"air-hockey"|"drift-racer",instance:string):NativeHeat|undefined{
  const tournament=tournaments.get(code),stage=tournament?.stages.at(-1),match=stage?.matches.find(m=>m.winner===null);
- if(!tournament||!stage||!match||tournament.champion||tournament.revision!==revision||match.id!==matchId)return;
+ if(!tournament||!stage||!match||tournament.champion||tournament.instance!==instance||tournament.revision!==revision||match.id!==matchId)return;
  if(tournament.game!==(game==="air-hockey"?"3D 에어하키":"3D 드리프트 레이서")||match.players.length<2||match.players.length>(game==="air-hockey"?2:4))return;
  return {tournament,stage,match,revision,game};
 }
