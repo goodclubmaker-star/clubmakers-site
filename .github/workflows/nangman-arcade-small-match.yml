@@ -2,7 +2,7 @@ name: Nangman Arcade P7 small-match upstream qualification
 on:
   push:
     branches: [gpt/nangman-arcade-p0-20261214]
-    paths: ['.github/workflows/nangman-arcade-small-match.yml']
+    paths: ['.github/workflows/nangman-arcade-small-match.yml', 'arcade/verify-small-match-engine.mjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -55,6 +55,13 @@ jobs:
           smoke=smoke.replace(catalog,catalog+'\n  if(games.length!==1 || games[0].id!=='+JSON.stringify(process.env.GAME)+' || games[0].maxPlayers!=='+Number(process.env.CAP)+') throw Error("unexpected catalog or capacity");');
           writeFileSync('scripts/nangman-small-match.mjs',smoke);
           JS
+      - name: Verify original game input and result contract
+        env:
+          GAME: ${{ matrix.game }}
+        run: |
+          cp "$GITHUB_WORKSPACE/arcade/verify-small-match-engine.mjs" "$RUNNER_TEMP/opl/"
+          cd "$RUNNER_TEMP/opl"
+          node verify-small-match-engine.mjs "$GAME"
       - name: Test original player capacity and game start abort
         run: |
           cd "$RUNNER_TEMP/opl"
