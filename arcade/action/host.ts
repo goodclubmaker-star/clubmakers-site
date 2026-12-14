@@ -24,7 +24,7 @@ function mount(root:unknown,source:HostGameStateSource){
  // Short heat bursts attached to the authoritative heat change, never to raw input.
  function sparks(arena:HTMLElement,heat:number){
   if(reduce||typeof arena.animate!=="function")return;
-  for(const old of arena.querySelectorAll("[data-fire-spark]"))old.remove();
+  arena.querySelectorAll("[data-fire-spark]").forEach(old=>old.remove());
   const count=heat===100?12:6;
   for(let i=0;i<count;i++){
    const p=el("i","","position:absolute;pointer-events:none;bottom:22px;left:50%;width:6px;height:6px;border-radius:50%;background:"+(i%2?"#ffde84":"#ff974c")+";box-shadow:0 0 9px #ffb251");
