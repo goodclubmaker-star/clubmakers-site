@@ -5,6 +5,7 @@ RUN git clone https://github.com/Hartwich/Open-Party-Lab.git . && git checkout -
 RUN mkdir -p local-games && git clone https://github.com/Hartwich/tap-race.git local-games/tap-race && git -C local-games/tap-race checkout --detach e6e0a49f9cc7b5baec9fb4d0f4dd1b806c5efb6d && git clone https://github.com/Hartwich/light-trails.git local-games/light-trails && git -C local-games/light-trails checkout --detach 631c878dccc9d2a6c9b7545aebb8ee02aca0200a
 RUN git clone https://github.com/Hartwich/zeichnen-und-erraten.git local-games/zeichnen-und-erraten && git -C local-games/zeichnen-und-erraten checkout --detach 4a87022e25a15683e0d72408e46604bfa84882a7
 RUN git clone https://github.com/Hartwich/air-hockey.git local-games/air-hockey && git -C local-games/air-hockey checkout --detach 4b73ea95367a8320a1526b25712f805a6c1f45bf && git clone https://github.com/Hartwich/drift-racer.git local-games/drift-racer && git -C local-games/drift-racer checkout --detach 7f9f361f5f5a56024436dd97a6e1179fb82429ba
+RUN git clone https://github.com/Hartwich/flatterfluff.git local-games/flatterfluff && git -C local-games/flatterfluff checkout --detach aa35f3487ad758f223c2d9b8c8ef78252d79ecd6
 COPY arcade/patch-small-match.mjs /tmp/nangman/
 COPY arcade/admin.ts arcade/patch-security.mjs arcade/patch-korean.mjs arcade/patch-capacity.mjs arcade/patch-dashboard.mjs arcade/dashboard.css arcade/patch-drawing.mjs /tmp/nangman/
 COPY arcade/patch-controller-qa.mjs arcade/patch-party-energy.mjs /tmp/nangman/
