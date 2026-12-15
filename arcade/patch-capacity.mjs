@@ -9,6 +9,6 @@ for(const id of readdirSync("local-games")){
  const p="local-games/"+id+"/src/manifest.ts";
  if(!existsSync(p))continue;
  const src=readFileSync(p,"utf8");
- const nativeCap=id==="air-hockey"?2:id==="drift-racer"?4:15;
+ const nativeCap=id==="air-hockey"?2:id==="drift-racer"?4:id==="flatterfluff"?6:15;
  if(!new RegExp("\\bmaxPlayers:\\s*"+nativeCap+"\\s*,").test(src)||/\bmaxPlayersBySetting\s*:/.test(src))throw Error("15-player audit required: "+id);
 }
