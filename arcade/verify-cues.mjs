@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import ts from "typescript";
 const source=readFileSync("apps/host/src/app/nangmanCues.ts","utf8").replace('import { readHostSoundEffectsVolume } from "./audioVolume.js";','const readHostSoundEffectsVolume=()=>1;');
 const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const {createCueTracker,createGameplayCueTracker,createNativeEffectTracker,createRoundBannerTracker,gameCueNotes,createOvertakeTracker,announcerPhrase}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
+const {createCueTracker,createGameplayCueTracker,createNativeEffectTracker,createRoundBannerTracker,gameCueNotes,createOvertakeTracker,announcerPhrase,createComboTracker,nativeAccent,kartEngineMix}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
 const cue=createCueTracker();
 const a=(phase,remainingMs=null,active=true)=>cue({key:"R:1:tap-race",gameId:"tap-race",phase,remainingMs,active});
 assert.equal(a("round_intro"),"ready");assert.equal(a("round_intro"),null);
@@ -117,3 +117,26 @@ console.log("PASS game-specific READY, ascending 3-2-1, GO/finish stingers, conf
  assert.ok(source.includes("v.localService"));assert.ok(source.includes("cancelSpeech();stop();"));
  assert.ok(source.includes('readHostSoundEffectsVolume()===0'));
  console.log("PASS confirmed overtakes, tie/duplicate suppression, local-only countdown speech and cancellation guards");
+
+ // P37-E8: personal streaks, misses, ambiguous snapshots, and bounded engine mix.
+ const combos=createComboTracker();
+ const streak=(score,mistakes,now,key="combo",phase="playing")=>combos(key,"nangman-numbers",phase,{entries:[{id:"a",score,mistakes}]},now);
+ assert.equal(streak(0,0,0),0);
+ assert.equal(streak(1,0,300),0);assert.equal(streak(2,0,600),0);assert.equal(streak(3,0,900),3);
+ assert.equal(streak(3,0,1000),0);assert.equal(streak(3,1,1200),0);
+ assert.equal(streak(4,1,1500),0);assert.equal(streak(5,1,1800),0);assert.equal(streak(6,1,2300),3);
+ assert.equal(streak(9,1,4000),0);assert.equal(streak(10,1,4300),0);
+ assert.equal(streak(11,1,4500,"new"),0);assert.equal(streak(12,1,4700,"new"),0);
+ assert.equal(streak(13,1,4900,"new","locked"),0);
+ const separate=createComboTracker();
+ for(let i=0;i<4;i++)assert.equal(separate("team","nangman-mole","playing",{entries:Array.from({length:4},(_,j)=>({id:String(j),score:i>j?1:0,mistakes:0}))},i*300),0);
+ const kartMix=(speed,boostActive=false,isBot=false,finished=false)=>kartEngineMix({racers:[{speed,boostActive,isBot,finished}]});
+ assert.equal(kartMix(500,false,true),null);assert.equal(kartMix(500,false,false,true),null);
+ assert.ok(kartMix(900).hz>kartMix(0).hz);assert.ok(kartMix(900,true).hz>kartMix(900).hz);
+ assert.deepEqual(kartMix(100000),kartMix(1170));
+ assert.equal(kartMix(NaN),null);
+ assert.ok(nativeAccent("turbo").to>nativeAccent("turbo").from);
+ assert.ok(nativeAccent("impact").to<nativeAccent("impact").from);
+ assert.equal(nativeAccent("start"),null);
+ assert.ok(source.includes("stopEngine();cancelSpeech();"));
+ console.log("PASS personal combos, reset/miss/coalesced update guards, speed-linked engine mix and native turbo/impact/lap accents");
