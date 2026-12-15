@@ -61,6 +61,35 @@ try{
    await host.locator(".opl-player-name").filter({hasText:"QA-"+label}).waitFor({timeout:15000});
    phonePages.push({page,label});
  }
+ // P22: real same-browser tabs with shared device ID and separate room sessions.
+ const heatHost=await hostContext.newPage();observe(heatHost,"native-heat-host");
+ await heatHost.goto(base+"/?small=air-hockey");
+ await heatHost.locator(".hosted-create").click({timeout:15000});
+ await heatHost.waitForFunction(()=>/^[A-Z0-9]{4}$/.test(document.querySelector(".opl-room-code")?.textContent?.trim()??""),null,{timeout:20000});
+ const heatCode=(await heatHost.locator(".opl-room-code").innerText()).trim();
+ assert.notEqual(heatCode,code);
+ const mainPhone=phonePages[0].page;
+ const heatPhone=await mainPhone.context().newPage();observe(heatPhone,"same-device-heat");
+ const prefix="open-party-lab.reconnect-session";
+ const deviceBefore=await mainPhone.evaluate(()=>localStorage.getItem("open-party-lab.device-id"));
+ await heatPhone.goto(base+"/controller/#join?room="+heatCode+"&lang=en");
+ await heatPhone.locator("form input").nth(0).fill(heatCode);
+ await heatPhone.locator("form input").nth(1).fill("QA-heat");
+ await heatPhone.locator('form button[type="submit"]').click({timeout:15000});
+ await heatHost.locator(".opl-player-name").filter({hasText:"QA-heat"}).waitFor({timeout:15000});
+ assert.equal(await host.locator(".opl-player-name").count(),2);
+ const saved=await heatPhone.evaluate(({prefix,code,heatCode})=>({main:JSON.parse(localStorage.getItem(prefix+":"+code)),heat:JSON.parse(localStorage.getItem(prefix+":"+heatCode)),device:localStorage.getItem("open-party-lab.device-id")}),{prefix,code,heatCode});
+ assert.equal(saved.main.roomCode,code);assert.equal(saved.heat.roomCode,heatCode);
+ assert.notEqual(saved.main.reconnectToken,saved.heat.reconnectToken);
+ assert.equal(saved.device,deviceBefore);
+ await mainPhone.reload();
+ await mainPhone.getByRole("button",{name:"준비 완료",exact:true}).waitFor({timeout:15000});
+ await heatPhone.reload();
+ await heatPhone.getByRole("button",{name:"준비 완료",exact:true}).waitFor({timeout:15000});
+ assert.equal(await host.locator(".opl-player-name").count(),2);
+ assert.equal(await heatHost.locator(".opl-player-name").count(),1);
+ await heatPhone.close();await heatHost.close();
+ console.log("PASS same browser main and native heat QR sessions, distinct tokens and reload in both tabs");
  // An independent phone is a second authenticated host, not a player.
  const rc=await desktop.newContext({viewport:{width:390,height:844},hasTouch:true});
  const remote=await rc.newPage();observe(remote,"admin-phone");
