@@ -7,6 +7,8 @@ RUN git clone https://github.com/Hartwich/zeichnen-und-erraten.git local-games/z
 RUN git clone https://github.com/Hartwich/air-hockey.git local-games/air-hockey && git -C local-games/air-hockey checkout --detach 4b73ea95367a8320a1526b25712f805a6c1f45bf && git clone https://github.com/Hartwich/drift-racer.git local-games/drift-racer && git -C local-games/drift-racer checkout --detach 7f9f361f5f5a56024436dd97a6e1179fb82429ba
 RUN git clone https://github.com/Hartwich/flatterfluff.git local-games/flatterfluff && git -C local-games/flatterfluff checkout --detach aa35f3487ad758f223c2d9b8c8ef78252d79ecd6
 RUN git clone https://github.com/Hartwich/chaos-kommando.git local-games/chaos-kommando && git -C local-games/chaos-kommando checkout --detach eb565c09a2d74249b1b4045fff035c71a242dd72
+RUN git init /opt/openwii && git -C /opt/openwii remote add origin https://github.com/pattssun/OpenWii.git && git -C /opt/openwii fetch --depth 1 origin 9a01d7350047fe997caa59f7b634e062e9e65c5b && git -C /opt/openwii checkout --detach FETCH_HEAD && cd /opt/openwii && npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+COPY arcade/patch-fruit.mjs arcade/fruitRelay.ts /tmp/nangman/
 COPY arcade/patch-small-match.mjs /tmp/nangman/
 COPY arcade/admin.ts arcade/patch-security.mjs arcade/patch-korean.mjs arcade/patch-capacity.mjs arcade/patch-dashboard.mjs arcade/dashboard.css arcade/patch-drawing.mjs /tmp/nangman/
 COPY arcade/patch-controller-qa.mjs arcade/patch-party-energy.mjs /tmp/nangman/
@@ -24,6 +26,7 @@ COPY arcade/nangmanHarmony.ts apps/host/src/app/nangmanHarmony.ts
 COPY public/nangman/logo-mark-20261010.svg apps/host/public/brand/logo.svg
 COPY public/nangman/icons/chaecine.png public/nangman/icons/nangmanpage.png public/nangman/icons/woongto.png public/nangman/icons/life4sec.png apps/host/public/brand/
 RUN node /tmp/nangman/install-grid.mjs && node /tmp/nangman/patch-grid.mjs && node /tmp/nangman/install-action.mjs && node /tmp/nangman/patch-action.mjs && node /tmp/nangman/install-choice.mjs && node /tmp/nangman/install-timing.mjs && node /tmp/nangman/patch-security.mjs && node /tmp/nangman/patch-korean.mjs && node /tmp/nangman/patch-drawing.mjs && node /tmp/nangman/patch-capacity.mjs && node /tmp/nangman/patch-dashboard.mjs && node /tmp/nangman/patch-brand.mjs && node /tmp/nangman/patch-controller-qa.mjs && node /tmp/nangman/patch-party-energy.mjs && node /tmp/nangman/patch-small-match.mjs
+RUN node /tmp/nangman/patch-fruit.mjs && rm -rf /opt/openwii
 RUN npm run build:hosted && chown -R node:node /opt/nangman-arcade
 COPY --chown=node:node arcade/start.sh /usr/local/bin/nangman-start
 RUN chmod 755 /usr/local/bin/nangman-start
