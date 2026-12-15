@@ -30,6 +30,13 @@ try{
  phones[0].s.emit("command",{type:"button",button:"B"});phones[0].s.emit("command",{type:"start"});
  const feedback=event(phones[1].s,"feedback");a.s.emit("feedback",{type:"slice",slot:1,combo:3});assert.equal((await feedback).combo,3);
  await sleep(100);assert.equal(leaks,0);
+ const command=(s,name,value)=>new Promise((resolve,reject)=>s.timeout(3000).emit(name,value,(err,v)=>err?reject(err):resolve(v)));
+ assert.equal(await command(a.s,"fruit-start",15),false);
+ assert.equal(await command(a.s,"fruit-start",30),true);
+ assert.equal(await command(a.s,"fruit-start",60),false);
+ assert.equal(await command(a.s,"fruit-result",[{slot:0,score:50}]),false);
+ assert.equal(await lock(a.s,false),true);
+ const invalid=socket({role:"game",heat:{parent:"ZZZZ",revision:"1",match:"1-1",instance:"invalid"}},true),rejected=event(invalid,"connect_error");invalid.connect();await rejected;assert.equal(invalid.connected,false);
  assert.equal(await lock(a.s,true),true);
  const interrupted=event(a.s,"round-interrupted");phones[3].s.disconnect();await interrupted;
  const p=await phone(a.token);assert.equal(p.slot,3);

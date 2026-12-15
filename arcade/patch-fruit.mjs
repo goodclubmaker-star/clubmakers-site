@@ -12,14 +12,14 @@ for(const f of ["controller.html","controller.js"])copyFileSync(source+"/public/
 function patch(file,from,to){const s=readFileSync(file,"utf8");if(s.split(from).length!==2)throw Error("Fruit source anchor "+file+" "+from.slice(0,100));writeFileSync(file,s.replace(from,to))}
 const app="apps/server/src/app.ts";
 copyFileSync("/tmp/nangman/fruitRelay.ts","apps/server/src/network/socket/fruitRelay.ts");
-patch(app,'  const io = createIo(httpServer, environment);','  const io = createIo(httpServer, environment);\n  installFruitRelay(io.of("/nangman-fruit") as unknown as Namespace,environment.publicControllerOrigin);');
+patch(app,'  const io = createIo(httpServer, environment);','  const io = createIo(httpServer, environment);\n  installFruitRelay(io.of("/nangman-fruit") as unknown as Namespace,environment.publicControllerOrigin,code=>roomStore.get(code));');
 patch(app,'import { createIo } from "./network/socket/createIo.js";','import { createIo } from "./network/socket/createIo.js";\nimport {installFruitRelay} from "./network/socket/fruitRelay.js";\nimport type {Namespace} from "socket.io";');
 const http="apps/server/src/network/http/createHttpServer.ts";
 patch(http,'      "cache-control": extname(filePath) === ".html" ? "no-cache" : "public, max-age=31536000, immutable",','      "cache-control": pathname.startsWith("/fruit/")||extname(filePath) === ".html" ? "no-cache" : "public, max-age=31536000, immutable",');
 patch(http,'      filePath = resolve(surfaceRoot, "index.html");\n    }\n  } catch {\n    filePath = resolve(surfaceRoot, "index.html");','      if(pathname.startsWith("/fruit/"))return false;\n      filePath = resolve(surfaceRoot, "index.html");\n    }\n  } catch {\n    if(pathname.startsWith("/fruit/"))return false;\n    filePath = resolve(surfaceRoot, "index.html");');
 patch("apps/host/src/shell/hostShell.ts",'지형 파괴 · 6인 시험</a></div>','지형 파괴 · 6인 시험</a><a href="/fruit/games/fruit-ninja/index.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;padding:8px">과일 자르기 · 4인 모션 시험</a></div>');
-patch(dest+"/core/net.js","io({ transports: ['websocket', 'polling'] })","io('/nangman-fruit',{ transports:['websocket'],reconnection:false,auth:{role:'game'} })");
-patch(dest+"/controller.js","io({ transports: ['websocket', 'polling'] })","io('/nangman-fruit',{transports:['websocket'],reconnection:false,auth:{role:'controller',token:location.hash.slice(1)}})");
+patch(dest+"/core/net.js","io({ transports: ['websocket', 'polling'] })","io('/nangman-fruit',{ transports:['websocket'],reconnection:false,auth:{role:'game',heat:new URLSearchParams(location.search).has('parent')?Object.fromEntries(new URLSearchParams(location.search)):undefined} })");
+patch(dest+"/controller.js","io({ transports: ['websocket', 'polling'] })","io('/nangman-fruit',{transports:['websocket'],reconnection:false,auth:{role:'controller',token:location.hash.slice(1),...(()=>{try{const parent=new URLSearchParams(location.search).get('parent');if(!parent)return {};const s=JSON.parse(localStorage.getItem('open-party-lab.reconnect-session:'+parent)||localStorage.getItem('open-party-lab.reconnect-session')||'null');return s?.roomCode===parent?{deviceId:localStorage.getItem('open-party-lab.device-id'),reconnectToken:s.reconnectToken}:{}}catch{return {}}})()}})");
 patch(dest+"/controller.js","socket.on('connect_error', () => setNet('server unreachable', 'err'));","socket.on('connect_error', () => setNet('QR 또는 경기방을 확인하세요. 진행자에게 새 QR을 요청하세요.', 'err'));\nsocket.on('fruit-closed',()=>setNet('경기방 종료 · 새 QR을 스캔하세요','err'));");
 patch(dest+"/controller.js","if (!streaming || !latest) return;","if (!streaming || !latest || !socket.connected) return;");
 patch(dest+"/controller.html",'src="/controller.js"','src="/fruit/controller.js"');
@@ -48,29 +48,31 @@ patch(game,"  game.update(now, dt);","  if (roundDeadline && now>=roundDeadline 
 patch(game,"  audio.unlock();\n  const p0 = inputFor(0).pointer;","  audio.unlock();\n  const p0 = inputFor(0).pointer;");
 patch(game,"    case ' ': e.preventDefault(); beginPlay(); break;","    case ' ': e.preventDefault(); beginPlay(); break;");
 patch(game,"startGame();\n// Hold the first fruit until the launch splash has fully faded: its throw\n// whoosh under the loading banner read as a stray leftover menu sound.\ngame.state.nextSpawn = performance.now() + 1800;",`// Explicit host start, private QR room and bounded configurable timed challenge.
-let roundDeadline=0,starting=false,roundSlots=[],countdown=0,interrupted=false;
+let roundDeadline=0,starting=false,roundSlots=[],countdown=0,interrupted=false,submitting=false,committed=false;
+const bound=new URLSearchParams(location.search).has('parent');
 const dock=$('fruit-dock'),startButton=$('fruit-start'),status=$('fruit-status'),clock=$('fruit-clock'),durationSelect=$('fruit-duration');
 function selectedDuration(){const n=Number(durationSelect.value);return [30,60,90].includes(n)?n:60}
 function updateFruitDock(){
- startButton.disabled=!link.socket.connected||!link.controllers||starting||game.state.phase==='playing';
+ startButton.disabled=!link.socket.connected||!link.controllers||starting||submitting||committed||game.state.phase==='playing';
  durationSelect.disabled=starting||game.state.phase==='playing';
  startButton.textContent=selectedDuration()+'초 경기 시작';
- status.textContent=link.socket.connected?'참가 '+link.controllers+' / 4명':'경기방 연결 끊김 · 페이지를 다시 열어 새 QR을 발급하세요.';
+ status.textContent=committed?'종합 순위 반영 완료':submitting?'결과 확인 중…':link.socket.connected?'참가 '+link.controllers+' / 4명':'경기방 연결 끊김 · 페이지를 다시 열어 새 QR을 발급하세요.';
 }
 function finishRound(aborted){
  clearInterval(countdown);countdown=0;starting=false;roundDeadline=0;interrupted=aborted;
  if(game.state.phase==='playing')game.end(performance.now());
  const rows=roundSlots.map(slot=>({slot,score:game.getPlayer(slot).score})).sort((a,b)=>b.score-a.score);
- showOverlay('<h1>'+ (aborted?'경기 중단':'경기 종료') +'</h1><div id="final">'+rows.map((p,i)=>'<div>'+ (i+1)+'. P'+(p.slot+1)+' <b>'+p.score+'</b></div>').join('')+'</div><p>시험 경기 · 종합 순위에 자동 반영하지 않습니다.</p>');
+ showOverlay('<h1>'+ (aborted?'경기 중단':'경기 종료') +'</h1><div id="final">'+rows.map((p,i)=>'<div>'+ (i+1)+'. P'+(p.slot+1)+' <b>'+p.score+'</b></div>').join('')+'</div><p id="fruit-result-note">'+(bound?(aborted?'중단 · 재경기 필요':'결과 확인 중…'):'시험 경기 · 종합 순위에 자동 반영하지 않습니다.')+'</p>');
  clock.textContent=aborted?'중단':'FINISH';dock.hidden=false;
- if(link.socket.connected)link.socket.emit('round-lock',false,()=>{});
+ if(bound&&!aborted&&link.socket.connected){submitting=true;link.socket.timeout(3000).emit('fruit-result',rows,(err,ok)=>{submitting=false;committed=!err&&ok===true;const note=$('fruit-result-note');if(note)note.textContent=committed?'종합 순위 반영 완료':'자동 반영 안 됨 · 동점/연결 상태 확인 후 재경기 또는 수동 확정';if(!committed)link.socket.emit('round-lock',false,()=>{});updateFruitDock()})}
+ else if(link.socket.connected)link.socket.emit('round-lock',false,()=>{});
  updateFruitDock();
 }
 function requestRound(){
- if(starting||game.state.phase==='playing'||!link.socket.connected||!link.controllers)return;
+ if(starting||submitting||committed||game.state.phase==='playing'||!link.socket.connected||!link.controllers)return;
  const duration=selectedDuration();
  starting=true;startButton.disabled=true;durationSelect.disabled=true;audio.unlock();
- link.socket.timeout(3000).emit('round-lock',true,(err,ok)=>{
+ link.socket.timeout(3000).emit('fruit-start',duration,(err,ok)=>{
   if(err||!ok||!starting){starting=false;updateFruitDock();return}
   roundSlots=link.slots.filter(s=>s.occupied).map(s=>s.slot);
   dock.hidden=true;hideOverlay();let n=3;clock.textContent='3';

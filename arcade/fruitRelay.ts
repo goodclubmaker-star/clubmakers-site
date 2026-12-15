@@ -3,9 +3,10 @@
 import { randomBytes } from "node:crypto";
 import {createRequire} from "node:module";
 import type {Namespace,Socket} from "socket.io";
-import {isAdmin,allowBrowserOrigin,allowAdmission} from "./nangmanAdmin.js";
+import {isAdmin,allowBrowserOrigin,allowAdmission,prepareExternalHeat,externalHeatCurrent,externalPlayerSlot,commitExternalHeat,type ExternalHeat} from "./nangmanAdmin.js";
+import type {RoomRecord} from "../../rooms/roomStore.js";
 const qr = createRequire(import.meta.url)("qrcode") as {toDataURL(value:string,opts:{width:number;margin:number}):Promise<string>};
-type Room={token:string;host:string;slots:(string|null)[];locked:boolean;timer:ReturnType<typeof setTimeout>};
+type Room={token:string;host:string;slots:(string|null)[];locked:boolean;heat?:ExternalHeat;startedAt:number;duration:number;timer:ReturnType<typeof setTimeout>};
 const finite=(v:unknown):v is number=>typeof v==="number"&&Number.isFinite(v);
 const bounded=(v:unknown,min:number,max:number)=>finite(v)?Math.max(min,Math.min(max,v)):0;
 export function sanitizeFruitSample(value:unknown){
@@ -18,8 +19,10 @@ export function sanitizeFruitSample(value:unknown){
  return {alpha:bounded(s.alpha,-360,360),beta:bounded(s.beta,-180,180),gamma:bounded(s.gamma,-90,90),heading:finite(s.heading)?bounded(s.heading,0,360):null,
   ...(quat?{quat}:{}),motion:m?{ax:bounded(m.ax,-100,100),ay:bounded(m.ay,-100,100),az:bounded(m.az,-100,100),rx:bounded(m.rx,-2500,2500),ry:bounded(m.ry,-2500,2500),rz:bounded(m.rz,-2500,2500)}:null,t:bounded(s.t,0,1e12)};
 }
-export function installFruitRelay(ns:Namespace,controllerOrigin:string){
+export function installFruitRelay(ns:Namespace,controllerOrigin:string,lookup:(code:string)=>RoomRecord|undefined){
  const origin=new URL(controllerOrigin).origin,rooms=new Map<string,Room>();
+ const resolveHeat=(auth:Record<string,unknown>)=>{const h=auth.heat as Record<string,unknown>|undefined;return h&&typeof h.parent==="string"?prepareExternalHeat(lookup(h.parent),h,"fruit"):undefined};
+ const allowedSlot=(room:Room,a:Record<string,unknown>)=>room.heat?(lookup(room.heat.parent.code)===room.heat.parent?externalPlayerSlot(room.heat,a.deviceId,a.reconnectToken):-1):room.slots.indexOf(null);
  const validHost=(s:Socket)=>isAdmin(s.handshake.headers.cookie)&&allowBrowserOrigin(s.handshake.headers.origin);
  const presence=(r:Room)=>{
   const data={game:1,controller:r.slots.filter(Boolean).length,slots:r.slots.map((id,slot)=>({slot,occupied:id!==null}))};
@@ -34,9 +37,9 @@ export function installFruitRelay(ns:Namespace,controllerOrigin:string){
  ns.use((socket,next)=>{
   if(!allowBrowserOrigin(socket.handshake.headers.origin)||!allowAdmission(socket.handshake.address))return next(new Error("접속 제한"));
   const a=socket.handshake.auth;
-  if(a.role==="game"&&validHost(socket)&&rooms.size<6)return next();
+  if(a.role==="game"&&validHost(socket)&&rooms.size<6&&(!a.heat||resolveHeat(a)))return next();
   if(a.role==="controller"&&typeof a.token==="string"&&/^[a-f0-9]{48}$/.test(a.token)){
-   const room=rooms.get(a.token);if(room&&!room.locked&&room.slots.includes(null))return next();
+   const room=rooms.get(a.token);if(room&&!room.locked){const i=allowedSlot(room,a);if(i>=0&&room.slots[i]===null)return next()}
   }
   next(new Error("경기방 또는 참가 권한을 확인하세요."));
  });
@@ -49,15 +52,17 @@ export function installFruitRelay(ns:Namespace,controllerOrigin:string){
   const host=a.role==="game";
   if(host){
    if(!validHost(socket)||rooms.size>=6){socket.disconnect();return}
+   const heat=resolveHeat(a);if(a.heat&&!heat){socket.disconnect();return}
    const token=randomBytes(24).toString("hex");
-   const r:Room={token,host:socket.id,slots:[null,null,null,null],locked:false,timer:setTimeout(()=>close(r),2*60*60*1000)};
+   const r:Room={token,host:socket.id,slots:Array.from({length:heat?.match.players.length??4},()=>null),locked:false,heat,startedAt:0,duration:0,timer:setTimeout(()=>close(r),2*60*60*1000)};
    r.timer.unref();rooms.set(token,r);room=r;
-   const url=origin+"/fruit/controller.html#"+token;
+   const url=origin+"/fruit/controller.html"+(heat?"?parent="+heat.parent.code:"")+"#"+token;
    void qr.toDataURL(url,{width:260,margin:2}).then(image=>{if(rooms.get(token)===r&&socket.connected)socket.emit("pairing",{url,qr:image})}).catch(()=>{if(socket.connected)socket.emit("pairing",{url,qr:null})});
   }else{
    const r=typeof a.token==="string"?rooms.get(a.token):undefined;
    if(!r||r.locked||!r.slots.includes(null)||!allowBrowserOrigin(socket.handshake.headers.origin)){socket.disconnect();return}
-   room=r;slot=r.slots.indexOf(null);r.slots[slot]=socket.id;socket.emit("slot",{slot});
+   slot=allowedSlot(r,a);if(slot<0||r.slots[slot]!==null){socket.disconnect();return}
+   room=r;r.slots[slot]=socket.id;socket.emit("slot",{slot});
   }
   const live=()=>rooms.get(room.token)===room&&(host?room.host===socket.id&&validHost(socket):room.slots[slot]===socket.id);
   let tokens=30,at=Date.now(),commands=10,commandAt=Date.now();
@@ -66,8 +71,24 @@ export function installFruitRelay(ns:Namespace,controllerOrigin:string){
   socket.on("register",()=>{if(live())presence(room)}); // no role change or second slot
   socket.on("round-lock",(locked:unknown,ack:unknown)=>{
    if(!host||!live()||typeof locked!=="boolean"||typeof ack!=="function")return;
+   if(room.heat&&locked){ack(false);return}
    if(locked&&!room.slots.some(Boolean)){ack(false);return}
-   room.locked=locked;ack(true);
+   room.locked=locked;if(!locked){room.startedAt=0;room.duration=0}ack(true);
+  });
+  socket.on("fruit-start",(duration:unknown,ack:unknown)=>{
+   if(!host||!live()||typeof ack!=="function")return;
+   if(room.locked||typeof duration!=="number"||![30,60,90].includes(duration)||!room.slots.some(Boolean)||room.heat&&(!externalHeatCurrent(room.heat)||lookup(room.heat.parent.code)!==room.heat.parent||!room.slots.every(Boolean))){ack(false);return}
+   room.locked=true;room.duration=duration;room.startedAt=Date.now();ack(true);
+  });
+  // Trusted authenticated host report, not server-authoritative score simulation.
+  socket.on("fruit-result",(value:unknown,ack:unknown)=>{
+   if(!host||!live()||typeof ack!=="function")return;
+   if(!room.heat||!room.locked||!room.startedAt||Date.now()-room.startedAt<room.duration*1000||!room.slots.every(Boolean)||lookup(room.heat.parent.code)!==room.heat.parent||!externalHeatCurrent(room.heat)||!Array.isArray(value)||value.length!==room.slots.length){ack(false);return}
+   const scores=new Map<number,number>();
+   for(const p of value){if(!p||!Number.isInteger(p.slot)||p.slot<0||p.slot>=room.slots.length||scores.has(p.slot)||!Number.isSafeInteger(p.score)||p.score<0||p.score>10000000){ack(false);return}scores.set(p.slot,p.score)}
+   if(new Set(scores.values()).size!==scores.size){ack(false);return}
+   const ranking=[...scores].sort((a,b)=>b[1]-a[1]).map(([i])=>i);
+   const ok=commitExternalHeat(room.heat,ranking);if(ok){room.locked=false;room.startedAt=0;room.duration=0}ack(ok);
   });
   socket.on("orientation",(v:unknown)=>{
    if(host||!live()||!takeMotion())return;
@@ -94,7 +115,7 @@ export function installFruitRelay(ns:Namespace,controllerOrigin:string){
    if(host){close(room);return}
    if(room.slots[slot]!==socket.id)return;
    room.slots[slot]=null;
-   if(room.locked){room.locked=false;ns.to(room.host).emit("round-interrupted")}
+   if(room.locked){room.locked=false;room.startedAt=0;room.duration=0;ns.to(room.host).emit("round-interrupted")}
    presence(room);
   });
   presence(room);
