@@ -380,3 +380,52 @@ patch(music,'  return raceGames.has(id) ? "na-race" : actionGames.has(id) ? "na-
 // Bound offline stereo-buffer retention now that there are more themes.
 patch(music,'    if (cached) {\n      return cached;\n    }','    if (cached) {\n      this.bufferCache.delete(trackId);this.bufferCache.set(trackId,cached);\n      return cached;\n    }');
 patch(music,'    this.bufferCache.set(trackId, promise);','    this.bufferCache.set(trackId, promise);\n    while(this.bufferCache.size>8){const oldest=this.bufferCache.keys().next().value;if(oldest===undefined)break;this.bufferCache.delete(oldest)}\n    void promise.catch(()=>{if(this.bufferCache.get(trackId)===promise)this.bufferCache.delete(trackId)});');
+
+// P37-E3: restore yesterday's chord-first balance, retain independent game motifs.
+// Warm stereo ensemble rather than exposed square-wave MIDI-like melody.
+patch(music,'const raceGames = new Set(',`for(const [id,p] of Object.entries(musicProfiles)){
+ if(!p.harmony||id==="na-silent")continue;
+ const race=["na-race","na-kart","na-trails","na-hockey","na-lines","na-direction"].includes(id);
+ const calm=["na-drawing","na-odd","na-parity","na-lemon","na-color"].includes(id);
+ p.bpm=id==="lobby"?112:id==="na-ready"?124:id==="na-result"?132:id==="na-kart"?164:Math.round(p.bpm*(race?.96:calm?.94:.91));
+ p.masterGain=Math.min(.25,p.masterGain);
+ p.leadWave=calm?"sine":"triangle";
+ p.bassWave="triangle";p.leadGain=calm?.038:.051;p.bassGain=race?.15:.115;p.drumGain=calm?.105:race?.20:.16;
+ p.lowpassHz=calm?2350:race?3100:2750;
+ p.arcadeDrive=false;p.warmEnsemble=true;
+}
+const raceGames = new Set(`.replaceAll("race?.","race ? .").replaceAll("calm?.","calm ? ."));
+patch(music,'  arcadeDrive?: boolean;','  arcadeDrive?: boolean;\n  warmEnsemble?: boolean;');
+// Use full sustained seventh/ninth chords, octave support, independent stereo voices and softened attacks.
+patch(music,'wave:"triangle",gain:.031,lowpassHz:2200,pan:(i-1.5)*.30,attack:.08,release:.19','wave:"triangle",gain:profile.warmEnsemble ? .065 : .031,lowpassHz:1900,pan:(i-1.5)*.34,attack:.12,release:.26');
+patch(music,'        if (isVariationSection||profile.arcadeDrive) for',`        if(profile.warmEnsemble){
+          const time=barIndex*4*beatDuration;
+          scheduleTone(context,masterGain,{time:time+.012,duration:beatDuration*3.84,frequency:midiToFrequency(note)*Math.pow(2,(i%2?5:-5)/1200),wave:"sine",gain:.032,lowpassHz:1600,pan:(1.5-i)*.39,attack:.18,release:.30});
+          if(i===0||i===3)scheduleTone(context,masterGain,{time:time+beatDuration*1.5,duration:beatDuration*2.35,frequency:midiToFrequency(note-12),wave:"triangle",gain:.025,lowpassHz:1300,pan:i===0?-.28:.28,attack:.10,release:.20});
+        }
+        if (isVariationSection||profile.arcadeDrive) for`);
+patch(music,'wave:"sawtooth",gain:profile.arcadeDrive ? .038 : .014,lowpassHz:profile.arcadeDrive?2800:1550','wave:profile.warmEnsemble?"triangle":"sawtooth",gain:profile.warmEnsemble ? .023 : profile.arcadeDrive ? .038 : .014,lowpassHz:profile.arcadeDrive?2800:1550');
+patch(music,'    const leadLift = !profile.legato && isVariationSection','    const leadLift = !profile.warmEnsemble && !profile.legato && isVariationSection');
+patch(music,'        attack: profile.legato ? .035 : 0.008,','        attack: profile.warmEnsemble ? .035 : profile.legato ? .035 : 0.008,');
+patch(music,'        release: profile.legato ? .45 : 0.1','        release: profile.warmEnsemble ? .16 : profile.legato ? .45 : 0.1');
+patch(music,'      scheduleTone(context, masterGain, {\n        time,\n        duration: stepDuration * (profile.legato ? 5',`      if(profile.warmEnsemble&&stepInBar%2===0){
+        const melody=profile.rootMidi+12+barOffset+scaleLead(profile.harmony??"major",barOffset,leadOffset);
+        scheduleTone(context,masterGain,{time:time+.014,duration:stepDuration*2.2,frequency:midiToFrequency(melody)*Math.pow(2,-6/1200),wave:"sine",gain:.022,lowpassHz:2000,pan:-.40,attack:.04,release:.14});
+        if(isVariationSection)scheduleTone(context,masterGain,{time:time+.018,duration:stepDuration*2.1,frequency:midiToFrequency(melody-12),wave:"triangle",gain:.017,lowpassHz:1400,pan:.40,attack:.04,release:.14});
+      }
+      scheduleTone(context, masterGain, {
+        time,
+        duration: stepDuration * (profile.legato ? 5`);
+// Short low-level stereo ambience on the chord/music bus, folded at loop boundary.
+patch(music,'  const tailSeconds = profile.legato ? 3 : 0;','  const tailSeconds = profile.legato ? 3 : profile.warmEnsemble ? .65 : 0;');
+patch(music,'  masterGain.connect(lowpass);',`  masterGain.connect(lowpass);
+  if(profile.warmEnsemble){
+    for(const [seconds,pan,amount] of [[.084,-.7,.12],[.147,.7,.085],[.226,-.32,.045]]){
+      const delay=context.createDelay(.3),wet=context.createGain(),roomPan=context.createStereoPanner(),damp=context.createBiquadFilter();
+      delay.delayTime.value=seconds;wet.gain.value=amount;roomPan.pan.value=pan;damp.type="lowpass";damp.frequency.value=1750;
+      masterGain.connect(delay);delay.connect(damp);damp.connect(wet);wet.connect(roomPan);roomPan.connect(lowpass);
+    }
+  }`);
+// A collapsed drawer must not sit on top of the start action at bottom right.
+// Move the collapsed launcher into the header area; open drawer remains on the right.
+patch(unifiedRemote,'#na-remote.na-remote-dock:has(>details:not([open])){width:auto;max-width:calc(100% - 24px)}','#na-remote.na-remote-dock:has(>details:not([open])){width:auto;max-width:calc(100% - 24px);bottom:auto;top:12px;right:12px}');
