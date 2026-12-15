@@ -77,6 +77,21 @@ type Match={id:string;players:Entrant[];winner:string|null;bye:boolean;ranking:s
 type Stage={number:number;matches:Match[]};
 type Tournament={instance:string;revision:number;size:2|3|4;game:string;stages:Stage[];champion:Entrant|null;standings:{player:Entrant;rank:number;stage:number;place:number}[];updatedAt:number};
 const tournaments=new Map<string,Tournament>();
+const agendaGames=["움직이는 표적 맞히기","지형 파괴 대전","과일 자르기","3D 홈런 더비","3D 복싱","3D 에어하키","3D 드리프트 레이서"] as const;
+type Agenda={revision:number;players:Entrant[];games:string[];updatedAt:number};
+const agendas=new Map<string,Agenda>();
+function pruneAgendas(now:number){for(const [code,a] of agendas)if(now-a.updatedAt>12*60*60*1000)agendas.delete(code)}
+function saveAgenda(code:string,input:Record<string,unknown>){
+ const old=agendas.get(code);
+ if(input.agendaRevision!==(old?.revision??0))return {status:409,error:"다른 진행자가 일정을 수정했습니다."};
+ const players=input.players,games=input.games;
+ if(!Array.isArray(players)||players.length<2||players.length>15||!Array.isArray(games)||games.length<1||games.length>agendaGames.length||new Set(games).size!==games.length||!games.every(g=>agendaGames.some(x=>x===g)))return {status:400,error:"참가 인원(2~15명)과 경기 목록을 확인하세요."};
+ const roster:Entrant[]=[];
+ for(const p of players){if(!p||typeof p.id!=="string"||!p.id||p.id.length>128||typeof p.name!=="string"||!p.name.trim()||p.name.length>32||roster.some(x=>x.id===p.id))return {status:400,error:"참가자 명단을 확인하세요."};roster.push({id:p.id,name:p.name.trim()})}
+ if(!old&&agendas.size>=100)return {status:503,error:"일정 저장 한도 초과"};
+ const agenda:Agenda={revision:(old?.revision??0)+1,players:roster,games:[...games],updatedAt:Date.now()};
+ agendas.set(code,agenda);return {status:200,agenda};
+}
 function makeStage(players:Entrant[],size:2|3|4,number:number):Stage {
   const groups=Math.ceil(players.length/size),base=Math.floor(players.length/groups),extra=players.length%groups;
   let cursor=0;
@@ -97,8 +112,9 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
   const fail=(status:number,error:string)=>tournamentJson(res,status,{error});
   if(!isAdmin(req.headers.cookie)||!allowBrowserOrigin(req.headers.origin)){fail(403,"관리자 로그인이 필요합니다.");return}
   if(!/^[A-Z0-9]{4}$/.test(code)){fail(400,"게임방 코드를 확인하세요.");return}
-  pruneTournaments(Date.now());
+  pruneTournaments(Date.now());pruneAgendas(Date.now());
   if(req.method==="GET"){
+    if(new URL(req.url??"/",browserOrigin).searchParams.get("agenda")==="1"){tournamentJson(res,200,{agenda:agendas.get(code)??null});return}
     if(new URL(req.url??"/",browserOrigin).searchParams.get("results")==="1"){tournamentJson(res,200,{results:buildEventResults(code)});return}
     tournamentJson(res,200,{tournament:tournaments.get(code)??null});return
   }
@@ -108,6 +124,7 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
   for await(const chunk of req){body+=String(chunk);if(Buffer.byteLength(body)>12000){fail(413,"요청이 너무 큽니다.");return}}
   let input:Record<string,unknown>;
   try{const value:unknown=JSON.parse(body);if(!value||typeof value!=="object"||Array.isArray(value))throw Error();input=value as Record<string,unknown>}catch{fail(400,"요청 형식을 확인하세요.");return}
+  if(input.action==="agenda-save"){const result=saveAgenda(code,input);tournamentJson(res,result.status,result);return}
   const current=tournaments.get(code);
   if(input.revision!==(current?.revision??0)){fail(409,"다른 관리자가 변경했습니다. 화면을 새로 고쳐 주세요.");return}
   if(input.action==="create"){
@@ -220,7 +237,7 @@ function historyFor(code:string){
 export function initializeEventHistory(room:RoomRecord){
  const previous=eventHistory.get(room.code);
  if(previous?.roomCreatedAt===room.createdAt)return;
- eventHistory.delete(room.code);tournaments.delete(room.code);
+ eventHistory.delete(room.code);tournaments.delete(room.code);agendas.delete(room.code);
  const h=historyFor(room.code);h.roomCreatedAt=room.createdAt;
 }
 function appendResult(code:string,record:ResultRecord){
@@ -264,9 +281,10 @@ export function buildEventResults(code:string){
 
 // P32: private server-only checkpoint payload. Never expose reconnect credentials via HTTP.
 export function exportEventCheckpoint(code:string){
- return {tournament:tournaments.get(code)??null,history:eventHistory.get(code)??null};
+ return {tournament:tournaments.get(code)??null,history:eventHistory.get(code)??null,agenda:agendas.get(code)??null};
 }
 export function restoreEventCheckpoint(code:string,value:ReturnType<typeof exportEventCheckpoint>){
  if(value.tournament)tournaments.set(code,value.tournament);
  if(value.history)eventHistory.set(code,value.history);
+ if(value.agenda)agendas.set(code,value.agenda);
 }

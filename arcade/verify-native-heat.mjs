@@ -120,3 +120,23 @@ for(const [game,name,code,size] of [["fruit","과일 자르기","QF41",4],["derb
  assert.equal(buildEventResults(code).records.length,1);
 }
 console.log("PASS external heat identity, stale revision, duplicate result and archive fixtures");
+
+ // P45-A: isolated event agenda API, duplicate and stale save rejection.
+async function agendaRequest(code,body){
+ const req=Readable.from(body?[JSON.stringify(body)]:[]);req.url="/nangman-tournament/"+code+"?agenda=1";req.method=body?"POST":"GET";req.headers={cookie,origin,"content-type":"application/json"};
+ let status,value;const res={writeHead(s){status=s},end(v){value=JSON.parse(v)}};
+ await handleTournament(req,res,code);return {status,value};
+}
+const agendaPlayers=Array.from({length:15},(_,i)=>({id:"event-"+i,name:"참가자 "+i}));
+const agendaGames=["과일 자르기","3D 복싱","3D 홈런 더비"];
+const agendaInput={action:"agenda-save",agendaRevision:0,players:agendaPlayers,games:agendaGames};
+assert.equal((await agendaRequest("QA45")).value.agenda,null);
+assert.equal((await agendaRequest("QA45",{...agendaInput,games:["3D 복싱","3D 복싱"]})).status,400);
+assert.equal((await agendaRequest("QA45",{...agendaInput,players:[...agendaPlayers,{id:"extra",name:"extra"}]})).status,400);
+const saved=await agendaRequest("QA45",agendaInput);assert.equal(saved.status,200);assert.equal(saved.value.agenda.players.length,15);
+assert.equal((await agendaRequest("QA45",agendaInput)).status,409);
+assert.equal((await agendaRequest("QA45",{...agendaInput,agendaRevision:1,games:[...agendaGames].reverse()})).status,200);
+assert.deepEqual((await agendaRequest("QA45")).value.agenda.games,[...agendaGames].reverse());
+assert.equal((await agendaRequest("QA46")).value.agenda,null);
+assert.equal((await request("QA45")),null);
+console.log("PASS P45-A event agenda: 15 entrants, ordered games, stale writes, room isolation, no tournament creation");
