@@ -81,3 +81,7 @@
 .na-heat-shortcuts button{background:#3a474f;border-color:#b1bac580}
 .na-setup-control{font-size:13px;color:#c7e5d7;font-weight:700;margin:7px 0}
 @media(max-width:800px){.na-catalog-tools{padding:8px;margin-bottom:9px}.na-filter-row{gap:5px}.na-catalog-tools button,.na-catalog-tools input{font-size:12px;padding:7px 9px;min-height:44px}.na-catalog-tools input{flex-basis:100%}.na-heat-shortcuts span{width:100%}}
+
+/* Keep the game-selection toolbar usable while a native tournament is configured. */
+#na-remote.na-remote-dock.na-catalog-heat{left:auto;right:12px;max-height:min(70vh,720px)}
+@media(max-width:800px){#na-remote.na-remote-dock.na-catalog-heat{max-height:58dvh}}
