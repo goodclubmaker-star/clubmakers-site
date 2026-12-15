@@ -22,12 +22,12 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  const music=readFileSync("apps/host/src/app/backgroundMusic.ts","utf8");
  const start=music.indexOf("function resolveDesiredTrackId("),end=music.indexOf("\nfunction ",start+1);
  assert.ok(start>=0&&end>start);
- const groups=music.split("\n").filter(l=>/^const (raceGames|actionGames|quietGames) = /.test(l)).join("\n");
+ const groups=music.split("\n").filter(l=>/^const (raceGames|actionGames|quietGames|individualTracks) = /.test(l)).join("\n");
  const routing='const LOBBY_TRACK_ID="lobby";\n'+groups+"\n"+music.slice(start,end)+"\nexport {resolveDesiredTrackId};";
  const compiled=ts.transpileModule(routing,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
  const {resolveDesiredTrackId}=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));
  const choose=(id,phase="playing")=>resolveDesiredTrackId({room:{selectedGameId:id,currentRound:{phase}}});
- for(const [id,track] of [["drift-racer","na-kart"],["air-hockey","na-hockey"],["light-trails","na-trails"],["zeichnen-und-erraten","na-drawing"],["tap-race","na-race"],["nangman-stack","na-action"],["nangman-rps","na-puzzle"],["nangman-fire","na-silent"]])assert.equal(choose(id),track);
+ for(const [id,track] of [["drift-racer","na-kart"],["air-hockey","na-hockey"],["light-trails","na-trails"],["zeichnen-und-erraten","na-drawing"],["tap-race","na-race"],["nangman-stack","na-stack"],["nangman-rps","na-rps"],["nangman-fire","na-silent"]])assert.equal(choose(id),track);
  for(const id of ["nangman-reaction","nangman-ten"])for(const phase of ["round_intro","countdown","playing"])assert.equal(choose(id,phase),"na-silent");
  assert.equal(choose("drift-racer","countdown"),"na-ready");
  assert.equal(choose("nangman-fire","finished"),"na-result");
@@ -59,3 +59,21 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  assert.ok(music.includes('wave:"square",gain:.025'));
  assert.equal(choose("nangman-fire"),"na-silent");
  console.log("PASS arcade bass, percussion, phrase variation and octave layer contract; sensitive live game remains silent");
+
+ // P37-E2: distinct playing tracks for all 13 music-enabled main games and both native games.
+ const pairs=[["tap-race","na-race"],["light-trails","na-trails"],["zeichnen-und-erraten","na-drawing"],["nangman-mole","na-mole"],["nangman-numbers","na-numbers"],["nangman-odd","na-odd"],["nangman-stack","na-stack"],["nangman-lemon","na-lemon"],["nangman-lines","na-lines"],["nangman-rps","na-rps"],["nangman-parity","na-parity"],["nangman-direction","na-direction"],["nangman-color","na-color"],["drift-racer","na-kart"],["air-hockey","na-hockey"]];
+ for(const [id,track] of pairs){assert.equal(choose(id),track);assert.equal(festive(id),track)}
+ assert.equal(new Set(pairs.map(([id])=>choose(id))).size,15);
+ // Evaluate actual profile definitions separately from browser-dependent engine.
+ const profileStart=music.indexOf("const musicTemplates:"),profileEnd=music.indexOf("function resolveTemplate",profileStart);
+ assert.ok(profileStart>=0&&profileEnd>profileStart);
+ const definitions='const LOBBY_TRACK_ID="lobby",LOOKUP_DEFAULT_TRACK_ID="default";function createProfile(template,overrides){return {...template,...overrides}}\n'+music.slice(profileStart,profileEnd)+"\nexport {musicProfiles};";
+ const compiledProfiles=ts.transpileModule(definitions,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+ const {musicProfiles}=await import("data:text/javascript;base64,"+Buffer.from(compiledProfiles).toString("base64"));
+ const profiles=pairs.map(([,id])=>musicProfiles[id]);
+ assert.ok(profiles.every(p=>p&&p.bpm>=100&&p.bpm<=180&&p.leadPattern.length>=16&&p.bars===8));
+ assert.equal(new Set(profiles.map(p=>JSON.stringify(p.leadPattern))).size,15);
+ assert.ok(profiles.every(p=>p.masterGain>0&&p.masterGain<=.28));
+ assert.ok(music.includes("this.bufferCache.size>8"));
+ assert.ok(music.includes("this.bufferCache.get(trackId)===promise"));
+ console.log("PASS 15 unique live arrangements and motifs, Christmas preserves game identity, bounded 8-buffer cache");
