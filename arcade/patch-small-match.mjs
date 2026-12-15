@@ -181,3 +181,15 @@ const recoveryRemote="apps/host/src/app/nangmanRemote.ts";
 patch(recoveryRemote,'import { hasActiveRound }','import { mountConnectionOverlay } from "./connectionOverlay.js";\nimport { hasActiveRound }');
 patch(recoveryRemote,' mountNangmanRemote(client,true);client.connect();',' mountNangmanRemote(client,true);mountConnectionOverlay(client);client.connect();');
 patch(hostClient,'this.socket.on("room:closed", ({ reason, message }) => {','this.socket.on("room:closed", ({ message }) => {');
+
+// P31: last-host disconnect freezes the server clock; only an authenticated host resumes.
+patch(socket,'  // A socket has one identity in one room.',`  function pauseIfUnattended(room:NonNullable<ReturnType<RoomManager["getRoom"]>>):boolean{
+    if(!hostedMode||room.hostSocketIds.size!==0||!room.currentRound||!["round_intro","countdown","playing"].includes(room.currentRound.phase))return false;
+    if(!roomManager.pauseRoom(room,null))return false;
+    gameRuntime.clearHeldInputs(room);
+    return true;
+  }
+  // A socket has one identity in one room.`);
+patch(socket,'        roomManager.clearHostSocket(room, socket.id);','        roomManager.clearHostSocket(room, socket.id);\n        pauseIfUnattended(room);');
+patch(socket,'        if (roomManager.clearHostSocket(room, socket.id)) {\n          stateBroadcaster.broadcastRoomState(room);','        if (roomManager.clearHostSocket(room, socket.id)) {\n          const paused=pauseIfUnattended(room);\n          stateBroadcaster.broadcastRoomState(room);\n          if(paused)stateBroadcaster.broadcastGameState(room,{reliable:true});');
+patch(socket,'  function startReadyLockedRound(room: NonNullable<ReturnType<RoomManager["getRoom"]>>) {','  function startReadyLockedRound(room: NonNullable<ReturnType<RoomManager["getRoom"]>>) {\n    if(hostedMode&&room.hostSocketIds.size===0)return false;');
