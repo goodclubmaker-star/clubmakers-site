@@ -522,3 +522,13 @@ patch(music,'  if (id === "drift-racer") return "na-kart";',`  // Tap totals are
   if (id === "drift-racer") return "na-kart";`);
 patch(music,'      if(next!=="na-silent"&&!this.bufferCache.has(next))void this.getTrackBuffer(next).catch(()=>{});',`      if(next!=="na-silent"&&!this.bufferCache.has(next))void this.getTrackBuffer(next).catch(()=>{});
       if(room.selectedGameId==="tap-race"&&!this.bufferCache.has("na-race-final"))void this.getTrackBuffer("na-race-final").catch(()=>{});`);
+
+// P37-E8: an actual final-lap theme for native kart, selected by the public race stage.
+patch(music,'const raceGames = new Set(',`musicProfiles["na-kart-final"]={...musicProfiles["na-kart"],bpm:180,leadPattern:[0,7,12,15,19,15,12,10,3,7,15,19,22,19,15,10,5,12,17,20,17,12,10,5,7,14,19,22,24,19,14,7],barProgression:[0,3,5,7,0,5,3,7],kickPattern:[1,0,.6,0,1,0,.45,.2,1,0,.65,0,1,.3,.65,.2],snarePattern:[0,0,.1,0,.9,0,0,.2,0,0,.2,0,.9,.3,.5,.65],hatPattern:[.3,.2,.55,.2,.3,.2,.55,.3,.3,.2,.55,.2,.3,.3,.6,.55],bassPattern:[0,7,0,null,0,7,7,null,0,0,7,null,0,7,0,7],crossfadeSeconds:.18};
+const raceGames = new Set(`);
+patch(music,'  if (id === "drift-racer") return "na-kart";',`  if(id==="drift-racer"){
+    const stage=state.game?.gameId===id&&state.game.roundNumber===state.room.currentRound?.roundNumber?(state.game.state as {stage?:string}|null)?.stage:undefined;
+    return stage==="final_lap"?"na-kart-final":"na-kart";
+  }`);
+patch(music,'      if(room.selectedGameId==="tap-race"&&!this.bufferCache.has("na-race-final"))void this.getTrackBuffer("na-race-final").catch(()=>{});',`      if(room.selectedGameId==="tap-race"&&!this.bufferCache.has("na-race-final"))void this.getTrackBuffer("na-race-final").catch(()=>{});
+      if(room.selectedGameId==="drift-racer"&&!this.bufferCache.has("na-kart-final"))void this.getTrackBuffer("na-kart-final").catch(()=>{});`);
