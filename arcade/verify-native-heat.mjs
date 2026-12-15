@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {Readable} from "node:stream";
 import {createHmac} from "node:crypto";
-import {handleTournament,buildEventResults,prepareExternalHeat,externalPlayerSlot,commitExternalHeat} from "./apps/server/dist/network/socket/nangmanAdmin.js";
+import {handleTournament,buildEventResults,buildEventDisplay,prepareExternalHeat,externalPlayerSlot,commitExternalHeat} from "./apps/server/dist/network/socket/nangmanAdmin.js";
 import {parseBoundHeat,prepareBinding,bindHeat,existingHeat,canJoinHeat,canStartHeat,roomLimit,collectHeat} from "./apps/server/dist/rooms/nangmanSmallMatch.js";
 const expiry=String(Date.now()+60000),cookie="nangman_admin="+expiry+"."+createHmac("sha256",process.env.NANGMAN_ADMIN_SECRET).update(expiry).digest("hex");
 const origin=new URL(process.env.PUBLIC_CONTROLLER_ORIGIN).origin;
@@ -161,3 +161,12 @@ savedPlan=(await agendaRequest("QA47")).value.agenda;
 assert.deepEqual(savedPlan.completed,["3D 복싱"]);assert.equal(savedPlan.activeInstance,undefined);
 assert.equal((await agendaRequest("QA47",{action:"agenda-start",agendaRevision:savedPlan.revision,revision:0})).status,200);
 console.log("PASS P45-B agenda next game, 15-person grouping, duplicate start, reset and completion progression");
+
+ // P45-C: projection uses only active agenda and current revision; no private identifiers.
+const view=buildEventDisplay("QA47");assert.equal(view.game,"과일 자르기");assert.equal(view.completed,1);assert.equal(view.roster,15);assert.equal(view.match.names.length,4);assert.equal(view.next.names.length,4);
+assert.ok(view.key);assert.equal(buildEventDisplay("QA46").match,null);
+assert.equal(Object.hasOwn(view.match,"players"),false);
+let tvGame=await request("QA47");const first=tvGame.stages.at(-1).matches.find(m=>!m.winner);
+tvGame=await request("QA47",{action:"ranking",revision:tvGame.revision,match:first.id,ranking:first.players.map(p=>p.id)});
+const moved=buildEventDisplay("QA47");assert.notEqual(moved.key,view.key);assert.equal(moved.match.id,view.next.id);
+console.log("PASS P45-C coherent TV projection, current/next heat, revision changes and room isolation");

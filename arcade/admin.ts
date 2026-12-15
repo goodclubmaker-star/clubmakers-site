@@ -105,6 +105,19 @@ function makeStage(players:Entrant[],size:2|3|4,number:number):Stage {
 function pruneTournaments(now:number) {
   for(const [code,t] of tournaments)if(now-t.updatedAt>12*60*60*1000)tournaments.delete(code);
 }
+// P45-C: one coherent, admin-only TV projection. No controller credentials.
+export function buildEventDisplay(code:string){
+ const agenda=agendas.get(code),t=tournaments.get(code),completed=agenda?.completed??[];
+ const active=!!agenda?.activeInstance&&t?.instance===agenda.activeInstance&&!t.champion;
+ const stage=active?t!.stages.at(-1):undefined;
+ const pending=stage?.matches.filter(m=>!m.winner)??[];
+ const names=(m:Match|undefined)=>m?{id:m.id,names:m.players.map(p=>p.name),position:stage!.matches.indexOf(m)+1}:null;
+ return {roomCode:code,planned:agenda?.games.length??0,completed:completed.length,roster:agenda?.players.length??0,
+ game:active?t!.game:null,nextGame:agenda?.games[completed.length+(active?1:0)]??null,
+ stage:stage?.number??null,groups:stage?.matches.length??0,match:names(pending[0]),next:names(pending[1]),
+ key:active?t!.instance+":"+t!.revision+":"+(pending[0]?.id??""):"",finished:!!agenda&&completed.length===agenda.games.length,
+ missing:!!agenda?.activeInstance&&!active,champion:t?.champion?.name??null};
+}
 function tournamentJson(res:ServerResponse,status:number,value:unknown){
   res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});
   res.end(JSON.stringify(value));
@@ -115,6 +128,7 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
   if(!/^[A-Z0-9]{4}$/.test(code)){fail(400,"게임방 코드를 확인하세요.");return}
   pruneTournaments(Date.now());pruneAgendas(Date.now());
   if(req.method==="GET"){
+    if(new URL(req.url??"/",browserOrigin).searchParams.get("display")==="1"){tournamentJson(res,200,{display:buildEventDisplay(code)});return}
     if(new URL(req.url??"/",browserOrigin).searchParams.get("agenda")==="1"){tournamentJson(res,200,{agenda:agendas.get(code)??null});return}
     if(new URL(req.url??"/",browserOrigin).searchParams.get("results")==="1"){tournamentJson(res,200,{results:buildEventResults(code)});return}
     tournamentJson(res,200,{tournament:tournaments.get(code)??null});return
