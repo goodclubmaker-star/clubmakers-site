@@ -32,6 +32,8 @@ try{
  const red=await mobile.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
  const blue=await mobile.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
  red.on("pageerror",e=>errors.push(e.message));blue.on("pageerror",e=>errors.push(e.message));
+ // Simulate granted permission and inject sensor samples, not real IMU hardware.
+ await red.addInitScript(()=>{Object.defineProperty(window,"DeviceMotionEvent",{configurable:true,value:class extends Event{static async requestPermission(){return "granted"}}})});
  await red.goto(duelURL);await red.waitForFunction(()=>document.querySelector("h1")?.textContent.includes("빨강"));
  assert.equal(await host.locator("#box-start").isDisabled(),true);
  await blue.goto(duelURL);await blue.waitForFunction(()=>document.querySelector("h1")?.textContent.includes("파랑"));
@@ -39,6 +41,23 @@ try{
  await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.phase==="round");
  await red.locator('[data-key="KeyJ"]').tap();await blue.locator('[data-key="KeyK"]').tap();
  await host.waitForFunction(()=>{const d=document.querySelector("#box-status")?.parentElement?.dataset;return d?.lastPunch0==="jab"&&d?.lastPunch1==="cross"},null,{timeout:15000});
+ await red.locator("#motion-enable").tap();
+ await red.waitForFunction(()=>document.querySelector("#motion-enable")?.textContent==="센서 끄기");
+ await red.locator("#motion-punch").selectOption("KeyU");
+ const sample=async(x,n)=>red.evaluate(async({x,n})=>{
+  for(let i=0;i<n;i++){
+   const e=new Event("devicemotion");Object.defineProperty(e,"acceleration",{value:{x,y:0,z:0}});window.dispatchEvent(e);
+   await new Promise(r=>setTimeout(r,25));
+  }
+ },{x,n});
+ await sample(0,20);
+ await red.locator("#motion-arm").tap();
+ await sample(4,3);
+ await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.lastPunch0==="leftHook",null,{timeout:10000});
+ const count=await host.evaluate(()=>document.querySelector("#box-status").parentElement.dataset.punchCount0);
+ await sample(4,6);
+ assert.equal(await host.evaluate(()=>document.querySelector("#box-status").parentElement.dataset.punchCount0),count);
+ console.log("PASS simulated accelerometer permission, calibration, chosen hook and one-shot original-engine delivery");
  await blue.close();await host.waitForFunction(()=>document.querySelector("#box-status").textContent.includes("중단"));
  await red.close();assert.deepEqual(errors,[]);
  console.log("PASS original Match engine accepts red jab and blue cross independently; disconnected player stops versus trial");

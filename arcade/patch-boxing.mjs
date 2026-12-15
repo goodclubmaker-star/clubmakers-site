@@ -6,7 +6,7 @@ patch(root+"client/index.html",'<script type="module" src="/src/main.ts"></scrip
 patch(root+"client/index.html","<title>Keyboard Warrior</title>",'<meta name="referrer" content="no-referrer"><title>낭만오락실 · 3D 복싱</title>');
 copyFileSync("/tmp/nangman/boxingHost.ts",root+"client/src/arcadeHost.ts");
 copyFileSync("/tmp/nangman/boxingController.html",root+"client/public/controller.html");
-copyFileSync("/tmp/nangman/boxingMotion.mjs",root+"client/public/boxingMotion.mjs");
+copyFileSync("/tmp/nangman/boxingMotion.mjs",root+"client/public/boxingMotion.js");
 // Original KeyInput remains the sole source of punches, cooldowns and synthetic poses.
 patch(root+"client/src/tracking/input.ts","  private throw(type: PunchType, target: 'head' | 'body'): void {",`  async startRemote():Promise<void>{setInterval(()=>this.tick(),1000/30);}\n  remoteKey(code:string,down:boolean):void {
     if(!down){this.held.delete(code);return}
