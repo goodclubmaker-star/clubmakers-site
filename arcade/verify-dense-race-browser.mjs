@@ -68,6 +68,23 @@ try{
   await host.waitForFunction(n=>[...document.querySelectorAll(".tr-count")].length===n&&[...document.querySelectorAll(".tr-count")].every(e=>/^10 \/ 50$/.test(e.textContent??"")),total);
   await host.screenshot({path:artifacts+"/ladder-race-"+total+".png"});
   console.log("PASS "+total+" player TV labels, distinct colors, input progress; renderer="+await view.getAttribute("data-renderer"));
+  assert.equal(await view.getAttribute("data-quality"),"balanced");
+  assert.ok(await view.locator("canvas.tr-canvas").evaluate(c=>c.width*c.height<=1280*720+2048));
+  if(total===15){
+   const graphics=view.getByRole("button",{name:"사다리 그래픽 전환",exact:true});
+   await graphics.click();
+   await view.filter({has:graphics}).waitFor();
+   assert.equal(await view.getAttribute("data-renderer"),"fallback");
+   assert.equal(await graphics.getAttribute("aria-pressed"),"true");
+   for(const p of players)p.s.emit("game:input",{roomCode,playerId:p.id,input:{type:"tap"}});
+   await host.waitForFunction(()=>[...document.querySelectorAll(".tr-count")].length===15&&[...document.querySelectorAll(".tr-count")].every(e=>/^11 \/ 50$/.test(e.textContent??"")));
+   await host.screenshot({path:artifacts+"/ladder-race-15-smooth.png"});
+   await graphics.click();
+   await host.waitForFunction(()=>document.querySelector(".tr-stage")?.getAttribute("data-renderer")==="3d");
+   assert.equal(await graphics.getAttribute("aria-pressed"),"false");
+   assert.equal(await view.locator(".tr-count").filter({hasText:"11 / 50"}).count(),15);
+   console.log("PASS dense framebuffer budget and live 3D/2D switch retains all 15 scores");
+  }
   assert.ok((await ack(admin,"round:abort",{roomCode})).ok);
  }
  // Use the same fifteen connected players for the four-player ranked heat.
