@@ -1,7 +1,7 @@
 // Original short synthesized cues. Game clocks and scores remain server-authoritative.
 import type { HostSocketClient, HostAppState } from "./hostSocketClient.js";
 import { readHostSoundEffectsVolume } from "./audioVolume.js";
-export type Cue = "tick" | "start" | "finish" | "milestone" | "reveal" | "advance" | "goal";
+export type Cue = "ready" | "success" | "miss" | "tick" | "start" | "finish" | "milestone" | "reveal" | "advance" | "goal";
 export type CueInput = {key:string;gameId:string;phase:string;remainingMs:number|null;active:boolean};
 const quiet = new Set(["nangman-reaction","nangman-ten","nangman-memory"]);
 export function createCueTracker(){
@@ -19,6 +19,7 @@ export function createCueTracker(){
   if(quiet.has(s.gameId)||s.gameId==="nangman-fire")return null;
   // Preserve existing third-party effects: enhance our games and the original tap race only.
   if(!s.gameId.startsWith("nangman-")&&s.gameId!=="tap-race")return null;
+  if(phase==="round_intro"&&previous!=="round_intro")return "ready";
   if(phase==="countdown"&&s.remainingMs!==null){
    const n=Math.ceil(s.remainingMs/1000);
    if(n>=1&&n<=3&&n<lastCount){lastCount=n;return "tick"}
@@ -29,24 +30,32 @@ export function createCueTracker(){
 }
 // Match visual transitions and milestone sounds, not every individual input.
 export function createGameplayCueTracker(){
- let key="",stage="",step=-1,milestone=-1,lastAt=-Infinity;
+ let key="",stage="",step=-1,milestone=-1,lastAt=-Infinity,score=0,mistakes=0,attempts=0;
  return (input:{key:string;gameId:string;phase:string;active:boolean;state:unknown;now:number}):Cue|null=>{
   const {gameId,phase,active,now}=input;
-  if(!active||phase!=="playing"||quiet.has(gameId)){key="";return null}
-  const s=(input.state??{}) as {stage?:string;step?:number;turn?:number;entries?:{score?:number}[];tapsByPlayer?:Record<string,number>;targetTaps?:number};
+  if(!active||phase!=="playing"||quiet.has(gameId)||gameId==="nangman-fire"){key="";return null}
+  const s=(input.state??{}) as {stage?:string;step?:number;turn?:number;entries?:{score?:number;mistakes?:number;attempts?:number}[];tapsByPlayer?:Record<string,number>;targetTaps?:number};
   const currentStage=s.stage??"",currentStep=s.step??s.turn??0;
   let nextMilestone=0;
   if(gameId==="tap-race")nextMilestone=Math.floor(Math.max(0,...Object.values(s.tapsByPlayer??{}))/10);
   else if(gameId==="nangman-fire")nextMilestone=Math.floor(Math.max(0,...(s.entries??[]).map(e=>e.score??0))/25);
   else if(gameId==="nangman-numbers")nextMilestone=Math.floor(Math.max(0,...(s.entries??[]).map(e=>e.score??0))/4);
   else if(gameId==="nangman-lines")nextMilestone=Math.floor(Math.max(0,...(s.entries??[]).map(e=>e.score??0))/100);
-  if(key!==input.key){key=input.key;stage=currentStage;step=currentStep;milestone=nextMilestone;lastAt=now;return null}
+  const entries=s.entries??[];
+  const totalScore=entries.reduce((n,e)=>n+(e.score??0),0);
+  const totalMistakes=entries.reduce((n,e)=>n+(e.mistakes??0),0);
+  const totalAttempts=entries.reduce((n,e)=>n+(e.attempts??0),0);
+  if(key!==input.key){key=input.key;stage=currentStage;step=currentStep;milestone=nextMilestone;lastAt=now;score=totalScore;mistakes=totalMistakes;attempts=totalAttempts;return null}
+  const interactive=["nangman-mole","nangman-numbers","nangman-stack","nangman-lemon","nangman-lines"].includes(gameId);
+  const success=interactive&&totalScore>score;
+  const miss=interactive&&(totalMistakes>mistakes||(["nangman-stack","nangman-lemon"].includes(gameId)&&totalAttempts>attempts&&!success));
+  score=totalScore;mistakes=totalMistakes;attempts=totalAttempts;
   const revealed=currentStage==="reveal"&&stage!=="reveal";
   const advanced=currentStep>step&&currentStage!=="reveal";
   const hit=nextMilestone>milestone;
   stage=currentStage;step=currentStep;milestone=Math.max(milestone,nextMilestone);
   if(now-lastAt<250)return null;
-  const cue=revealed?"reveal":advanced?"advance":hit?"milestone":null;
+  const cue=revealed?"reveal":advanced?"advance":hit?"milestone":success?"success":miss?"miss":null;
   if(cue)lastAt=now;
   return cue;
  };
@@ -107,6 +116,25 @@ export function createRoundBannerTracker(){
   }
   return null;
  };
+}
+// Musical stingers use the game's own key and rhythmic character, not a single generic jingle.
+const cueStyles:Record<string,[number,number,OscillatorType]> = {
+ "tap-race":[57,.085,"triangle"],"nangman-mole":[64,.07,"sine"],"nangman-numbers":[67,.10,"triangle"],
+ "nangman-odd":[57,.14,"sine"],"nangman-stack":[48,.115,"triangle"],"nangman-lemon":[67,.09,"sine"],
+ "nangman-lines":[53,.08,"triangle"],"nangman-rps":[62,.105,"triangle"],"nangman-parity":[64,.13,"sine"],
+ "nangman-direction":[59,.075,"triangle"],"nangman-color":[72,.12,"sine"],"air-hockey":[62,.095,"triangle"]
+};
+export function gameCueNotes(cue:Cue,gameId:string,count=3):[number,number,number,number][]|null{
+ const [root,beat]=cueStyles[gameId]??[60,.11,"triangle"];
+ const note=(m:number,t:number,d:number,g:number):[number,number,number,number]=>[440*Math.pow(2,(m-69)/12),t,d,g];
+ const chord=(offset:number,t:number,d:number,g:number)=>[0,4,7,12].map(i=>note(root+offset+i,t,d,g));
+ if(cue==="ready")return [...chord(-12,0,.24,.028),...chord(0,beat*2,.32,.032)];
+ if(cue==="tick"){const n=Math.max(1,Math.min(3,count));return [note(root-12+(3-n)*5,0,.13,.068),note(root+(3-n)*5,0,.095,.03)]}
+ if(cue==="start")return [...chord(0,0,.27,.038),...chord(7,beat,.25,.030),...chord(12,beat*2,.38,.035)];
+ if(cue==="success")return [note(root+7,0,.095,.045),note(root+12,beat*.55,.13,.035)];
+ if(cue==="miss")return [note(root,0,.13,.038),note(root-3,beat*.5,.15,.027)];
+ if(cue==="finish"&&cueStyles[gameId])return [...chord(-12,0,.30,.025),...chord(5,beat*2,.35,.026),...chord(12,beat*4,.60,.032)];
+ return null;
 }
 export function mountNangmanCues(client:HostSocketClient):()=>void{
  let context:AudioContext|null=null;
@@ -174,14 +202,14 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  };
  const events=["pointerdown","keydown","touchstart"] as const;
  events.forEach(e=>window.addEventListener(e,unlock,{passive:true}));
- function play(cue:Cue){
+ function play(cue:Cue,gameId:string,count=3){
   if(!context||context.state!=="running"||readHostSoundEffectsVolume()===0)return;
   const audio=context;
-  if(cue==="finish"||cue==="goal"||cue==="start"||cue==="reveal")window.dispatchEvent(new CustomEvent("nangman-music-duck",{detail:cue==="finish"?1200:cue==="goal"?700:420}));
+  if(cue==="finish"||cue==="goal"||cue==="start"||cue==="reveal"||cue==="ready")window.dispatchEvent(new CustomEvent("nangman-music-duck",{detail:cue==="finish"?1200:cue==="goal"?700:420}));
   stop();
   const now=audio.currentTime+.015;
   // A compact ascending start and a harmonized finish, with soft envelopes.
-  const notes: [number,number,number,number][] = cue==="tick"?[[392,0,.085,.065]]:
+  const notes: [number,number,number,number][] = gameCueNotes(cue,gameId,count) ?? (cue==="tick"?[[392,0,.085,.065]]:
    cue==="start"?[[392,0,.11,.075],[523.25,.10,.13,.075],[783.99,.20,.23,.065]]:
    cue==="milestone"?[[659.25,0,.08,.055],[987.77,.065,.14,.045]]:
    cue==="reveal"?[[440,0,.10,.04],[554.37,.08,.10,.04],[659.25,.16,.16,.045]]:
@@ -190,10 +218,10 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
    [[523.25,0,.15,.065],[659.25,.12,.15,.065],[783.99,.24,.24,.065],
     [261.63,.0,.32,.045],[392,.0,.32,.027],[329.63,.0,.32,.025],
     [196,.24,.29,.04],[493.88,.24,.29,.03],[698.46,.24,.29,.03],
-    [261.63,.46,.56,.043],[523.25,.46,.56,.032],[659.25,.46,.56,.033],[783.99,.46,.56,.035],[1046.5,.46,.56,.05],[1174.66,.46,.46,.019]];
+    [261.63,.46,.56,.043],[523.25,.46,.56,.032],[659.25,.46,.56,.033],[783.99,.46,.56,.035],[1046.5,.46,.56,.05],[1174.66,.46,.46,.019]]);
   for(const [frequency,offset,duration,level] of notes){
    const o=audio.createOscillator(),g=audio.createGain(),t=now+offset;
-   o.type=cue==="tick"?"sine":cue==="goal"||cue==="start"?"triangle":frequency<300?"sine":"triangle";o.frequency.setValueAtTime(frequency,t);
+   o.type=cue==="tick"||cue==="miss"?"sine":cueStyles[gameId]?.[2]??(frequency<300?"sine":"triangle");o.frequency.setValueAtTime(frequency,t);
    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
    o.connect(g);g.connect(audio.destination); // existing host effects bus controls output
    voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()};
@@ -223,7 +251,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   const effect=native({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:snapshot,now:performance.now()});
   if(!["air-hockey","drift-racer"].includes(r.gameId)||!["playing","locked"].includes(r.phase))clearEffect();
   if(effect){showEffect(effect);if(r.gameId==="drift-racer"&&readHostSoundEffectsVolume()>0)window.dispatchEvent(new CustomEvent("nangman-music-duck",{detail:effect.kind==="finish"?1200:effect.kind==="hit"?500:300}))}
-  if(cue)play(cue);else if(effect?.kind==="goal")play("goal");else if(actionCue&&r.gameId!=="nangman-fire")play(actionCue);
+  if(cue)play(cue,r.gameId,remaining===null?3:Math.ceil(remaining/1000));else if(effect?.kind==="goal")play("goal",r.gameId);else if(actionCue&&r.gameId!=="nangman-fire")play(actionCue,r.gameId);
  }
  const unsub=client.subscribe(s=>{state=s;sync()});
  const timer=window.setInterval(sync,100);
