@@ -7,7 +7,7 @@ patch(root+"client/index.html","<title>Keyboard Warrior</title>",'<meta name="re
 copyFileSync("/tmp/nangman/boxingHost.ts",root+"client/src/arcadeHost.ts");
 copyFileSync("/tmp/nangman/boxingController.html",root+"client/public/controller.html");
 // Original KeyInput remains the sole source of punches, cooldowns and synthetic poses.
-patch(root+"client/src/tracking/input.ts","  private throw(type: PunchType, target: 'head' | 'body'): void {",`  remoteKey(code:string,down:boolean):void {
+patch(root+"client/src/tracking/input.ts","  private throw(type: PunchType, target: 'head' | 'body'): void {",`  async startRemote():Promise<void>{setInterval(()=>this.tick(),1000/30);}\n  remoteKey(code:string,down:boolean):void {
     if(!down){this.held.delete(code);return}
     if(this.held.has(code))return;
     this.held.add(code);

@@ -6,11 +6,11 @@ function send(code,down){if(active&&socket.connected)socket.emit('input',{code,d
 function release(){for(const [id,b] of held){b.classList.remove('active');send(b.dataset.key,false)}held.clear();if(socket.connected)socket.emit('release')}
 ready(false);
 for(const b of buttons){
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(!active||held.has(e.pointerId))return;b.setPointerCapture(e.pointerId);held.set(e.pointerId,b);b.classList.add('active');send(b.dataset.key,true)});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!active||held.has(e.pointerId)||[...held.values()].includes(b))return;b.setPointerCapture(e.pointerId);held.set(e.pointerId,b);b.classList.add('active');send(b.dataset.key,true)});
  const up=e=>{const hit=held.get(e.pointerId);if(!hit)return;held.delete(e.pointerId);hit.classList.remove('active');send(hit.dataset.key,false)};
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,up);
 }
-socket.on('joined',()=>status.textContent='참가 완료 · TV에서 경기 시작');
+socket.on('joined',p=>{document.querySelector('h1').textContent='3D 복싱 · '+(p.slot===0?'빨강':'파랑');status.textContent='참가 완료 · TV에서 경기 시작'});
 socket.on('playing',()=>{ready(true);status.textContent='경기 중'});
 for(const ev of ['ended','closed','disconnect','connect_error'])socket.on(ev,()=>{release();ready(false);status.textContent='경기 종료 또는 연결 실패 · 새 QR로 접속하세요.'});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});window.addEventListener('blur',release);window.addEventListener('pagehide',release);
