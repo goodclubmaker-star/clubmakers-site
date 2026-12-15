@@ -48,7 +48,7 @@ const manualGames=[
  ["chaos-kommando","지형 파괴 대전","최대 6인 · 턴당 20초","/?small=chaos-kommando",4],
  ["fruit","과일 자르기","최대 4인 · 30/60/90초 모션","/fruit/games/fruit-ninja/index.html",4],
  ["derby","3D 홈런 더비","최대 4인 · 기본 5구","/derby/index.html",4],
- ["boxing","3D 복싱","2인 대전 · 터치/선택 모션","/boxing/index.html?mode=versus",2]
+ ["boxing","3D 복싱","2인 대전 · 30/45/60초 · 1~3R","/boxing/index.html?mode=versus",2]
 ];
 const shellPath="apps/host/src/shell/hostShell.ts";
 const oldLinks=manualGames.slice(0,4).map((g,i)=>'<a href="'+g[3]+'" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;padding:8px">'+["표적 맞히기 · 6인 시험","지형 파괴 · 6인 시험","과일 자르기 · 4인 모션 시험","홈런 더비 · 4인 모션 시험"][i]+'</a>').join("");

@@ -9,11 +9,15 @@ try{
  const host=await ctx.newPage(),errors=[];host.on("pageerror",e=>errors.push(e.message));
  await host.goto(base+"/boxing/index.html");await host.locator("#box-join").waitFor({state:"visible",timeout:30000});
  await host.locator("canvas").waitFor({state:"visible"});
+ assert.equal(await host.locator("#box-duration").inputValue(),"60");assert.equal(await host.locator("#box-rounds").inputValue(),"3");
+ await host.locator("#box-duration").selectOption("30");await host.locator("#box-rounds").selectOption("1");
  const phone=await mobile.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});phone.on("pageerror",e=>errors.push(e.message));
  await phone.goto(await host.locator("#box-join").getAttribute("href"));
  await host.locator("#box-start").click();
  await phone.waitForFunction(()=>!document.querySelector('[data-key="KeyJ"]').disabled);
  await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.phase==="round");
+ assert.equal(await host.locator("#box-duration").isDisabled(),true);assert.equal(await host.locator("#box-rounds").isDisabled(),true);
+ const clock=await host.locator("#box-status").evaluate(n=>Number(n.parentElement.dataset.clockMs));assert.ok(clock>25000&&clock<=30000);
  await phone.locator('[data-key="KeyJ"]').tap();
  await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.lastPunch==="jab",{},{timeout:10000});
  // Verify a held defense enters the original input stream and pointer release clears it.
@@ -28,6 +32,7 @@ try{
  console.log("PASS original 3D boxing renderer, phone touch page, start and disconnect abort; no physical motion test");
  await host.goto(base+"/boxing/index.html?mode=versus");
  await host.locator("#box-join").waitFor({state:"visible",timeout:30000});
+ await host.locator("#box-duration").selectOption("45");await host.locator("#box-rounds").selectOption("2");
  const duelURL=await host.locator("#box-join").getAttribute("href");
  const red=await mobile.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
  const blue=await mobile.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -39,6 +44,7 @@ try{
  await blue.goto(duelURL);await blue.waitForFunction(()=>document.querySelector("h1")?.textContent.includes("파랑"));
  await host.locator("#box-start").click();
  await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.phase==="round");
+ const duelClock=await host.locator("#box-status").evaluate(n=>Number(n.parentElement.dataset.clockMs));assert.ok(duelClock>40000&&duelClock<=45000);
  await red.locator('[data-key="KeyJ"]').tap();await blue.locator('[data-key="KeyK"]').tap();
  await host.waitForFunction(()=>{const d=document.querySelector("#box-status")?.parentElement?.dataset;return d?.lastPunch0==="jab"&&d?.lastPunch1==="cross"},null,{timeout:15000});
  await red.locator("#motion-enable").tap();

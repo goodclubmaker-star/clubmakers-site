@@ -21,6 +21,7 @@ class VersusLink implements MatchLink {
  ready(ready:boolean,calibrated:boolean,_stance:Stance):void{if(ready&&calibrated)this.match.start(performance.now())}
  punchFor(slot:Slot,p:Punch,at:number){this.match.punch(slot,p,at,performance.now());this.flush()}
  defenseFor(slot:Slot,d:DefenseState,at:number){this.match.setDefense(slot,d,at,performance.now())}
+ configureArcadeTiming(roundMs:number,rounds:number):boolean{return this.match.configureArcadeTiming(roundMs,rounds)}
  abortTrial(){this.match.pause(performance.now(),'interrupted');this.flush()}
  private flush(){for(const e of this.match.drain())this.handlers.event(e)}
 }
@@ -30,9 +31,12 @@ const link=versus?new VersusLink():new PracticeLink(),inputs=Array.from({length:
 startSpectator(app,link,{code:'낭만오락실'});
 const dock=document.createElement('section');
 dock.style.cssText='position:fixed;z-index:10000;right:18px;bottom:18px;max-width:280px;background:#13121eef;color:white;padding:15px;border:1px solid #777;border-radius:12px;display:grid;gap:8px;font:16px system-ui';
-dock.innerHTML='<strong>3D 복싱 · '+(versus?'2인 대전':'1인 대 AI')+' (시험)</strong><span id="box-status">연결 중</span><img id="box-qr" alt="참가 QR" width="160" hidden><a id="box-join" style="color:white" hidden>참가 링크</a><button id="box-start" disabled>경기 시작</button><button id="box-mute">음향 끄기</button><a id="box-mode" style="color:white" href="'+(versus?'?mode=ai':'?mode=versus')+'">'+(versus?'AI 대전으로':'2인 대전으로')+'</a><a href="/host" style="color:white">낭만오락실 메뉴</a><small>휴대폰 터치 조작 · 종합 순위 미반영</small>';
+dock.innerHTML='<strong>3D 복싱 · '+(versus?'2인 대전':'1인 대 AI')+' (시험)</strong><span id="box-status">연결 중</span><img id="box-qr" alt="참가 QR" width="160" hidden><a id="box-join" style="color:white" hidden>참가 링크</a><label>라운드 시간 <select id="box-duration"><option value="30">30초</option><option value="45">45초</option><option value="60" selected>60초</option></select></label><label>라운드 수 <select id="box-rounds"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select></label><button id="box-start" disabled>경기 시작</button><button id="box-mute">음향 끄기</button><a id="box-mode" style="color:white" href="'+(versus?'?mode=ai':'?mode=versus')+'">'+(versus?'AI 대전으로':'2인 대전으로')+'</a><a href="/host" style="color:white">낭만오락실 메뉴</a><small>휴대폰 터치 조작 · 종합 순위 미반영</small>';
 document.body.append(dock);
 const status=dock.querySelector<HTMLElement>('#box-status')!,start=dock.querySelector<HTMLButtonElement>('#box-start')!,image=dock.querySelector<HTMLImageElement>('#box-qr')!,join=dock.querySelector<HTMLAnchorElement>('#box-join')!,mute=dock.querySelector<HTMLButtonElement>('#box-mute')!,mode=dock.querySelector<HTMLAnchorElement>('#box-mode')!;
+const duration=dock.querySelector<HTMLSelectElement>('#box-duration')!,rounds=dock.querySelector<HTMLSelectElement>('#box-rounds')!;
+const syncTiming=()=>link.configureArcadeTiming(Number(duration.value)*1000,Number(rounds.value));
+duration.onchange=rounds.onchange=()=>{syncTiming()};syncTiming();
 const socket=io('/nangman-boxing',{transports:['websocket'],reconnection:false,auth:{role:'host',mode:versus?'versus':'ai'}});
 let paired=0,starting=false,started=false,ended=false,phase='lobby';
 const releaseAll=()=>inputs.forEach(input=>{input.canPunch=false;input.releaseRemote()});
@@ -44,7 +48,7 @@ link.handlers.event=ev=>{
 };
 const state=link.handlers.state;
 link.handlers.state=(s,r)=>{
- state(s,r);phase=s.phase;dock.dataset.phase=s.phase;
+ state(s,r);phase=s.phase;dock.dataset.phase=s.phase;dock.dataset.clockMs=String(s.clockMs);dock.dataset.round=String(s.round);
  inputs.forEach((input,i)=>{const f=s.fighters[i];input.gassed=f.gassed;input.canPunch=started&&!ended&&s.phase==='round'&&!s.paused&&f.status==='up'&&!f.exhausted});
  if(s.phase==='ended'&&!ended){ended=true;releaseAll();socket.emit('end');status.textContent=s.result?.winner===0?(versus?'빨강 승리!':'승리!'):s.result?.winner===1?(versus?'파랑 승리!':'AI 승리'):'무승부';mode.hidden=false}
 };
@@ -74,7 +78,8 @@ socket.on('disconnect',()=>{abort();status.textContent='연결 종료 · 새 QR�
 socket.on('connect_error',()=>{status.textContent='관리자 로그인 후 다시 접속하세요.'});
 start.onclick=()=>{
  if(paired!==total||started||starting||ended)return;
- starting=true;start.disabled=true;mode.hidden=true;void sound.unlock().then(()=>sound.startCrowd());
+ if(!syncTiming())return;
+ duration.disabled=rounds.disabled=true;starting=true;start.disabled=true;mode.hidden=true;void sound.unlock().then(()=>sound.startCrowd());
  socket.timeout(3000).emit('start',(err:unknown,ok:boolean)=>{if(err||!ok||paired!==total||document.hidden||ended){abort();return}starting=false;started=true;image.hidden=true;join.hidden=true;status.textContent='경기 진행 중';link.ready(true,true,'orthodox')});
 };
 mute.onclick=()=>{sound.setMuted(!sound.muted);mute.textContent=sound.muted?'음향 켜기':'음향 끄기'};

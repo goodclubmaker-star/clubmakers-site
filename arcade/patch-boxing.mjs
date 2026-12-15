@@ -40,3 +40,15 @@ if(!existsSync(teachRecording)){
  console.warn("P43-A LIMITATION: upstream teach-session recording absent; its head-target assertion and non-punch example test not evaluated. No motion accuracy claim.");
 }
 // Direct experimental URL only; no changes to the main arcade catalog.
+
+// P44-C2: optional local arcade timing, preserving original defaults and wire snapshots.
+patch(root+"shared/match.ts","  get ended(): boolean {","  private timing: {roundMs:number;rounds:number}|null = null;\n  configureArcadeTiming(roundMs:number,rounds:number): boolean {\n    if(this.phase!=='lobby'||![30000,45000,60000].includes(roundMs)||![1,2,3].includes(rounds))return false;\n    this.timing={roundMs,rounds};return true;\n  }\n  get ended(): boolean {");
+patch(root+"shared/match.ts","this.clock += RULES.roundMs;","this.clock += this.timing?.roundMs ?? RULES.roundMs;");
+patch(root+"shared/match.ts","this.round >= RULES.rounds","this.round >= (this.timing?.rounds ?? RULES.rounds)");
+patch(root+"shared/match.ts","fighters: fs, result: this.result };","fighters: fs, result: this.result, ...(this.timing ? {arcadeTiming:{...this.timing}} : {}) };");
+patch(root+"shared/types.ts","  clockMs: number;","  clockMs: number;\n  arcadeTiming?: {roundMs:number;rounds:number};");
+patch(root+"client/src/ui/hud.ts","    setText(this.round, s.phase","    const totalRounds = s.arcadeTiming?.rounds ?? RULES.rounds;\n    if(this.pips.children.length!==totalRounds)this.pips.replaceChildren(...Array.from({length:totalRounds},()=>h('i')));\n    setText(this.round, s.phase");
+patch(root+"client/src/ui/hud.ts","${Math.max(1, s.round)} of ${RULES.rounds}","${Math.max(1, s.round)} of ${totalRounds}");
+patch(root+"client/src/ui/hud.ts","fmt(RULES.roundMs) :","fmt(s.arcadeTiming?.roundMs ?? RULES.roundMs) :");
+patch(root+"client/src/practice/bot.ts","  private bot = new Bot(this.match, 1);","  private bot = new Bot(this.match, 1);\n  configureArcadeTiming(roundMs:number,rounds:number):boolean{return this.match.configureArcadeTiming(roundMs,rounds)}");
+patch(root+"tests/match.test.ts","  it('rejects punches outside a round', () => {","  it('configures only lobby timing, keeps instances independent and ends at selected round count', () => {\n    const m=new Match(), other=new Match();\n    expect(m.configureArcadeTiming(30000,2)).toBe(true);\n    expect(m.configureArcadeTiming(1,9)).toBe(false);\n    expect(other.snapshot().arcadeTiming).toBeUndefined();\n    m.start(0);m.tick(RULES.countdownMs);\n    expect(m.snapshot().clockMs).toBe(30000);\n    expect(m.configureArcadeTiming(60000,3)).toBe(false);\n    m.tick(RULES.countdownMs+30000);\n    expect(m.phase).toBe('break');\n    m.tick(RULES.countdownMs+30000+RULES.breakMs);\n    expect(m.round).toBe(2);expect(m.snapshot().clockMs).toBe(30000);\n    m.tick(RULES.countdownMs+60000+RULES.breakMs);\n    expect(m.result).toEqual({kind:'draw',winner:null});\n  });\n  it('rejects punches outside a round', () => {");
