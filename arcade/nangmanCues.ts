@@ -137,6 +137,24 @@ export function gameCueNotes(cue:Cue,gameId:string,count=3):[number,number,numbe
  if(cue==="finish"&&cueStyles[gameId])return [...chord(-12,0,.30,.025),...chord(5,beat*2,.35,.026),...chord(12,beat*4,.60,.032)];
  return null;
 }
+// Read only the public scoreboard. Ignore ties, initial leaders and stale snapshots.
+export function createOvertakeTracker(){
+ let key="",leader="",lastAt=-Infinity;
+ return (roundKey:string,phase:string,gameId:string,snapshot:unknown,now:number):boolean=>{
+  if(!roundKey||phase!=="playing"||!["tap-race","air-hockey"].includes(gameId)){key="";leader="";return false}
+  const s=(snapshot??{}) as {tapsByPlayer?:Record<string,number>;scoresByPlayer?:Record<string,number>};
+  const scores=Object.entries(gameId==="tap-race"?s.tapsByPlayer??{}:s.scoresByPlayer??{}).sort((a,b)=>b[1]-a[1]);
+  const current=scores.length>1&&scores[0][1]>scores[1][1]?scores[0][0]:"";
+  if(key!==roundKey){key=roundKey;leader=current;lastAt=-Infinity;return false}
+  if(!current)return false;
+  const changed=!!leader&&leader!==current;leader=current;
+  if(changed&&now-lastAt>=1800){lastAt=now;return true}
+  return false;
+ };
+}
+export function announcerPhrase(cue:Cue,count:number):string|null{
+ return cue==="ready"?"Ready!":cue==="tick"?(count===3?"Three!":count===2?"Two!":count===1?"One!":null):cue==="start"?"Go!":null;
+}
 export function mountNangmanCues(client:HostSocketClient):()=>void{
  let context:AudioContext|null=null;
  let state:HostAppState=client.getState();
@@ -144,6 +162,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  const gameplay=createGameplayCueTracker();
  const native=createNativeEffectTracker();
  const bannerTrack=createRoundBannerTracker();
+ const overtake=createOvertakeTracker();
  const banner=document.createElement("div");
  banner.id="na-round-banner";banner.hidden=true;banner.setAttribute("aria-hidden","true");
  banner.style.cssText="position:fixed;z-index:999;top:4%;left:50%;transform:translateX(-50%);max-width:70vw;pointer-events:none;text-align:center;color:#fff5d8;background:linear-gradient(120deg,#172d29f5,#324a40f5);border:1px solid #f5ce81;border-radius:14px;padding:9px 28px;box-shadow:0 5px 24px #0005;font:900 clamp(22px,3vw,46px) system-ui;letter-spacing:.04em";
@@ -195,7 +214,40 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)overlay.animate([{opacity:0,transform:"translateX(-50%) translateY(12px)"},{opacity:1,transform:"translateX(-50%) translateY(0)"}],{duration:180,easing:"ease-out"});
   effectTimer=window.setTimeout(clearEffect,e.kind==="goal"||e.kind==="finish"?1350:900);
  }
- const voices=new Set<OscillatorNode>();
+ const voices=new Set<AudioScheduledSourceNode>();
+ let spoken:SpeechSynthesisUtterance|null=null;
+ let speechTimer=0;
+ let noise:AudioBuffer|null=null;
+ let crowdAt=-Infinity;
+ const cancelSpeech=()=>{window.clearTimeout(speechTimer);if(spoken){spoken=null;try{window.speechSynthesis.cancel()}catch{}}};
+ function announce(cue:Cue,count:number){
+  const phrase=announcerPhrase(cue,count);
+  if(!phrase||typeof SpeechSynthesisUtterance==="undefined"||!window.speechSynthesis||readHostSoundEffectsVolume()===0)return;
+  // Local English voice only; never request a remote speech service or queue a stale count.
+  const voice=window.speechSynthesis.getVoices().find(v=>v.localService&&/^en(-|_)/i.test(v.lang));
+  if(!voice)return;
+  cancelSpeech();const u=new SpeechSynthesisUtterance(phrase);spoken=u;
+  u.voice=voice;u.lang=voice.lang;u.rate=1.18;u.pitch=.88;u.volume=Math.min(.85,readHostSoundEffectsVolume()*.85);
+  const ended=()=>{if(spoken===u){spoken=null;window.clearTimeout(speechTimer)}};
+  u.onend=ended;u.onerror=ended;
+  speechTimer=window.setTimeout(()=>{if(spoken===u)cancelSpeech()},cue==="ready"?780:620);
+  try{window.speechSynthesis.speak(u)}catch{cancelSpeech()}
+ }
+ // A short synthetic crowd wash plus irregular claps, mixed through the existing SFX volume bus.
+ function crowd(kind:"goal"|"finish"|"overtake"){
+  if(!context||context.state!=="running"||readHostSoundEffectsVolume()===0||performance.now()-crowdAt<1300)return;
+  crowdAt=performance.now();const a=context,t=a.currentTime+.025;
+  if(!noise){noise=a.createBuffer(1,Math.ceil(a.sampleRate*1.5),a.sampleRate);const d=noise.getChannelData(0);let seed=4271;for(let i=0;i<d.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;d[i]=seed/2147483648-1}}
+  const hit=(start:number,duration:number,hz:number,level:number,pan:number,wash=false)=>{
+   const src=a.createBufferSource(),filter=a.createBiquadFilter(),g=a.createGain(),p=a.createStereoPanner();src.buffer=noise;filter.type="bandpass";filter.frequency.value=hz;filter.Q.value=wash ? .8:.65;p.pan.value=pan;
+   g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(level,start+(wash ? .12:.007));g.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   src.connect(filter);filter.connect(g);g.connect(p);p.connect(a.destination);voices.add(src);src.onended=()=>{voices.delete(src);src.disconnect();filter.disconnect();g.disconnect();p.disconnect()};
+   src.start(start,0);src.stop(start+duration+.01);
+  };
+  const duration=kind==="overtake" ? .7:1.15;
+  for(let i=0;i<3;i++)hit(t+i*.035,duration,[520,920,1450][i],kind==="overtake" ? .022:.036,(i-1)*.55,true);
+  for(let i=0;i<(kind==="overtake"?6:11);i++)hit(t+.05+i*.075+(i%3)*.016,.11,1800+i%4*310,.035,(i%5-2)*.35);
+ }
  const stop=()=>{for(const voice of voices){try{voice.stop()}catch{}}voices.clear()};
  const unlock=()=>{
   if(!context){try{context=new AudioContext()}catch{return}}
@@ -208,6 +260,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   const audio=context;
   if(cue==="finish"||cue==="goal"||cue==="start"||cue==="reveal"||cue==="ready")window.dispatchEvent(new CustomEvent("nangman-music-duck",{detail:cue==="finish"?1200:cue==="goal"?700:420}));
   stop();
+  announce(cue,count);
   const now=audio.currentTime+.015;
   // A compact ascending start and a harmonized finish, with soft envelopes.
   const notes: [number,number,number,number][] = gameCueNotes(cue,gameId,count) ?? (cue==="tick"?[[392,0,.085,.065]]:
@@ -238,10 +291,11 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  }
  function sync(){
   const room=state.room,r=room?.currentRound;
-  if(!state.connected||!r||room?.pausedBy||document.hidden){clearFx();clearBanner();bannerTrack({key:"",gameId:"",phase:"",remainingMs:null,active:false});bannerKey="";clearEffect();native({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
+  if(!state.connected||!r||room?.pausedBy||document.hidden){cancelSpeech();overtake("","","",null,performance.now());clearFx();clearBanner();bannerTrack({key:"",gameId:"",phase:"",remainingMs:null,active:false});bannerKey="";clearEffect();native({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
   const remaining=r.phaseEndsAt===null?null:Math.max(0,r.phaseEndsAt-client.getServerTime());
   const roundKey=room!.code+":"+r.roundNumber+":"+r.gameId;
-  if(bannerKey!==roundKey){clearFx();clearBanner();bannerKey=roundKey}
+  if(bannerKey!==roundKey){cancelSpeech();clearFx();clearBanner();bannerKey=roundKey}
+  if(readHostSoundEffectsVolume()===0)cancelSpeech();
   const input={key:roundKey,gameId:r.gameId,phase:r.phase,remainingMs:remaining,active:true};
   const transition=bannerTrack(input);
   if(transition)showBanner(transition,room!.availableGames.find(g=>g.id===r.gameId)?.displayName??"");
@@ -252,11 +306,15 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   const effect=native({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:snapshot,now:performance.now()});
   if(!["air-hockey","drift-racer"].includes(r.gameId)||!["playing","locked"].includes(r.phase))clearEffect();
   if(effect){showEffect(effect);if(r.gameId==="drift-racer"&&readHostSoundEffectsVolume()>0)window.dispatchEvent(new CustomEvent("nangman-music-duck",{detail:effect.kind==="finish"?1200:effect.kind==="hit"?500:300}))}
+  const passed=overtake(roundKey,r.phase,r.gameId,snapshot,performance.now());
   if(cue)play(cue,r.gameId,remaining===null?3:Math.ceil(remaining/1000));else if(effect?.kind==="goal")play("goal",r.gameId);else if(actionCue&&r.gameId!=="nangman-fire")play(actionCue,r.gameId);
+  if(effect?.kind==="goal"||effect?.kind==="finish")crowd(effect.kind);
+  else if(cue==="finish"&&!quiet.has(r.gameId)&&r.gameId!=="nangman-fire")crowd("finish");
+  else if(passed)crowd("overtake");
  }
  const unsub=client.subscribe(s=>{state=s;sync()});
  const timer=window.setInterval(sync,100);
- const hide=()=>{if(document.hidden){stop();clearFx();clearEffect();clearBanner()}};
+ const hide=()=>{if(document.hidden){cancelSpeech();stop();clearFx();clearEffect();clearBanner()}};
  document.addEventListener("visibilitychange",hide);
- return()=>{unsub();clearInterval(timer);stop();clearEffect();clearBanner();banner.remove();overlay.remove();clearFx();fx.remove();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
+ return()=>{unsub();clearInterval(timer);cancelSpeech();stop();clearEffect();clearBanner();banner.remove();overlay.remove();clearFx();fx.remove();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
 }
