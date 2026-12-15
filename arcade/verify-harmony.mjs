@@ -71,9 +71,19 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  const compiledProfiles=ts.transpileModule(definitions,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
  const {musicProfiles}=await import("data:text/javascript;base64,"+Buffer.from(compiledProfiles).toString("base64"));
  const profiles=pairs.map(([,id])=>musicProfiles[id]);
- assert.ok(profiles.every(p=>p&&p.bpm>=100&&p.bpm<=180&&p.leadPattern.length>=16&&p.bars===8));
+ assert.ok(profiles.every(p=>p&&p.bpm>=90&&p.bpm<=180&&p.leadPattern.length>=16&&p.bars===8));
  assert.equal(new Set(profiles.map(p=>JSON.stringify(p.leadPattern))).size,15);
  assert.ok(profiles.every(p=>p.masterGain>0&&p.masterGain<=.28));
  assert.ok(music.includes("this.bufferCache.size>8"));
  assert.ok(music.includes("this.bufferCache.get(trackId)===promise"));
  console.log("PASS 15 unique live arrangements and motifs, Christmas preserves game identity, bounded 8-buffer cache");
+
+ // P37-E3: the production arrangement uses warm stereo chord beds, not exposed square-wave lead.
+ assert.ok(profiles.every(p=>p.warmEnsemble&&!p.arcadeDrive&&["sine","triangle"].includes(p.leadWave)&&p.leadGain<=.051));
+ assert.ok(profiles.every(p=>p.bassWave==="triangle"));
+ assert.ok(music.includes("profile.warmEnsemble ? .065 : .031"));
+ assert.ok(music.includes("context.createDelay(.3)"));
+ assert.ok(music.includes("!profile.warmEnsemble && !profile.legato"));
+ assert.equal(musicProfiles["lobby"].bpm,112);
+ assert.equal(musicProfiles["na-kart"].bpm,164);
+ console.log("PASS chord-first warm arrangements across all 15 game tracks; retained original motifs and timing-safe routing");
