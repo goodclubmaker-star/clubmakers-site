@@ -50,6 +50,32 @@ try{
  assert.equal(new URL(copied).origin,base);
  assert.equal(new URLSearchParams(new URL(copied).hash.slice(6)).get("room"),code);
  await host.screenshot({path:artifacts+"/host-catalog.png"});
+ // P23: the real catalog supports keyboard search, genre and motion filters without changing the server list.
+ const visibleTiles=host.locator(".opl-tile:visible");
+ assert.equal(await visibleTiles.count(),16);
+ await host.locator('[data-na-filter="motion"]').click();
+ assert.deepEqual((await visibleTiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.gameId))).sort(),["light-trails","nangman-fire"]);
+ await host.locator('[data-na-search]').fill("입김");
+ assert.deepEqual(await visibleTiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.gameId)),["nangman-fire"]);
+ await host.locator('[data-na-search]').fill("no matching game 12345");
+ assert.equal(await visibleTiles.count(),0);
+ assert.equal(await host.locator("[data-na-visible]").innerText(),"검색 결과가 없습니다.");
+ await host.locator("[data-na-reset]").click();
+ assert.equal(await visibleTiles.count(),16);
+ await host.locator('[data-na-filter="스피드"]').click();
+ assert.deepEqual((await visibleTiles.evaluateAll(nodes=>nodes.map(n=>n.dataset.gameId))).sort(),["light-trails","nangman-mole","tap-race"]);
+ await host.locator("[data-na-reset]").click();
+ await host.locator('[data-na-heat="air-hockey"]').click();
+ assert.equal(await host.locator('#na-tournament input[name="game"]').inputValue(),"3D 에어하키");
+ assert.equal(await host.locator('#na-tournament select[name="size"]').inputValue(),"2");
+ await host.locator('[data-na-heat="drift-racer"]').click();
+ assert.equal(await host.locator('#na-tournament input[name="game"]').inputValue(),"3D 드리프트 레이서");
+ assert.equal(await host.locator('#na-tournament select[name="size"]').inputValue(),"4");
+ await host.locator("#na-tournament > summary").click();
+ await host.locator("#na-remote > details > summary").click();
+ assert.equal(await visibleTiles.count(),16);
+ console.log("PASS catalog genre/motion/search/reset, native presets and all 16 games preserved");
+
  const phonePages=[];
  for(const [browser,label,width,height] of [[desktop,"chromium",360,800],[safari,"webkit",390,844]]){
    const ctx=await browser.newContext({viewport:{width,height},hasTouch:true,locale:"ko-KR"});
