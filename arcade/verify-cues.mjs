@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import ts from "typescript";
 const source=readFileSync("apps/host/src/app/nangmanCues.ts","utf8").replace('import { readHostSoundEffectsVolume } from "./audioVolume.js";','const readHostSoundEffectsVolume=()=>1;');
 const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const {createCueTracker,createGameplayCueTracker,createNativeEffectTracker}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
+const {createCueTracker,createGameplayCueTracker,createNativeEffectTracker,createRoundBannerTracker}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
 const cue=createCueTracker();
 const a=(phase,remainingMs=null,active=true)=>cue({key:"R:1:tap-race",gameId:"tap-race",phase,remainingMs,active});
 assert.equal(a("round_intro"),null);
@@ -58,3 +58,25 @@ assert.equal(kart([ev(9,"final_lap")],3600,"kart2").kind,"lap");
 const driftCue=createCueTracker();
 for(const phase of ["round_intro","countdown","playing","locked","finished"])assert.equal(driftCue({key:"drift",gameId:"drift-racer",phase,remainingMs:1000,active:true}),null);
 console.log("PASS native goal score transitions, racer event priority, bot exclusion, duplicate/rate guards and original racing audio preservation");
+
+const banner=createRoundBannerTracker();
+const frame=(phase,remainingMs=null,active=true,key="round1",gameId="tap-race")=>banner({key,gameId,phase,remainingMs,active});
+assert.equal(frame("round_intro"),"intro");
+assert.equal(frame("round_intro"),null);
+assert.equal(frame("countdown",2900),"three");
+assert.equal(frame("countdown",2800),null);
+assert.equal(frame("countdown",1800),"two");
+assert.equal(frame("countdown",800),"one");
+assert.equal(frame("playing"),"go");
+assert.equal(frame("playing"),null);
+assert.equal(frame("locked"),"finish");
+assert.equal(frame("result"),null);
+assert.equal(frame("finished"),null);
+assert.equal(frame("playing",null,true,"round2"),null);
+assert.equal(frame("playing",null,false,"round2"),null);
+assert.equal(frame("playing",null,true,"round2"),null);
+for(const id of ["nangman-reaction","nangman-ten","nangman-fire","drift-racer","air-hockey","light-trails"]){
+ const b=createRoundBannerTracker();
+ for(const phase of ["round_intro","countdown","playing","locked","finished"])assert.equal(b({key:id,gameId:id,phase,remainingMs:900,active:true}),null);
+}
+console.log("PASS one-shot round banners, no late playing replay, timing/microphone and native overlay exclusions");
