@@ -31,7 +31,8 @@ RUN node /tmp/nangman/install-grid.mjs && node /tmp/nangman/patch-grid.mjs && no
 RUN node /tmp/nangman/patch-fruit.mjs && rm -rf /opt/openwii
 RUN node /tmp/nangman/patch-derby.mjs && (cd /opt/kaleydo && npm run typecheck && node scripts/check/run.mjs baseball-game-test baseball-anim-test swing-test && npm run build) && mkdir -p apps/host/public/derby && cp -R /opt/kaleydo/dist/. apps/host/public/derby/ && cp /opt/kaleydo/LICENSE apps/host/public/derby/LICENSE-Kaleydo.txt && rm -f apps/host/public/derby/capture.html && rm -rf /opt/kaleydo
 RUN git init /opt/shadow-box && git -C /opt/shadow-box remote add origin https://github.com/teddycitrus/shadow-box.git && git -C /opt/shadow-box fetch --depth 1 origin d23767d9f08f5312ba933381171ed79faabfe55e && git -C /opt/shadow-box checkout --detach FETCH_HEAD && cd /opt/shadow-box && npm ci --ignore-scripts --no-audit --no-fund
-COPY arcade/boxingRelay.ts arcade/boxingHost.ts arcade/boxingController.html arcade/patch-boxing.mjs /tmp/nangman/
+COPY arcade/boxingRelay.ts arcade/boxingHost.ts arcade/boxingController.html arcade/boxingMotion.mjs arcade/verify-boxing-motion.mjs arcade/patch-boxing.mjs /tmp/nangman/
+RUN node /tmp/nangman/verify-boxing-motion.mjs
 RUN node /tmp/nangman/patch-boxing.mjs && (cd /opt/shadow-box && npm test && npx vite build && node scripts/audio-manifest.mjs) && mkdir -p apps/host/public/boxing && cp -R /opt/shadow-box/dist/client/. apps/host/public/boxing/ && cp /opt/shadow-box/LICENSE apps/host/public/boxing/LICENSE-Keyboard-Warrior.txt && rm -rf /opt/shadow-box
 RUN npm run build:hosted && chown -R node:node /opt/nangman-arcade
 COPY --chown=node:node arcade/start.sh /usr/local/bin/nangman-start
