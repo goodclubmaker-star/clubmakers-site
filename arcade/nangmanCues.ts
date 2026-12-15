@@ -16,7 +16,7 @@ export function createCueTracker(){
    if(finished)return null;finished=true;
    return s.gameId!=="drift-racer"&&!changed&&["playing","countdown","round_intro"].includes(previous)?"finish":null;
   }
-  if(quiet.has(s.gameId))return null;
+  if(quiet.has(s.gameId)||s.gameId==="nangman-fire")return null;
   // Preserve existing third-party effects: enhance our games and the original tap race only.
   if(!s.gameId.startsWith("nangman-")&&s.gameId!=="tap-race")return null;
   if(phase==="countdown"&&s.remainingMs!==null){
@@ -121,6 +121,23 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  const bannerTitle=document.createElement("div"),bannerCaption=document.createElement("div");
  bannerCaption.style.cssText="font:700 clamp(11px,1.2vw,17px) system-ui;letter-spacing:0;color:#d6e6d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
  banner.append(bannerTitle,bannerCaption);document.body.append(banner);
+ // Short, bounded depth accents. No full-screen flashing or continuous overlay work.
+ const fx=document.createElement("div");fx.id="na-depth-fx";fx.setAttribute("aria-hidden","true");
+ fx.style.cssText="position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:998;perspective:700px";document.body.append(fx);
+ function clearFx(){for(const child of [...fx.children]){child.getAnimations().forEach(a=>a.cancel());child.remove()}}
+ function burst(kind:"go"|"finish"|"goal"|"boost"|"hit"|"lap"){
+  clearFx();if(document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const colors=kind==="hit"?["#ff9e72","#ffcf93"]:kind==="boost"?["#6ee6df","#d4fff4"]:["#f7cf7b","#fff2bc","#8be8ba"];
+  const count=kind==="finish"||kind==="goal"?14:8;
+  for(let i=0;i<count;i++){
+   const p=document.createElement("i"),angle=2*Math.PI*i/count;
+   p.style.cssText="position:absolute;left:50%;top:"+(kind==="go"?"9%":"82%")+";width:"+(kind==="finish"?12:8)+"px;height:"+(kind==="finish"?22:16)+"px;background:"+colors[i%colors.length]+";border-radius:2px;box-shadow:0 0 8px "+colors[i%colors.length];
+   fx.append(p);
+   const x=Math.cos(angle)*(100+i%4*35),y=Math.sin(angle)*(45+i%3*14);
+   const anim=p.animate([{opacity:.9,transform:"translate3d(0,0,0) scale(.5) rotate(0deg)"},{opacity:0,transform:"translate3d("+x+"px,"+y+"px,70px) scale(1.1) rotate("+(100+i*31)+"deg)"}],{duration:500+i%3*80,easing:"cubic-bezier(.15,.6,.4,1)"});
+   anim.onfinish=()=>p.remove();anim.oncancel=()=>p.remove();
+  }
+ }
  let bannerTimer=0,bannerKey="";
  function clearBanner(){window.clearTimeout(bannerTimer);banner.hidden=true;banner.getAnimations().forEach(a=>a.cancel())}
  function showBanner(kind:RoundBanner,title:string){
@@ -129,6 +146,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   bannerCaption.textContent=title;
   banner.style.borderColor=kind==="go"?"#8be8ba":kind==="one"?"#ffab82":"#f5ce81";
   banner.hidden=false;
+  if(kind==="go"||kind==="finish")burst(kind);
   if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)banner.animate([{opacity:0,transform:"translateX(-50%) translateY(-10px)"},{opacity:1,transform:"translateX(-50%) translateY(0)"}],{duration:140,easing:"ease-out"});
   bannerTimer=window.setTimeout(clearBanner,kind==="intro"?800:kind==="go"?420:kind==="finish"?800:650);
  }
@@ -144,6 +162,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   clearEffect();overlay.dataset.effect=e.kind;label.textContent=e.label;name.textContent=e.name;
   overlay.style.borderColor=e.kind==="hit"?"#ff9e72":e.kind==="boost"?"#72e6e2":"#f7cf7b";
   overlay.hidden=false;
+  burst(e.kind);
   if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)overlay.animate([{opacity:0,transform:"translateX(-50%) translateY(12px)"},{opacity:1,transform:"translateX(-50%) translateY(0)"}],{duration:180,easing:"ease-out"});
   effectTimer=window.setTimeout(clearEffect,e.kind==="goal"||e.kind==="finish"?1350:900);
  }
@@ -174,19 +193,26 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
     [261.63,.46,.56,.043],[523.25,.46,.56,.032],[659.25,.46,.56,.033],[783.99,.46,.56,.035],[1046.5,.46,.56,.05],[1174.66,.46,.46,.019]];
   for(const [frequency,offset,duration,level] of notes){
    const o=audio.createOscillator(),g=audio.createGain(),t=now+offset;
-   o.type="triangle";o.frequency.setValueAtTime(frequency,t);
+   o.type=cue==="tick"?"sine":cue==="goal"||cue==="start"?"triangle":frequency<300?"sine":"triangle";o.frequency.setValueAtTime(frequency,t);
    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
    o.connect(g);g.connect(audio.destination); // existing host effects bus controls output
    voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()};
    o.start(t);o.stop(t+duration+.01);
   }
+  // A low, short swept transient adds physical impact without external audio assets.
+  if(cue==="start"||cue==="goal"||cue==="finish"||cue==="reveal"){
+   const o=audio.createOscillator(),g=audio.createGain(),t=now;
+   o.type="sine";o.frequency.setValueAtTime(cue==="goal"?165:125,t);o.frequency.exponentialRampToValueAtTime(46,t+.13);
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.085,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+   o.connect(g);g.connect(audio.destination);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()};o.start(t);o.stop(t+.17);
+  }
  }
  function sync(){
   const room=state.room,r=room?.currentRound;
-  if(!state.connected||!r||room?.pausedBy||document.hidden){clearBanner();bannerTrack({key:"",gameId:"",phase:"",remainingMs:null,active:false});bannerKey="";clearEffect();native({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
+  if(!state.connected||!r||room?.pausedBy||document.hidden){clearFx();clearBanner();bannerTrack({key:"",gameId:"",phase:"",remainingMs:null,active:false});bannerKey="";clearEffect();native({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
   const remaining=r.phaseEndsAt===null?null:Math.max(0,r.phaseEndsAt-client.getServerTime());
   const roundKey=room!.code+":"+r.roundNumber+":"+r.gameId;
-  if(bannerKey!==roundKey){clearBanner();bannerKey=roundKey}
+  if(bannerKey!==roundKey){clearFx();clearBanner();bannerKey=roundKey}
   const input={key:roundKey,gameId:r.gameId,phase:r.phase,remainingMs:remaining,active:true};
   const transition=bannerTrack(input);
   if(transition)showBanner(transition,room!.availableGames.find(g=>g.id===r.gameId)?.displayName??"");
@@ -201,7 +227,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  }
  const unsub=client.subscribe(s=>{state=s;sync()});
  const timer=window.setInterval(sync,100);
- const hide=()=>{if(document.hidden){stop();clearEffect();clearBanner()}};
+ const hide=()=>{if(document.hidden){stop();clearFx();clearEffect();clearBanner()}};
  document.addEventListener("visibilitychange",hide);
- return()=>{unsub();clearInterval(timer);stop();clearEffect();clearBanner();banner.remove();overlay.remove();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
+ return()=>{unsub();clearInterval(timer);stop();clearEffect();clearBanner();banner.remove();overlay.remove();clearFx();fx.remove();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
 }
