@@ -50,3 +50,12 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  for(const id of ["nangman-reaction","nangman-ten"])for(const phase of ["round_intro","countdown","playing"])assert.equal(festive(id,phase),"na-silent");
  assert.ok(music.includes('window.removeEventListener("nangman-christmas-change",this.festiveHandler)'));
  console.log("PASS Christmas music routing preserves normal game tracks, sensitive silence and listener cleanup");
+
+ // P37 arcade mix: guard the actual orchestration and keep the sensitive track routing unchanged.
+ assert.ok(music.includes("arcadeDrive:true"));
+ assert.ok(music.includes("bassGain:.17,drumGain:.26,leadGain:.105"));
+ assert.ok(music.includes("barIndex%4===2?stepIndex+8:stepIndex"));
+ assert.ok(music.includes("profile.rootMidi-24+barOffset"));
+ assert.ok(music.includes('wave:"square",gain:.025'));
+ assert.equal(choose("nangman-fire"),"na-silent");
+ console.log("PASS arcade bass, percussion, phrase variation and octave layer contract; sensitive live game remains silent");
