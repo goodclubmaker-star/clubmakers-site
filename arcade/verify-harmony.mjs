@@ -105,3 +105,18 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
   assert.ok(p.leadGain<=.036);
  }
  console.log("PASS 32 simultaneous harmonic voices per bar, across 15 games, gain budget and sustained overlap");
+
+ // P37-E5: verify game-specific orchestration and actual scheduled audio attributes.
+ const signatures=new Set();
+ for(const p of profiles){
+  const c=p.ensembleColor;assert.ok(c&&c.weights.length===8&&c.weights.every(w=>Number.isFinite(w)&&w>0));
+  for(const pattern of [p.kickPattern,p.snarePattern,p.hatPattern])assert.ok(pattern.length===16&&pattern.every(n=>n>=0&&n<=1));
+  assert.ok(p.bassPattern.length===16&&p.bassPattern.every(n=>n===null||n===0||n===7));
+  const notes=ensemble(p,0,chordVoicing(p.harmony,0),60/p.bpm,true);
+  assert.equal(notes.length,32);
+  assert.ok(notes.reduce((n,v)=>n+v.gain,0)<.7);
+  signatures.add(JSON.stringify(notes.map(n=>[n.gain,n.lowpassHz,n.pan,n.attack])));
+ }
+ assert.equal(signatures.size,15,"distinct actual orchestration even when melody is removed");
+ for(const field of ["kickPattern","hatPattern","bassPattern"])assert.equal(new Set(profiles.map(p=>JSON.stringify(p[field]))).size,15,field);
+ console.log("PASS 15 distinct 32-voice orchestrations, percussion and bass patterns, with common gain budget");
