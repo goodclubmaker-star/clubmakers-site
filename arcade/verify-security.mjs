@@ -92,8 +92,8 @@ try {
 
   // P17: native room isolation, no capacity inflation or game changes across rooms.
   assert.equal(created.data.room.availableGames.length,16);
-  assert.ok(created.data.room.availableGames.every(g=>g.id!=="air-hockey"&&g.id!=="drift-racer"));
-  for(const [id,cap] of [["air-hockey",2],["drift-racer",4]]){
+  assert.ok(created.data.room.availableGames.every(g=>g.id!=="air-hockey"&&g.id!=="drift-racer"&&g.id!=="flatterfluff"));
+  for(const [id,cap] of [["air-hockey",2],["drift-racer",4],["flatterfluff",6]]){
    const driver=await connect(cookie);
    const heat=await ack(driver,"room:create",{hostName:"NANGMAN HEAT:"+id,language:"en"});
    assert.ok(heat.ok);
@@ -102,10 +102,11 @@ try {
    assert.equal(heat.data.room.selectedGameId,id);
    assert.deepEqual(heat.data.room.availableGames.map(g=>[g.id,g.maxPlayers]),[[id,cap]]);
    const viewers=await Promise.all(Array.from({length:cap+1},()=>connect()));
+   const joinedPlayers=[];
    for(let i=0;i<cap;i++){
     const joined=await ack(viewers[i],"room:join",{roomCode:code,playerName:"Heat "+i,deviceId:randomUUID()});
     assert.ok(joined.ok);
-    assert.equal(joined.data.room.players.length,i+1);
+    assert.equal(joined.data.room.players.length,i+1);joinedPlayers.push(joined.data.player);
    }
    assert.equal((await ack(viewers[cap],"room:join",{roomCode:code,playerName:"Extra",deviceId:randomUUID()})).ok,false);
    const deniedHeat=event(driver,"room:error");driver.emit("game:select",{roomCode:code,gameId:"tap-race"});await deniedHeat;
@@ -115,11 +116,36 @@ try {
    assert.equal(attached.data.room.players.length,cap);
    assert.equal(attached.data.room.availableGames.length,1);
    assert.equal((await ack(viewers[cap],"room:create",{hostName:"NANGMAN HEAT:"+id,language:"en"})).ok,false);
+   if(id==="flatterfluff"){
+    assert.equal(heat.data.room.availableGames[0].displayName,"움직이는 표적 맞히기");
+    const waitGame=(pred,ms=18000)=>new Promise((resolve,reject)=>{
+      const h=p=>{if(p.game?.gameId===id&&pred(p.game)){clearTimeout(timer);driver.off("game:state",h);resolve(p.game.state)}};
+      const timer=setTimeout(()=>{driver.off("game:state",h);reject(Error("target game state timeout"))},ms);
+      driver.on("game:state",h);
+    });
+    const ready=waitGame(g=>g.phase==="playing");
+    joinedPlayers.forEach((p,i)=>viewers[i].emit("player:ready",{roomCode:code,playerId:p.id,isReady:true}));
+    await new Promise(r=>setTimeout(r,400));driver.emit("round:start",{roomCode:code});
+    const initial=await ready;assert.equal(initial.players.length,6);assert.ok(initial.targets.length>0);
+    assert.equal(initial.roundDurationMs,60000);
+    const playerId=joinedPlayers[0].id,first=initial.players.find(p=>p.playerId===playerId);
+    const moved=waitGame(g=>g.phase==="playing"&&g.state.players.some(p=>p.playerId===playerId&&p.aimX>first.aimX+.02));
+    viewers[0].emit("game:input",{roomCode:code,playerId,input:{type:"aim",aimX:1,aimY:0}});
+    await moved;
+    viewers[0].emit("game:input",{roomCode:code,playerId,input:{type:"aim",aimX:0,aimY:0}});
+    const shot=waitGame(g=>g.state.players.some(p=>p.playerId===playerId&&p.shots===1&&p.ammo===5));
+    viewers[0].emit("game:input",{roomCode:code,playerId,input:{type:"shoot"}});await shot;
+    assert.ok((await ack(driver,"round:abort",{roomCode:code})).ok);
+    for(const file of ["sugar-prairie.png","scout.png","flier.png","captain.png","ammo-crate.png"]){
+      const res=await fetch(base+"/flatterfluff/"+file);assert.equal(res.status,200);assert.match(res.headers.get("content-type"),/image\/png/);
+    }
+    console.log("PASS 6-player Flatterfluff original runtime, moving aim, shot and ammo, assets and seventh entrant rejection");
+   }
   }
   const original=await ack(host,"room:create",{roomCode,hostName:"Host",language:"en"});
   assert.equal(original.data.room.players.length,0);
   assert.equal(original.data.room.availableGames.length,16);
-  console.log("PASS original 16-game lobby isolated from capped native 2/4-person heat rooms");
+  console.log("PASS original 16-game lobby isolated from capped native 2/4/6-person heat rooms");
   const deviceId=randomUUID();
   const a=await ack(p1,"room:join",{roomCode,playerName:"One",deviceId});
   const secondDevice=randomUUID();
