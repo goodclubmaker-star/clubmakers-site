@@ -113,6 +113,23 @@ try {
     host.emit("game:select",{roomCode,gameId:id});await choice;
     clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
     await sleep(300);
+    // Arm the premature press on the participant's own reliable STOP snapshot.
+    let earlySentAt=null, earlySeenAt=null, cueSeenAt=null;
+    const earlyPlayer=joins[0].data.player.id;
+    const earlyInput=id==="nangman-reaction"?new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{clients[0].off("game:state",onState);reject(Error("reaction: no participant STOP snapshot"))},20000);
+      function onState(p){
+        const g=p.game;
+        if(p.roomCode!==roomCode||g?.gameId!==id||g.phase!=="playing"||g.state.cue!==false||!g.state.entries?.some(e=>e.id===earlyPlayer&&e.status==="waiting"))return;
+        clients[0].off("game:state",onState);clearTimeout(timer);
+        earlySentAt=performance.now();input(0,{type:"tap"});resolve();
+      }
+      clients[0].on("game:state",onState);
+    }):Promise.resolve();
+    const earlyConfirmation=id==="nangman-reaction"?watchGame(id,g=>g.phase==="playing"&&g.state.entries.some(e=>e.id===earlyPlayer&&e.status==="early"),20000).then(v=>{earlySeenAt=performance.now();return v}):Promise.resolve(null);
+    void earlyInput.catch(()=>{});void earlyConfirmation.catch(()=>{});
+    const cue=id==="nangman-reaction"?watchGame(id,g=>g.phase==="playing"&&g.state.cue===true).then(v=>{cueSeenAt=performance.now();return v}):Promise.resolve(null);
+    void cue.catch(()=>{});
     const playing=watchGame(id,g=>g.phase==="playing");
     host.emit("round:start",{roomCode});const initial=await playing;
     assert.equal(initial.entries.length,15);
@@ -120,8 +137,7 @@ try {
     const done=state(r=>r.selectedGameId===id&&r.currentRound?.phase==="finished");
     const result=watchGame(id,g=>g.phase==="locked"||g.phase==="result");
     if(id==="nangman-reaction"){
-      const cue=watchGame(id,g=>g.phase==="playing"&&g.state.cue===true);
-      input(0,{type:"tap"});await cue;
+      await earlyInput;await cue;
       for(let i=1;i<15;i++)input(i,{type:"tap"});
     }else{
       await sleep(10000);
@@ -129,7 +145,12 @@ try {
     }
     const final=await result;
     assert.equal(final.entries.length,15);
-    if(id==="nangman-reaction")assert.equal(final.entries[0].status,"early");
+    if(id==="nangman-reaction"){
+      assert.equal(final.entries.find(e=>e.id===earlyPlayer)?.status,"early",
+        "reaction STOP press misclassified; timing ms "+JSON.stringify({earlySentAt,earlySeenAt,cueSeenAt,initialCue:initial.cue}));
+      await earlyConfirmation;
+      console.log("PASS STOP input confirmed on participant stream; observed gap ms",Math.round(cueSeenAt-earlySentAt));
+    }
     assert.equal(final.entries.filter(e=>e.status==="done").length,id==="nangman-reaction"?14:15);
     await done;
     console.log("PASS 15-player full timing round",id);
