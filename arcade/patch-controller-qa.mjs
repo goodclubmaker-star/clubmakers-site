@@ -41,3 +41,24 @@ patch(choice,'  const [motion,setMotion]=useState(false);','  const [motion,setM
 patch(choice,'disabled={model.disabled||!model.swipe} onActive={setMotion}','disabled={model.disabled||!model.swipe||breath} onActive={setMotion}');
 patch(choice,'      {model.swipe && !motion ? <div aria-label="좌우 문지르기 영역"','      {model.meter?.heat ? <NangmanBreath disabled={model.disabled||!model.swipe||motion} onActive={setBreath} onPulse={()=>{const direction=model.choices.find(c=>!c.disabled)?.id;if(direction==="left"||direction==="right")model.swipe?.(direction)}} /> : null}\n      {model.swipe && !motion && !breath ? <div aria-label="좌우 문지르기 영역"');
 patch(choice,'(!!model.meter?.heat&&motion)','(!!model.meter?.heat&&(motion||breath))');
+
+// P25: tactile, compact mobile controls. Keep all existing input callbacks and server scoring.
+const big=root+"common/BigButton.tsx",hold=root+"common/HoldButton.tsx",tap=root+"layouts/TapMashLayout.tsx",motionFile=root+"common/NangmanMotion.tsx";
+patch(big,'      {...buttonProps}','      {...buttonProps}\n      data-na-control="tap"');
+patch(big,'        borderRadius: "32px",','        borderRadius: "24px",');
+patch(big,'        minHeight: 220,','        minHeight: "clamp(158px, 34svh, 250px)",');
+patch(hold,'      data-steering={direction}','      data-steering={direction}\n      data-na-control="hold"');
+patch(hold,'      <svg aria-hidden="true" width="40" height="30"','      <svg aria-hidden="true" width="58" height="44"');
+patch(hold,'        minHeight: "clamp(102px, 29svh, 236px)",','        minHeight: "clamp(108px, 24svh, 218px)",');
+patch(hold,'    setActive(true);\n    onHoldChange(true);','    setActive(true);\n    onHoldChange(true);\n    if(typeof navigator.vibrate==="function"){try{navigator.vibrate(16)}catch{}}');
+patch(choice,'            aria-label={choice.ariaLabel}','            aria-label={choice.ariaLabel}\n            data-na-control="choice"');
+patch(choice,'              minHeight: model.gridColumns ? 58 : undefined,','              minHeight: model.gridColumns ? 58 : 60,');
+patch(tap,'      <BigButton','      <div className="na-progress-readout" aria-hidden="true"><strong>{progressPercent}%</strong><span>{model.progress.current} / {model.progress.max}</span></div>\n      <BigButton');
+// A visible recenter button releases held steering first; no command is emitted by calibration itself.
+patch(motionFile,' const cleanup=useRef<()=>void>(()=>{});',' const cleanup=useRef<()=>void>(()=>{});\n const recenter=useRef<()=>void>(()=>{});');
+patch(motionFile,'  generation.current++;cleanup.current();cleanup.current=()=>{};','  generation.current++;cleanup.current();cleanup.current=()=>{};recenter.current=()=>{};');
+patch(motionFile,'  const orient=(event:DeviceOrientationEvent)=>{','  recenter.current=()=>{release();baseline=null;setStatus("중립 위치 다시 측정 · 편하게 잡으세요")};\n  const orient=(event:DeviceOrientationEvent)=>{');
+patch(motionFile,' <span role="status" style={{fontSize:12}}>{status}</span>',' <span role="status" style={{fontSize:12}}>{status}</span>\n {enabled&&kind==="tilt"?<button type="button" data-na-recenter onClick={()=>recenter.current()} style={{minHeight:44,border:"1px solid #7ba99c",borderRadius:9,background:"#203f48",color:"#fff5dc",fontWeight:700}}>중립 위치 다시 맞추기</button>:null}');
+patch(motionFile,' {enabled?<div aria-hidden="true" style={{display:"flex",justifyContent:"space-around",fontSize:22}}>',' {enabled?<div className="na-motion-indicator" aria-hidden="true" style={{display:"flex",justifyContent:"space-around",fontSize:28}}>');
+const cssFile="apps/controller/src/styles/globals.css";
+writeFileSync(cssFile,readFileSync(cssFile,"utf8")+`\n/* P25 controller hardware-style feedback: no extra input events or layout shifts. */\n[data-na-control]{-webkit-tap-highlight-color:transparent;position:relative;isolation:isolate}\n[data-na-control="tap"]:not(:disabled),[data-na-control="choice"]:not(:disabled){box-shadow:inset 0 -4px 0 #0003,0 4px 10px #0002}\n[data-na-control]:not(:disabled):active{filter:brightness(.84);box-shadow:inset 0 3px 0 #0004}\n[data-na-control]:focus-visible{outline:3px solid #f5ce81;outline-offset:3px}\n.na-progress-readout{display:flex;justify-content:space-between;align-items:center;font-variant-numeric:tabular-nums;margin-top:-10px;gap:12px;font-size:13px;color:var(--ink)}\n.na-progress-readout strong{font-size:20px;color:var(--accent-strong)}\n.na-motion-indicator{min-height:46px;align-items:center;border:1px solid #90b9b14d;border-radius:9px;background:#112a32}\n[data-motion-enabled="true"],[data-breath-enabled="true"]{outline:2px solid #79d8bc;outline-offset:1px}\n@media(max-height:700px){[data-na-control="tap"]{min-height:155px!important}}\n`);
