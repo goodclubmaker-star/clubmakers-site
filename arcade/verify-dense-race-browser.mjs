@@ -73,7 +73,7 @@ try{
   if(total===15){
    const graphics=view.getByRole("button",{name:"사다리 그래픽 전환",exact:true});
    await graphics.click();
-   await view.filter({has:graphics}).waitFor();
+   await host.waitForFunction(()=>document.querySelector(".tr-stage")?.getAttribute("data-renderer")==="fallback");
    assert.equal(await view.getAttribute("data-renderer"),"fallback");
    assert.equal(await graphics.getAttribute("aria-pressed"),"true");
    for(const p of players)p.s.emit("game:input",{roomCode,playerId:p.id,input:{type:"tap"}});
