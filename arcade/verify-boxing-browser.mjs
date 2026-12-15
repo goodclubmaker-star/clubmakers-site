@@ -26,4 +26,20 @@ try{
  await host.waitForFunction(()=>document.querySelector("#box-status").textContent.includes("중단"));
  assert.deepEqual(errors,[]);
  console.log("PASS original 3D boxing renderer, phone touch page, start and disconnect abort; no physical motion test");
+ await host.goto(base+"/boxing/index.html?mode=versus");
+ await host.locator("#box-join").waitFor({state:"visible",timeout:30000});
+ const duelURL=await host.locator("#box-join").getAttribute("href");
+ const red=await mobile.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ const blue=await mobile.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ red.on("pageerror",e=>errors.push(e.message));blue.on("pageerror",e=>errors.push(e.message));
+ await red.goto(duelURL);await red.waitForFunction(()=>document.querySelector("h1")?.textContent.includes("빨강"));
+ assert.equal(await host.locator("#box-start").isDisabled(),true);
+ await blue.goto(duelURL);await blue.waitForFunction(()=>document.querySelector("h1")?.textContent.includes("파랑"));
+ await host.locator("#box-start").click();
+ await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.phase==="round");
+ await red.locator('[data-key="KeyJ"]').tap();await blue.locator('[data-key="KeyK"]').tap();
+ await host.waitForFunction(()=>{const d=document.querySelector("#box-status")?.parentElement?.dataset;return d?.lastPunch0==="jab"&&d?.lastPunch1==="cross"},null,{timeout:15000});
+ await blue.close();await host.waitForFunction(()=>document.querySelector("#box-status").textContent.includes("중단"));
+ await red.close();assert.deepEqual(errors,[]);
+ console.log("PASS original Match engine accepts red jab and blue cross independently; disconnected player stops versus trial");
 }finally{await mobile.close();await desktop.close()}
