@@ -40,3 +40,33 @@ patch(http,'  ".woff2": "font/woff2"','  ".woff2": "font/woff2",\n  ".wasm": "ap
 const h=readFileSync(http,"utf8");writeFileSync(http,h.replaceAll('pathname.startsWith("/fruit/")','(pathname.startsWith("/fruit/")||pathname.startsWith("/derby/"))'));
 patch("apps/host/src/shell/hostShell.ts",'과일 자르기 · 4인 모션 시험</a></div>','과일 자르기 · 4인 모션 시험</a><a href="/derby/index.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;padding:8px">홈런 더비 · 4인 모션 시험</a></div>');
 console.log("P42 pinned original Kaleydo baseball trial prepared");
+
+// P44-A: dedicated game cards for smaller separate-QR games.
+// Existing automatic native tournament buttons remain unchanged.
+const manualGames=[
+ ["flatterfluff","움직이는 표적 맞히기","최대 6인 · 기본 60초","/?small=flatterfluff",4],
+ ["chaos-kommando","지형 파괴 대전","최대 6인 · 턴당 20초","/?small=chaos-kommando",4],
+ ["fruit","과일 자르기","최대 4인 · 60초 모션","/fruit/games/fruit-ninja/index.html",4],
+ ["derby","3D 홈런 더비","최대 4인 · 기본 5구","/derby/index.html",4]
+];
+const shellPath="apps/host/src/shell/hostShell.ts";
+const oldLinks=manualGames.map((g,i)=>'<a href="'+g[3]+'" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;padding:8px">'+["표적 맞히기 · 6인 시험","지형 파괴 · 6인 시험","과일 자르기 · 4인 모션 시험","홈런 더비 · 4인 모션 시험"][i]+'</a>').join("");
+const cards=manualGames.map(([id,name,meta,url,size])=>'<article data-na-special="'+id+'"><strong>'+name+'</strong><small>'+meta+'</small><div><a href="'+url+'" target="_blank" rel="noopener noreferrer">바로 경기</a><button type="button" data-na-heat="'+id+'">대진표 · '+size+'인 조</button></div></article>').join("");
+patch(shellPath,oldLinks+'</div>','</div><section class="na-special-games" data-na-special-games><header><strong>체감형 · 별도 QR 경기</strong><small>기존 대기실 유지 · 토너먼트 순위는 진행자 확정</small></header><div class="na-special-grid">'+cards+'</div></section>');
+const tournament="apps/host/src/app/nangmanTournament.ts";
+const preset='<button type="button" data-native-preset="drift-racer">드리프트 레이서 · 4인</button>';
+patch(tournament,preset,preset+manualGames.map(([id,name,,,size])=>'<button type="button" data-native-preset="'+id+'">'+name+' · '+size+'인 조</button>').join(""));
+patch(tournament,'   const hockey=button.dataset.nativePreset==="air-hockey";',`   const manualGames=${JSON.stringify(manualGames)};
+   const manual=manualGames.find(g=>g[0]===button.dataset.nativePreset);
+   if(manual){
+    details.querySelector<HTMLInputElement>('[name="game"]')!.value=String(manual[1]);
+    details.querySelector<HTMLSelectElement>('[name="size"]')!.value=String(manual[4]);return;
+   }
+   const hockey=button.dataset.nativePreset==="air-hockey";`);
+patch(tournament,'     card.append(el("small","재경기는 결과를 확정하지 않고 원본 게임을 다시 실행하세요."));',`     const externalGames=${JSON.stringify(manualGames)};
+     const external=externalGames.find(g=>g[1]===data.game);
+     if(external){
+      const a=document.createElement("a");a.href=String(external[3]);a.target="_blank";a.rel="noopener noreferrer";a.textContent="현재 조 경기 열기";a.dataset.manualHeat=String(external[0]);a.style.cssText="display:block;color:#f5ce81;padding:12px 0;font-weight:800";
+      card.append(a,el("small","이번 조: "+match.players.map(p=>p.name).join(", ")+" · 새 QR로 해당 참가자만 입장. 화면의 결과를 확인한 뒤 대진표에서 직접 순위를 확정하세요. 자동 점수 전송은 지원하지 않습니다."));
+     }
+     card.append(el("small","재경기는 결과를 확정하지 않고 원본 게임을 다시 실행하세요."));`);

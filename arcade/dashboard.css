@@ -106,3 +106,16 @@ html[data-na-christmas=on] #na-ceremony article[data-winner]{border-color:#f6d78
 @media(prefers-reduced-motion:reduce){.na-christmas-snow{display:none!important}}
 @media(max-width:1200px){.na-christmas-sign{display:none}}
 @media(max-width:800px){.na-christmas-toggle{font-size:11px;min-height:34px;padding:6px 8px}}
+
+/* P44: clearly distinguish separate QR games from the main room catalog. */
+.na-special-games{margin-top:12px;border-top:1px solid #ffffff20;padding-top:12px}
+.na-special-games header{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.na-special-games header strong{color:#f5ce81;font-size:14px}
+.na-special-games small{font-size:12px;color:#c1d1c7}
+.na-special-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px}
+.na-special-grid article{display:grid;gap:6px;background:#234235;border:1px solid #a2bba85c;border-radius:10px;padding:10px;min-width:0}
+.na-special-grid article strong{font-size:14px;color:#fff5dc}
+.na-special-grid article>div{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.na-special-grid a{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8be81;background:#3c4d40;border-radius:7px;color:#fff5dc;text-decoration:none;font:700 13px system-ui;padding:8px 10px;min-height:38px;box-sizing:border-box}
+.na-special-grid a:focus-visible{outline:2px solid #f5ce81;outline-offset:2px}
+@media(max-width:800px){.na-special-grid a{min-height:44px}.na-special-grid article>div>*{flex:1}}
