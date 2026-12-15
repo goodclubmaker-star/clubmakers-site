@@ -129,3 +129,23 @@ patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 �
  patch(tournament,'결과는 대진표에 직접 입력하세요.','기존 참가 기기의 새 탭으로 입장하면 종료 결과가 자동 반영됩니다. 수동 확정은 예외용입니다.');
 
 patch(tournament,'type State={revision:number;','type State={instance:string;revision:number;');
+
+// P22: QR room sessions are separate across tabs, while device identity is shared.
+// Keep the upstream legacy session for direct /controller visits and migrate only matching QR rooms.
+const deviceSession="apps/controller/src/app/deviceSession.ts";
+patch(deviceSession,'const reconnectTokenKey = "open-party-lab.reconnect-session";',`const reconnectTokenKey = "open-party-lab.reconnect-session";
+const qrRoom = readPrefilledRoomCode();
+let roomScope = /^[A-Z0-9]{4}$/.test(qrRoom) ? qrRoom : "";
+const sessionKey = () => roomScope ? reconnectTokenKey + ":" + roomScope : reconnectTokenKey;`);
+patch(deviceSession,'  const rawValue = window.localStorage.getItem(reconnectTokenKey);',`  const rawValue = window.localStorage.getItem(sessionKey()) ?? (roomScope ? window.localStorage.getItem(reconnectTokenKey) : null);`);
+patch(deviceSession,'    return JSON.parse(rawValue) as StoredControllerSession;',`    const session = JSON.parse(rawValue) as StoredControllerSession;
+    return session && (!roomScope || session.roomCode === roomScope) ? session : null;`);
+patch(deviceSession,'  window.localStorage.setItem(reconnectTokenKey, JSON.stringify(session));',`  if(roomScope)roomScope=session.roomCode;
+  window.localStorage.setItem(sessionKey(), JSON.stringify(session));`);
+patch(deviceSession,'  window.localStorage.removeItem(reconnectTokenKey);',`  if(roomScope){
+    const legacy=window.localStorage.getItem(reconnectTokenKey);
+    try{if(legacy&&JSON.parse(legacy)?.roomCode===roomScope)window.localStorage.removeItem(reconnectTokenKey)}catch{}
+  }
+  window.localStorage.removeItem(sessionKey());`);
+patch(deviceSession,'  clearReconnectToken();\n  clearDeviceId();','  clearReconnectToken();\n  if(!roomScope)clearDeviceId();');
+patch(deviceSession,'export function rotateDeviceId(): string {','export function rotateDeviceId(): string {\n  if(roomScope)return getOrCreateDeviceId();');
