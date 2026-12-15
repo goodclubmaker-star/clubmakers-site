@@ -238,3 +238,25 @@ patch(targetRoot+"catalogText.ts",'"A fast-paced candy-prairie target shoot with
 patch(targetRoot+"controller/index.ts",'en: { aim: "AIM", wait: "WAIT", fire: "FIRE" }','en: { aim: "조준", wait: "재장전", fire: "발사" }');
 patch(targetRoot+"manifest.ts",'defaultValue: 90','defaultValue: 60');
 patch(targetRoot+"server/index.ts",': 90;',' : 60;');
+
+// P40: original destructible-island artillery game, isolated in another six-player trial room.
+patch(nativePath,'|"flatterfluff";','|"flatterfluff"|"chaos-kommando";');
+patch(nativePath,'return name==="NANGMAN HEAT:flatterfluff"?','return name==="NANGMAN HEAT:chaos-kommando"?"chaos-kommando":name==="NANGMAN HEAT:flatterfluff"?');
+patch(nativePath,'smallMode(room)==="flatterfluff"?6:15','smallMode(room)==="flatterfluff"||smallMode(room)==="chaos-kommando"?6:15');
+patch(nativePath,'id!=="flatterfluff"','id!=="flatterfluff"&&id!=="chaos-kommando"');
+patch(landing,'requestedHeat==="flatterfluff"?requestedHeat:null','requestedHeat==="flatterfluff"||requestedHeat==="chaos-kommando"?requestedHeat:null');
+patch(landing,'const name=heatMode==="flatterfluff"?','const name=heatMode==="chaos-kommando"?"지형 파괴 대전 · 최대 6인 (시험)":heatMode==="flatterfluff"?');
+patch(shell,'표적 맞히기 · 6인 시험</a></div>','표적 맞히기 · 6인 시험</a><a href="/?small=chaos-kommando" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;padding:8px">지형 파괴 · 6인 시험</a></div>');
+const craterRoot="local-games/chaos-kommando/src/";
+patch(craterRoot+"catalogText.ts",'displayName: "Chaos Squad"','displayName: "지형 파괴 대전"');
+patch(craterRoot+"catalogText.ts",'"Turn-based Worms-style artillery with bouncy soft-body marshmallows (plus selectable steampunk critters), 16 weapons, grappling hooks, crates, mines, gravestones, and destructible islands."','"파괴되는 섬에서 조준하고 발사하는 턴제 대전. 최대 6인, 캐릭터 선택과 다양한 공격 도구."');
+patch(craterRoot+"manifest.ts",'defaultValue: 35','defaultValue: 20');
+patch(craterRoot+"manifest.ts",'defaultValue: 3','defaultValue: 2');
+patch(craterRoot+"server/CraterBrigadeServerGame.ts",'Number(raw.squadSize ?? 3)','Number(raw.squadSize ?? 2)');
+patch(craterRoot+"server/CraterBrigadeServerGame.ts",'clamp(Math.round(rawSquad), 2, 4) : 3','clamp(Math.round(rawSquad), 2, 4) : 2');
+patch(craterRoot+"server/CraterBrigadeServerGame.ts",'Number(raw.turnSeconds ?? 35)','Number(raw.turnSeconds ?? 20)');
+patch(craterRoot+"server/CraterBrigadeServerGame.ts",'clamp(Math.round(rawTurn), 20, 50) : 35','clamp(Math.round(rawTurn), 20, 50) : 20');
+patch(craterRoot+"controller/CraterBrigadeController.ts",'title: "Chaos Squad"','title: "지형 파괴 대전"');
+patch(craterRoot+"controller/CraterBrigadeController.ts",'yourTurn: "Your turn"','yourTurn: "내 차례"');
+patch(craterRoot+"controller/CraterBrigadeController.ts",'watching: "Watching"','watching: "관전 중"');
+patch(craterRoot+"controller/CraterBrigadeController.ts",'helper: "Left stick moves & swings, right stick aims. Aim at a ledge or ceiling and press HOOK to grapple."','helper: "왼쪽 스틱으로 이동, 오른쪽 스틱으로 조준. 갈고리로 이동할 수 있습니다."');
