@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {Readable} from "node:stream";
 import {createHmac} from "node:crypto";
-import {handleTournament} from "./apps/server/dist/network/socket/nangmanAdmin.js";
+import {handleTournament,buildEventResults} from "./apps/server/dist/network/socket/nangmanAdmin.js";
 import {parseBoundHeat,prepareBinding,bindHeat,existingHeat,canJoinHeat,canStartHeat,roomLimit,collectHeat} from "./apps/server/dist/rooms/nangmanSmallMatch.js";
 const expiry=String(Date.now()+60000),cookie="nangman_admin="+expiry+"."+createHmac("sha256",process.env.NANGMAN_ADMIN_SECRET).update(expiry).digest("hex");
 const origin=new URL(process.env.PUBLIC_CONTROLLER_ORIGIN).origin;
@@ -41,3 +41,27 @@ for(const [game,gameName,n,code] of [["air-hockey","3D 에어하키",2,"QA18"],[
  assert.equal(collectHeat(room),false);
 }
 console.log("PASS bound native finish fixtures: device mapping, excluded bots, committed result only, exact ranking and duplicate/reset protection");
+
+// P44: separate QR games use explicitly approved manual rankings, not fabricated
+// phone identities or automatic score claims. Exercise existing production archive.
+for(const [game,code] of [["움직이는 표적 맞히기","Q441"],["지형 파괴 대전","Q442"],["과일 자르기","Q443"],["3D 홈런 더비","Q444"]]){
+ const entrants=Array.from({length:15},(_,i)=>({id:"player-"+i,name:"Player "+i}));
+ let t=await request(code,{action:"create",game,size:4,players:entrants,revision:0});
+ assert.deepEqual(t.stages[0].matches.map(m=>m.players.length),[4,4,4,3]);
+ assert.equal(buildEventResults(code).records.length,0);
+ while(!t.champion){
+  const match=t.stages.at(-1).matches.find(m=>!m.winner);
+  const ranking=match.players.map(p=>p.id);
+  t=await request(code,{action:"ranking",match:match.id,ranking,revision:t.revision});
+ }
+ const final=buildEventResults(code);
+ assert.equal(final.records.length,1);
+ assert.equal(final.records[0].game,game);
+ assert.equal(final.records[0].kind,"tournament");
+ assert.equal(final.standings.length,15);
+ assert.equal(final.standings.filter(p=>p.gold===1).length,1);
+ assert.equal(final.standings[0].id,t.champion.id);
+ assert.equal((await request(code)).champion.id,t.champion.id);
+ assert.equal(buildEventResults(code).records.length,1);
+}
+console.log("PASS four new manual tournament presets: 15-person balanced groups, final standings, single archived tournament and no pre-final score");
