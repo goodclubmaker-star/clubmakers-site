@@ -87,6 +87,33 @@ jobs:
           cd "$RUNNER_TEMP/nangman-browser"
           npm install --no-audit --no-fund playwright@1.51.1 socket.io-client@4.8.1
           npx playwright install --with-deps chromium webkit
+      - name: Verify durable checkpoint across actual server container replacement
+        run: |
+          set -euo pipefail
+          export NANGMAN_ADMIN_SECRET=$(openssl rand -hex 32)
+          echo "::add-mask::$NANGMAN_ADMIN_SECRET"
+          export CHECKPOINT_TEST_STATE="$RUNNER_TEMP/nangman-checkpoint-test.json"
+          docker volume create nangman-checkpoint-ci
+          cleanup() {
+            docker rm -f nangman-checkpoint >/dev/null 2>&1 || true
+            docker volume rm nangman-checkpoint-ci >/dev/null 2>&1 || true
+            rm -f "$CHECKPOINT_TEST_STATE"
+          }
+          trap cleanup EXIT
+          docker run --rm --user root --entrypoint sh -v nangman-checkpoint-ci:/checkpoint nangman-arcade:ci -c 'chown node:node /checkpoint && chmod 700 /checkpoint'
+          start() {
+            docker run -d --name nangman-checkpoint -v nangman-checkpoint-ci:/checkpoint -p 127.0.0.1:3002:3000 -e NANGMAN_CHECKPOINT_DIR=/checkpoint -e NANGMAN_ALLOW_INSECURE_LAN=1 -e NANGMAN_ADMIN_SECRET -e PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3002/controller nangman-arcade:ci
+            for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:3002/health; then break; fi; sleep 1; done
+            curl -fsS http://127.0.0.1:3002/health
+          }
+          cp arcade/verify-checkpoint.mjs "$RUNNER_TEMP/nangman-browser/"
+          cd "$RUNNER_TEMP/nangman-browser"
+          start
+          node verify-checkpoint.mjs seed
+          docker exec nangman-checkpoint test -s /checkpoint/arcade-checkpoint.enc
+          docker rm -f nangman-checkpoint
+          start
+          node verify-checkpoint.mjs restore
       - name: Measure 15-player load on Standard-like CPU and memory limits
         run: |
           set -euo pipefail
