@@ -25,6 +25,11 @@ try{
  await host.locator('[data-arcade-action="fire"][data-phase="playing"]').waitFor({timeout:20000});
  const heat=host.locator('[data-arcade-action="fire"] [data-heat]');
  await heat.waitFor();
+ assert.equal(await heat.locator(".na-hearth .na-log").count(),2);
+ assert.equal(await heat.locator(".na-flame i").count(),3);
+ const arenaHeight=await heat.evaluate(n=>n.getBoundingClientRect().height);
+ assert.ok(arenaHeight>=100);
+
  await host.evaluate(()=>{window.__qaFireCard=document.querySelector('[data-arcade-action="fire"] article')});
  // Use synthetic browser motion events to verify the production control adapter, not a physical sensor test.
  await phone.getByRole("button",{name:"흔들기 조작 켜기",exact:true}).tap();
@@ -64,6 +69,11 @@ try{
    await host.screenshot({path:dir+"/fire-midpoint-tv.png"});await phone.screenshot({path:dir+"/fire-midpoint-phone.png"});
   }
  }
+ assert.equal(await heat.locator(".na-flame").getAttribute("data-lit"),"true");
+ assert.equal(await heat.locator(".na-flame i").count(),3);
+ await host.emulateMedia({reducedMotion:"reduce"});
+ assert.equal(await heat.locator(".na-flame i").first().evaluate(n=>getComputedStyle(n).animationName),"none");
+ await host.emulateMedia({reducedMotion:"no-preference"});
  await host.screenshot({path:dir+"/fire-complete-tv.png"});
  // Check visual feedback against real phone events in isolated rooms.
  for(const [id,selector] of [["nangman-numbers",'[data-arcade-grid="numbers"]'],["nangman-rps",'[data-arcade-choice="rps"]']]){
