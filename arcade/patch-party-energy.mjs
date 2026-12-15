@@ -460,3 +460,39 @@ patch(music,'      // Stereo chord bed, two brass-like accents, and light arpegg
 // Keep the melody in the background and retain game-specific tempo/rhythm.
 patch(music,'p.leadWave=calm?"sine":"triangle";','p.leadWave=calm?"sine":"triangle";');
 patch(music,'p.bassWave="triangle";p.leadGain=calm ? .038:.051;','p.bassWave="triangle";p.leadGain=calm ? .028:.036;');
+
+// P37-E5: preserve the 32-note ensemble, but arrange every game as its own band.
+// Weights follow the eight sections in the harmonic bank, not volume presets.
+patch(music,'  warmEnsemble?: boolean;','  warmEnsemble?: boolean;\n  ensembleColor?: {weights:number[];brightness:number;attack:number;spread:number;bassLength:number};');
+patch(music,'const raceGames = new Set(',`const gameOrchestration: Record<string,[number[],number,number,number,number,string,string,string,string]> = {
+ // weights, brightness, attack, stereo width, bass length, kick/snare/hat/bass 16-step patterns
+ "na-race": [[1.4,1.1,.9,.9,.7,.7,2.2,.7],1.12,.75,1.05,1.65,"9030905090309050","0000800000008060","3030304030303040","r-fr--f-r-fr--f-"],
+ "na-kart": [[1.6,1.4,.8,.8,.6,.6,2.5,.5],1.09,.68,.94,1.45,"9060906090609060","0000900000009060","4232423242324232","rr-fr-fr-rrfr-f-"],
+ "na-hockey": [[1.2,1.1,1.3,1.3,.7,.7,1.8,.7],1.04,.80,1.0,2.15,"9000609090306000","0000900000009007","2020502020205070","r--f-r--r-f--f--"],
+ "na-trails": [[1.0,1.4,.9,.9,1.7,1.7,.6,1.3],.94,1.15,1.17,2.6,"9000900090009030","0000700000007000","2040206020402060","r---f---r---f-f-"],
+ "na-mole": [[.8,.7,1.4,1.4,1,1,.9,1.8],1.1,.65,1.12,1.55,"9000500390005060","0000700200007040","3020403030204050","r--fr-f-r--fr-f-"],
+ "na-numbers": [[.8,.8,1.2,1.2,1.3,1.3,.6,1.7],1.04,.8,1.08,1.9,"9000300090603000","0000600000006020","2020304020203040","r-f--f--r-f-f---"],
+ "na-odd": [[.7,1.3,.9,.9,1.8,1.8,.4,1.2],.78,1.25,1.2,3.2,"8000005080003000","0000400000003000","1000201010002010","r-------f---r---"],
+ "na-stack": [[1.8,1.4,1.3,1.3,.8,.8,1.4,.5],.91,.95,.95,2.5,"9000400090006000","0000800000008003","2030302020303030","r---r-f-r---f---"],
+ "na-lemon": [[.7,.8,1.5,1.5,.9,.9,.7,1.6],1.06,.7,1.13,1.8,"9004006090300060","0000700200007000","2040305020403050","r--f--r-r-f---f-"],
+ "na-lines": [[1.5,1.2,.9,.9,1,1,1.5,.6],1.02,.78,1.0,1.75,"9030900090609030","0000800000008070","3030503030305050","r-frr-f-r-frf-r-"],
+ "na-rps": [[1.0,.9,1.4,1.4,.8,.8,1.6,1],1.0,.72,1.07,1.7,"9000009090009030","0000800300008040","3020305030203050","r---f-r-r--f--r-"],
+ "na-parity": [[.8,1.1,1.1,1.1,1.6,1.6,.4,1.1],.83,1.05,1.14,2.75,"8000400080004000","0000500000005000","1020201010202010","r---f---r-----f-"],
+ "na-direction": [[1.3,1.1,1,1,.8,.8,2.1,.7],1.08,.7,1.08,1.5,"9060009090309060","0000800000008050","3040306030403060","rf--rf--r-frr-f-"],
+ "na-color": [[.6,.7,1.3,1.3,1.3,1.3,.7,2.1],1.10,1.08,1.18,2.2,"8000400080300040","0000600000006000","2020402020204030","r---f-r-r---f-f-"],
+ "na-drawing": [[.8,1.2,1.1,1.1,1.9,1.9,.3,.9],.76,1.3,1.15,3.4,"7000000040000000","0000300000003000","1000100010001000","r-------f-------"]
+};
+for(const [id,[weights,brightness,attack,spread,bassLength,kick,snare,hat,bass]] of Object.entries(gameOrchestration)){
+ const p=musicProfiles[id];
+ const percussion=(pattern:string)=>Array.from(pattern,n=>Number(n)/9);
+ p.ensembleColor={weights,brightness,attack,spread,bassLength};
+ p.kickPattern=percussion(kick);p.snarePattern=percussion(snare);p.hatPattern=percussion(hat);
+ p.bassPattern=Array.from(bass,n=>n==="r"?0:n==="f"?7:null);
+}
+const raceGames = new Set(`);
+patch(music,'        for(const section of sections)for(let voice=0;voice<voicing.length;voice++){',`        const color=profile.ensembleColor;
+        const weighted=sections.reduce((sum,section,i)=>sum+section.gain*(color?.weights[i]??1),0);
+        const budget=.15/weighted;
+        for(const [sectionIndex,section] of sections.entries())for(let voice=0;voice<voicing.length;voice++){`);
+patch(music,'gain:section.gain*variation,lowpassHz:section.cutoff,pan:Math.max(-.9,Math.min(.9,section.pan+(voice-1.5)*.09)),attack:section.attack,release:section.release','gain:section.gain*(color?.weights[sectionIndex]??1)*budget*variation,lowpassHz:section.cutoff*(color?.brightness??1),pan:Math.max(-.9,Math.min(.9,(section.pan+(voice-1.5)*.09)*(color?.spread??1))),attack:Math.min(beatDuration*.72,section.attack*(color?.attack??1)),release:section.release');
+patch(music,'duration: stepDuration * (profile.legato ? 7 : 2.6),','duration: stepDuration * (profile.ensembleColor?.bassLength ?? (profile.legato ? 7 : 2.6)),');
