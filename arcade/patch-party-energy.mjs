@@ -357,3 +357,26 @@ patch(music,'    if (kick > 0) {',`    if(profile.arcadeDrive){
       }
     }
     if (kick > 0) {`);
+
+// P37-E2: every non-sensitive game has a distinct original arrangement.
+// Keep the same audio engine and output controls. No external music requests.
+patch(music,'const raceGames = new Set(',`const individualTracks = {"nangman-mole":"na-mole","nangman-numbers":"na-numbers","nangman-odd":"na-odd","nangman-stack":"na-stack","nangman-lemon":"na-lemon","nangman-lines":"na-lines","nangman-rps":"na-rps","nangman-parity":"na-parity","nangman-direction":"na-direction","nangman-color":"na-color"} as Record<string,string>;
+function gameArrangement(id:string,base:string,options:Partial<MusicProfile>){
+ musicProfiles[id]={...musicProfiles[base],...options};
+}
+// Each game has its own tempo, key, melodic motif, rhythm and instrument color.
+gameArrangement("na-mole","na-race",{bpm:158,rootMidi:52,harmony:"major",leadWave:"square",bassWave:"triangle",leadPattern:[0,null,7,12,null,9,7,null,4,null,7,14,12,null,9,7,0,4,null,7,12,null,16,12,9,null,7,4,null,2,7,null],barProgression:[0,5,0,7,0,5,2,7],kickPattern:[1,0,.35,0,1,0,0,.5,1,0,.4,0,1,0,.45,0]});
+gameArrangement("na-numbers","na-action",{bpm:142,rootMidi:55,harmony:"major",leadWave:"triangle",bassWave:"square",leadPattern:[0,4,7,null,9,7,4,null,2,5,9,null,12,9,5,null,4,7,11,14,null,11,7,null,5,9,12,null,7,5,2,null],barProgression:[0,2,5,7,0,5,2,7]});
+gameArrangement("na-odd","na-puzzle",{bpm:124,rootMidi:57,harmony:"minor",leadWave:"sine",bassWave:"triangle",leadPattern:[0,null,null,3,7,null,10,null,12,null,7,5,null,3,null,7,0,null,3,null,8,7,null,5,10,null,12,null,7,null,3,null],barProgression:[0,3,5,7,0,3,0,7],arcadeDrive:false,drumGain:.18,bassGain:.13});
+gameArrangement("na-stack","na-action",{bpm:148,rootMidi:48,harmony:"minor",leadWave:"sawtooth",bassWave:"triangle",leadPattern:[0,null,7,null,10,12,null,7,0,3,null,7,15,null,12,null,0,7,10,12,null,15,12,10,7,null,5,3,0,null,7,null],barProgression:[0,5,3,7,0,5,3,7]});
+gameArrangement("na-lemon","na-puzzle",{bpm:138,rootMidi:55,harmony:"major",leadWave:"triangle",bassWave:"triangle",leadPattern:[0,4,null,7,9,null,12,9,null,7,4,null,5,7,null,9,12,null,9,7,null,4,2,null,5,9,null,12,14,12,7,null],barProgression:[0,5,0,7,0,2,5,7],arcadeDrive:false,kickPattern:[1,0,0,.45,0,0,.8,0,1,0,.3,0,0,0,.7,0],bassGain:.145,drumGain:.22});
+gameArrangement("na-lines","na-action",{bpm:150,rootMidi:45,harmony:"minor",leadWave:"square",bassWave:"sawtooth",leadPattern:[0,3,7,10,null,12,10,7,3,7,10,15,12,null,10,7,0,7,12,15,12,7,3,7,5,8,12,17,12,8,5,null],barProgression:[0,3,5,7,0,3,5,0]});
+gameArrangement("na-rps","na-puzzle",{bpm:140,rootMidi:50,harmony:"major",leadWave:"square",bassWave:"triangle",leadPattern:[0,null,0,7,null,12,null,7,4,null,4,9,null,12,null,9,5,null,5,12,null,14,null,12,7,7,null,12,16,null,12,null],barProgression:[0,5,0,7,0,5,2,7]});
+gameArrangement("na-parity","na-puzzle",{bpm:126,rootMidi:52,harmony:"major",leadWave:"sine",bassWave:"square",leadPattern:[0,null,4,null,7,null,11,null,9,7,null,4,2,null,7,null,0,4,null,7,12,null,11,null,9,7,4,null,2,5,7,null],barProgression:[0,2,5,7,0,2,5,0],arcadeDrive:false,drumGain:.17,bassGain:.13});
+gameArrangement("na-direction","na-action",{bpm:156,rootMidi:47,harmony:"minor",leadWave:"sawtooth",bassWave:"square",leadPattern:[0,7,null,0,10,null,7,null,12,5,null,12,3,null,5,null,0,7,12,null,7,3,null,10,12,null,15,12,10,7,3,null],barProgression:[0,5,0,7,0,3,5,7]});
+gameArrangement("na-color","na-puzzle",{bpm:134,rootMidi:60,harmony:"major",leadWave:"triangle",bassWave:"sine",leadPattern:[0,null,7,12,16,null,12,7,9,null,12,16,19,null,16,12,4,7,null,12,9,null,7,4,5,null,9,14,12,9,7,null],barProgression:[0,5,2,7,0,5,7,0],arcadeDrive:false,drumGain:.21,bassGain:.14});
+const raceGames = new Set(`);
+patch(music,'  return raceGames.has(id) ? "na-race" : actionGames.has(id) ? "na-action" : "na-puzzle";','  return individualTracks[id] ?? (raceGames.has(id) ? "na-race" : actionGames.has(id) ? "na-action" : "na-puzzle");');
+// Bound offline stereo-buffer retention now that there are more themes.
+patch(music,'    if (cached) {\n      return cached;\n    }','    if (cached) {\n      this.bufferCache.delete(trackId);this.bufferCache.set(trackId,cached);\n      return cached;\n    }');
+patch(music,'    this.bufferCache.set(trackId, promise);','    this.bufferCache.set(trackId, promise);\n    while(this.bufferCache.size>8){const oldest=this.bufferCache.keys().next().value;if(oldest===undefined)break;this.bufferCache.delete(oldest)}\n    void promise.catch(()=>{if(this.bufferCache.get(trackId)===promise)this.bufferCache.delete(trackId)});');
