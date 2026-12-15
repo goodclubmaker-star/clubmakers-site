@@ -1,7 +1,7 @@
 // Real browser smoke, not a claim of 15 physical devices or all gameplay UI coverage.
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
-import {mkdir} from "node:fs/promises";
+import {mkdir,readFile} from "node:fs/promises";
 const base="http://127.0.0.1:3000";
 const artifacts=process.env.QA_ARTIFACTS??"./qa-artifacts";
 await mkdir(artifacts,{recursive:true});
@@ -202,6 +202,29 @@ try{
  assert.equal(await host.locator("#na-ceremony").isVisible(),false);
  assert.equal(await host.locator("#na-ceremony .na-confetti i").count(),0);
  await host.emulateMedia({reducedMotion:"no-preference"});
+ // P27: the completed tournament is available in the event-wide award screen and downloads.
+ await host.locator("[data-event-results]").click();
+ const awards=host.locator("dialog.na-event-results");
+ await awards.locator("tbody tr").first().waitFor();
+ assert.equal(await awards.locator("tbody tr").count(),2);
+ assert.equal(await awards.locator('.na-event-podium article[data-rank="1"]').count(),1);
+ await host.screenshot({path:artifacts+"/event-awards-tv.png"});
+ const jsonDownload=host.waitForEvent("download");
+ await awards.locator("[data-event-json]").click();
+ const savedJson=await jsonDownload;
+ assert.match(savedJson.suggestedFilename(),/\.json$/);
+ const exported=JSON.parse(await readFile(await savedJson.path(),"utf8"));
+ assert.equal(exported.roomCode,code);assert.equal(exported.records.length,1);
+ assert.equal(exported.standings[0].gold,1);assert.equal(exported.standings[1].silver,1);
+ const csvDownload=host.waitForEvent("download");
+ await awards.locator("[data-event-csv]").click();
+ const savedCsv=await csvDownload;
+ assert.match(savedCsv.suggestedFilename(),/\.csv$/);
+ const csvText=await readFile(await savedCsv.path(),"utf8");
+ assert.ok(csvText.includes("참가자")&&csvText.includes("QA-chromium")&&csvText.includes("QA-webkit"));
+ await awards.locator("[data-event-close]").click();
+ assert.equal(await awards.isVisible(),false);
+ console.log("PASS event-wide awards podium and actual JSON/CSV browser downloads");
 
  await host.locator("#na-remote > details > summary").click();
  await remote.screenshot({path:artifacts+"/admin-phone-remote.png"});
