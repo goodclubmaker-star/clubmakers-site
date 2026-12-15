@@ -16,6 +16,10 @@ const send=(ws,m)=>ws.send(JSON.stringify(m));
 try{
  assert.equal((await fetch(base+"/derby/index.html",{redirect:"manual"})).status,302);
  for(const path of ["index.html","controller.html","LICENSE-Kaleydo.txt"]){const r=await fetch(base+"/derby/"+path,{headers:{cookie}});assert.equal(r.status,200,path);if(path.endsWith(".html")){const s=await r.text();assert.ok(s.includes("/derby/assets/"),"prefixed build assets");}}
+ const tv=await (await fetch(base+"/derby/index.html",{headers:{cookie}})).text();
+ const pad=await (await fetch(base+"/derby/controller.html",{headers:{cookie}})).text();
+ assert.match(tv,/<a id="nangman-derby-menu" href="\/host"/,"TV can return to arcade host");
+ assert.doesNotMatch(pad,/id="nangman-derby-menu"/,"phone controller does not receive host navigation");
  assert.equal((await fetch(base+"/derby/nonexistent.js")).status,404);
  assert.equal((await (await fetch(base+"/derby/api/info")).json()).cloud,false);
  assert.equal(sanitizeDerbyPad({type:"btn",b:"home",down:true}),null);assert.equal(sanitizeDerbyPad({type:"ori",s:[0,0,0],n:[0,0,"bad"]}),null);

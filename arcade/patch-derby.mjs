@@ -25,6 +25,8 @@ patch(flow,"let ci = c ? Math.max(0, counts.indexOf(c.pitches)) : 1;","let ci = 
 // Prefix runtime brand paths that Vite's base does not rewrite.
 for(const f of ["src/tv/flow.ts","src/pad/main.ts"]){const p=root+f;writeFileSync(p,readFileSync(p,"utf8").replaceAll("'/brand/","'/derby/brand/"))}
 patch(root+"index.html","<title>Kaleydo World</title>",'<meta name="referrer" content="no-referrer" /><title>낭만오락실 · 3D 홈런 더비</title>');
+// TV fallback when the separate derby tab is opened directly or the original host tab was closed.
+patch(root+"index.html","<div id=\"ui\"></div>",'<div id="ui"></div><a id="nangman-derby-menu" href="/host" style="position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:1000;padding:8px 12px;border-radius:8px;background:#17172b;color:#fff;text-decoration:underline;font:600 14px system-ui">낭만오락실 메뉴</a>');
 patch(root+"controller.html",'<link rel="manifest" href="/controller.webmanifest" />','<meta name="referrer" content="no-referrer" />');
 patch(root+"controller.html","<title>Kaleydo World Remote</title>","<title>낭만오락실 · 홈런 컨트롤러</title>");
 const app="apps/server/src/app.ts";
