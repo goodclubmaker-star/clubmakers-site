@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import ts from "typescript";
 const source=readFileSync("apps/host/src/app/nangmanCues.ts","utf8").replace('import { readHostSoundEffectsVolume } from "./audioVolume.js";','const readHostSoundEffectsVolume=()=>1;');
 const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const {createCueTracker,createGameplayCueTracker,createNativeEffectTracker,createRoundBannerTracker,gameCueNotes}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
+const {createCueTracker,createGameplayCueTracker,createNativeEffectTracker,createRoundBannerTracker,gameCueNotes,createOvertakeTracker,announcerPhrase}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
 const cue=createCueTracker();
 const a=(phase,remainingMs=null,active=true)=>cue({key:"R:1:tap-race",gameId:"tap-race",phase,remainingMs,active});
 assert.equal(a("round_intro"),"ready");assert.equal(a("round_intro"),null);
@@ -103,3 +103,17 @@ assert.equal(out([{score:1,mistakes:1}],650),"miss");
 assert.equal(out([{score:1,mistakes:1}],1000),null);
 const direct=createRoundBannerTracker();assert.equal(direct({key:"direct",gameId:"tap-race",phase:"round_intro",remainingMs:null,active:true}),"intro");assert.equal(direct({key:"direct",gameId:"tap-race",phase:"playing",remainingMs:null,active:true}),"go");
 console.log("PASS game-specific READY, ascending 3-2-1, GO/finish stingers, confirmed success/miss and direct GO");
+
+ // P37-E7: real leader change, not a tie, not the first leader, bounded repeats.
+ const pass=createOvertakeTracker();
+ const racePass=(a,b,now,key="race-7",phase="playing")=>pass(key,phase,"tap-race",{tapsByPlayer:{a,b}},now);
+ assert.equal(racePass(0,0,0),false);assert.equal(racePass(5,4,100),false);
+ assert.equal(racePass(5,5,200),false);assert.equal(racePass(5,6,300),true);
+ assert.equal(racePass(7,6,400),false);assert.equal(racePass(7,8,2200),true);
+ assert.equal(racePass(8,8,2300),false);assert.equal(racePass(8,9,2400,"new"),false);
+ assert.equal(racePass(10,9,2500,"new","locked"),false);
+ assert.deepEqual(["ready","tick","tick","tick","start"].map((cue,i)=>announcerPhrase(cue,[3,3,2,1,1][i])),["Ready!","Three!","Two!","One!","Go!"]);
+ assert.equal(announcerPhrase("finish",1),null);assert.equal(announcerPhrase("tick",0),null);
+ assert.ok(source.includes("v.localService"));assert.ok(source.includes("cancelSpeech();stop();"));
+ assert.ok(source.includes('readHostSoundEffectsVolume()===0'));
+ console.log("PASS confirmed overtakes, tie/duplicate suppression, local-only countdown speech and cancellation guards");
