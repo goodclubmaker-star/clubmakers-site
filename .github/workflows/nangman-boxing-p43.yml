@@ -1,0 +1,42 @@
+name: Nangman P43-A isolated boxing trial
+on:
+  push:
+    branches: [gpt/nangman-boxing-p43-20261215]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build pinned original boxing and hosted test bundle
+        run: docker build -f arcade/Dockerfile -t nangman-boxing:ci .
+      - name: Launch private test runtime
+        run: |
+          secret=$(openssl rand -hex 32)
+          echo "::add-mask::$secret"
+          docker run -d --name boxing-ci -e NANGMAN_ALLOW_INSECURE_LAN=1 -e NANGMAN_ADMIN_SECRET="$secret" -e PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3000/controller -p 127.0.0.1:3000:3000 nangman-boxing:ci
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:3000/health; then exit 0; fi; sleep 2; done
+          exit 1
+      - name: Test actual boxing relay
+        run: docker exec -i boxing-ci node --input-type=module < arcade/verify-boxing-relay.mjs
+      - name: Browser smoke
+        run: |
+          mkdir -p "$RUNNER_TEMP/boxing-browser"
+          cp arcade/verify-boxing-browser.mjs "$RUNNER_TEMP/boxing-browser/"
+          cd "$RUNNER_TEMP/boxing-browser"
+          npm install --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+          export NANGMAN_ADMIN_SECRET=$(docker exec boxing-ci printenv NANGMAN_ADMIN_SECRET)
+          echo "::add-mask::$NANGMAN_ADMIN_SECRET"
+          node verify-boxing-browser.mjs
+      - name: Runtime logs
+        if: always()
+        run: docker logs boxing-ci || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f boxing-ci || true

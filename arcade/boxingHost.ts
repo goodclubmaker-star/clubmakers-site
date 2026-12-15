@@ -1,0 +1,81 @@
+import './styles.css';
+import {sound} from './audio/sound.ts';
+import {PracticeLink} from './practice/bot.ts';
+import {KeyInput} from './tracking/input.ts';
+import {startSpectator} from './views/spectator.ts';
+import {Match} from '../../shared/match.ts';
+import {noopHandlers,type MatchLink} from './net/link.ts';
+import type {DefenseState,Punch,Slot,Stance,WirePose} from '../../shared/types.ts';
+declare const io:(ns:string,opts:object)=>any;
+
+// Both modes use the original Match simulation; versus replaces only the bot input.
+class VersusLink implements MatchLink {
+ readonly slot=null;
+ handlers=noopHandlers();
+ private match=new Match();
+ private lastState=0;
+ constructor(){setInterval(()=>{const now=performance.now();this.match.tick(now);this.flush();if(now-this.lastState>50){this.lastState=now;this.handlers.state(this.match.snapshot(),null)}},1000/60)}
+ punch(_p:Punch,_at:number):void{}
+ defense(_d:DefenseState,_at:number):void{}
+ pose(_p:WirePose):void{}
+ ready(ready:boolean,calibrated:boolean,_stance:Stance):void{if(ready&&calibrated)this.match.start(performance.now())}
+ punchFor(slot:Slot,p:Punch,at:number){this.match.punch(slot,p,at,performance.now());this.flush()}
+ defenseFor(slot:Slot,d:DefenseState,at:number){this.match.setDefense(slot,d,at,performance.now())}
+ abortTrial(){this.match.pause(performance.now(),'interrupted');this.flush()}
+ private flush(){for(const e of this.match.drain())this.handlers.event(e)}
+}
+const versus=new URLSearchParams(location.search).get('mode')==='versus',total=versus?2:1;
+const app=document.getElementById('app')!;
+const link=versus?new VersusLink():new PracticeLink(),inputs=Array.from({length:total},()=>new KeyInput());
+startSpectator(app,link,{code:'낭만오락실'});
+const dock=document.createElement('section');
+dock.style.cssText='position:fixed;z-index:10000;right:18px;bottom:18px;max-width:280px;background:#13121eef;color:white;padding:15px;border:1px solid #777;border-radius:12px;display:grid;gap:8px;font:16px system-ui';
+dock.innerHTML='<strong>3D 복싱 · '+(versus?'2인 대전':'1인 대 AI')+' (시험)</strong><span id="box-status">연결 중</span><img id="box-qr" alt="참가 QR" width="160" hidden><a id="box-join" style="color:white" hidden>참가 링크</a><button id="box-start" disabled>경기 시작</button><button id="box-mute">음향 끄기</button><a id="box-mode" style="color:white" href="'+(versus?'?mode=ai':'?mode=versus')+'">'+(versus?'AI 대전으로':'2인 대전으로')+'</a><a href="/host" style="color:white">낭만오락실 메뉴</a><small>휴대폰 터치 조작 · 종합 순위 미반영</small>';
+document.body.append(dock);
+const status=dock.querySelector<HTMLElement>('#box-status')!,start=dock.querySelector<HTMLButtonElement>('#box-start')!,image=dock.querySelector<HTMLImageElement>('#box-qr')!,join=dock.querySelector<HTMLAnchorElement>('#box-join')!,mute=dock.querySelector<HTMLButtonElement>('#box-mute')!,mode=dock.querySelector<HTMLAnchorElement>('#box-mode')!;
+const socket=io('/nangman-boxing',{transports:['websocket'],reconnection:false,auth:{role:'host',mode:versus?'versus':'ai'}});
+let paired=0,starting=false,started=false,ended=false,phase='lobby';
+const releaseAll=()=>inputs.forEach(input=>{input.canPunch=false;input.releaseRemote()});
+releaseAll();
+const punches=[0,0],onEvent=link.handlers.event;
+link.handlers.event=ev=>{
+ onEvent(ev);
+ if(ev.e==='throw'){dock.dataset['punchCount'+ev.slot]=String(++punches[ev.slot]);dock.dataset['lastPunch'+ev.slot]=ev.punch.type;if(ev.slot===0){dock.dataset.punchCount=String(punches[0]);dock.dataset.lastPunch=ev.punch.type}}
+};
+const state=link.handlers.state;
+link.handlers.state=(s,r)=>{
+ state(s,r);phase=s.phase;dock.dataset.phase=s.phase;
+ inputs.forEach((input,i)=>{const f=s.fighters[i];input.gassed=f.gassed;input.canPunch=started&&!ended&&s.phase==='round'&&!s.paused&&f.status==='up'&&!f.exhausted});
+ if(s.phase==='ended'&&!ended){ended=true;releaseAll();socket.emit('end');status.textContent=s.result?.winner===0?(versus?'빨강 승리!':'승리!'):s.result?.winner===1?(versus?'파랑 승리!':'AI 승리'):'무승부';mode.hidden=false}
+};
+inputs.forEach((input,i)=>{
+ const slot=i as Slot;
+ input.onTick=t=>{
+  if(!started||ended)return;
+  const now=performance.now();
+  dock.dataset['guard'+i]=String(t.defense.guard);
+  if(i===0){dock.dataset.guard=String(t.defense.guard);dock.dataset.duck=String(t.defense.duck);dock.dataset.slip=t.defense.slip}
+  if(t.pose)link.handlers.pose(slot,t.pose,t.defense);
+  if(link instanceof VersusLink){link.defenseFor(slot,t.defense,now);for(const p of t.punches)link.punchFor(slot,p,p.at)}
+  else{link.defense(t.defense,now);for(const p of t.punches)link.punch(p,p.at)}
+ };
+ void input.startRemote();
+});
+function abort(){
+ releaseAll();
+ if((starting||started)&&!ended&&phase!=='ended'){ended=true;starting=false;link.abortTrial();socket.emit('end');status.textContent='경기 중단 · 페이지를 다시 열어 주세요.';mode.hidden=false}
+ start.disabled=true;
+}
+socket.on('pairing',(p:{url:string;qr:string|null})=>{join.href=p.url;join.hidden=false;if(p.qr){image.src=p.qr;image.hidden=false}status.textContent='QR로 휴대폰 '+total+'대 연결'});
+socket.on('phone',(n:number)=>{paired=n;if(n<total&&(starting||started)){abort();return}if(ended)return;start.disabled=n!==total||starting||started;status.textContent=n===total?'참가 완료 · 경기 시작':'참가 '+n+' / '+total+'명'});
+socket.on('input',(p:{code:string;down:boolean;slot:number})=>{if(started&&!ended&&!document.hidden&&Number.isInteger(p.slot))inputs[p.slot]?.remoteKey(p.code,p.down)});
+socket.on('release',(p:{slot:number})=>{inputs[p.slot]?.releaseRemote()});
+socket.on('disconnect',()=>{abort();status.textContent='연결 종료 · 새 QR을 발급하세요.'});
+socket.on('connect_error',()=>{status.textContent='관리자 로그인 후 다시 접속하세요.'});
+start.onclick=()=>{
+ if(paired!==total||started||starting||ended)return;
+ starting=true;start.disabled=true;mode.hidden=true;void sound.unlock().then(()=>sound.startCrowd());
+ socket.timeout(3000).emit('start',(err:unknown,ok:boolean)=>{if(err||!ok||paired!==total||document.hidden||ended){abort();return}starting=false;started=true;image.hidden=true;join.hidden=true;status.textContent='경기 진행 중';link.ready(true,true,'orthodox')});
+};
+mute.onclick=()=>{sound.setMuted(!sound.muted);mute.textContent=sound.muted?'음향 켜기':'음향 끄기'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(starting||started))abort()});

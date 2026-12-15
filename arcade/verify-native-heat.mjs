@@ -44,10 +44,11 @@ console.log("PASS bound native finish fixtures: device mapping, excluded bots, c
 
 // P44: separate QR games use explicitly approved manual rankings, not fabricated
 // phone identities or automatic score claims. Exercise existing production archive.
-for(const [game,code] of [["움직이는 표적 맞히기","Q441"],["지형 파괴 대전","Q442"],["과일 자르기","Q443"],["3D 홈런 더비","Q444"]]){
+for(const [game,code] of [["움직이는 표적 맞히기","Q441"],["지형 파괴 대전","Q442"],["과일 자르기","Q443"],["3D 홈런 더비","Q444"],["3D 복싱","Q445"]]){
  const entrants=Array.from({length:15},(_,i)=>({id:"player-"+i,name:"Player "+i}));
- let t=await request(code,{action:"create",game,size:4,players:entrants,revision:0});
- assert.deepEqual(t.stages[0].matches.map(m=>m.players.length),[4,4,4,3]);
+ const size=game==="3D 복싱"?2:4;
+ let t=await request(code,{action:"create",game,size,players:entrants,revision:0});
+ assert.deepEqual(t.stages[0].matches.map(m=>m.players.length),size===2?[2,2,2,2,2,2,2,1]:[4,4,4,3]);
  assert.equal(buildEventResults(code).records.length,0);
  while(!t.champion){
   const match=t.stages.at(-1).matches.find(m=>!m.winner);
@@ -64,4 +65,4 @@ for(const [game,code] of [["움직이는 표적 맞히기","Q441"],["지형 파�
  assert.equal((await request(code)).champion.id,t.champion.id);
  assert.equal(buildEventResults(code).records.length,1);
 }
-console.log("PASS four new manual tournament presets: 15-person balanced groups, final standings, single archived tournament and no pre-final score");
+console.log("PASS five new manual tournament presets: 15-person balanced groups, final standings, single archived tournament and no pre-final score");

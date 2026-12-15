@@ -47,10 +47,11 @@ const manualGames=[
  ["flatterfluff","움직이는 표적 맞히기","최대 6인 · 기본 60초","/?small=flatterfluff",4],
  ["chaos-kommando","지형 파괴 대전","최대 6인 · 턴당 20초","/?small=chaos-kommando",4],
  ["fruit","과일 자르기","최대 4인 · 60초 모션","/fruit/games/fruit-ninja/index.html",4],
- ["derby","3D 홈런 더비","최대 4인 · 기본 5구","/derby/index.html",4]
+ ["derby","3D 홈런 더비","최대 4인 · 기본 5구","/derby/index.html",4],
+ ["boxing","3D 복싱","2인 대전 · 터치/선택 모션","/boxing/index.html?mode=versus",2]
 ];
 const shellPath="apps/host/src/shell/hostShell.ts";
-const oldLinks=manualGames.map((g,i)=>'<a href="'+g[3]+'" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;padding:8px">'+["표적 맞히기 · 6인 시험","지형 파괴 · 6인 시험","과일 자르기 · 4인 모션 시험","홈런 더비 · 4인 모션 시험"][i]+'</a>').join("");
+const oldLinks=manualGames.slice(0,4).map((g,i)=>'<a href="'+g[3]+'" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;padding:8px">'+["표적 맞히기 · 6인 시험","지형 파괴 · 6인 시험","과일 자르기 · 4인 모션 시험","홈런 더비 · 4인 모션 시험"][i]+'</a>').join("");
 const cards=manualGames.map(([id,name,meta,url,size])=>'<article data-na-special="'+id+'"><strong>'+name+'</strong><small>'+meta+'</small><div><a href="'+url+'" target="_blank" rel="noopener noreferrer">바로 경기</a><button type="button" data-na-heat="'+id+'">대진표 · '+size+'인 조</button></div></article>').join("");
 patch(shellPath,oldLinks+'</div>','</div><section class="na-special-games" data-na-special-games><header><strong>체감형 · 별도 QR 경기</strong><small>기존 대기실 유지 · 토너먼트 순위는 진행자 확정</small></header><div class="na-special-grid">'+cards+'</div></section>');
 const tournament="apps/host/src/app/nangmanTournament.ts";

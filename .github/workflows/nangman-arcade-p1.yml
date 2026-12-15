@@ -60,6 +60,8 @@ jobs:
         run: python3 arcade/verify-hosted.py http://127.0.0.1:3000
       - name: Verify isolated derby relay and pinned baseball bundle
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-derby-relay.mjs
+      - name: Verify isolated boxing relay and two-player admission
+        run: docker exec -i nangman-ci node --input-type=module < arcade/verify-boxing-relay.mjs
       - name: Verify isolated fruit relay and original hosted assets
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-fruit-relay.mjs
       - name: Verify QR URL and game catalog over real sockets
@@ -101,6 +103,14 @@ jobs:
           echo "::add-mask::$NANGMAN_ADMIN_SECRET"
           cd "$RUNNER_TEMP/nangman-browser"
           QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-fruit-browser.mjs
+      - name: Verify boxing AI, versus, guard and simulated motion in real browsers
+        if: ${{ !cancelled() && steps.browser_dependencies.outcome == 'success' }}
+        run: |
+          cp arcade/verify-boxing-browser.mjs "$RUNNER_TEMP/nangman-browser/"
+          export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
+          echo "::add-mask::$NANGMAN_ADMIN_SECRET"
+          cd "$RUNNER_TEMP/nangman-browser"
+          node verify-boxing-browser.mjs
       - name: Verify durable checkpoint across actual server container replacement
         run: |
           set -euo pipefail

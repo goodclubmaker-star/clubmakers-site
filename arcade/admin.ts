@@ -115,6 +115,7 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
     const size=input.size,game=input.game,raw=input.players;
     if((size!==2&&size!==3&&size!==4)||typeof game!=="string"||!game.trim()||game.length>80||!Array.isArray(raw)||raw.length<2||raw.length>15){fail(400,"게임명, 인원, 조 크기를 확인하세요.");return}
     if(game.trim()==="3D 에어하키"&&size!==2){fail(400,"에어하키는 2인 경기입니다.");return}
+    if(game.trim()==="3D 복싱"&&size!==2){fail(400,"복싱 토너먼트는 2인 대전입니다.");return}
     const players:Entrant[]=[];
     for(const p of raw){
       if(!p||typeof p.id!=="string"||!p.id||p.id.length>128||typeof p.name!=="string"||!p.name.trim()||p.name.length>32||players.some(x=>x.id===p.id)){fail(400,"참가자 정보가 잘못되었습니다.");return}

@@ -116,15 +116,15 @@ try{
  assert.equal(await host.locator('#na-tournament input[name="game"]').inputValue(),"3D 드리프트 레이서");
  assert.equal(await host.locator('#na-tournament select[name="size"]').inputValue(),"4");
  const specials=host.locator("[data-na-special-games]");
- assert.equal(await specials.locator("[data-na-special]").count(),4);
- for(const [id,name,href] of [["flatterfluff","움직이는 표적 맞히기","/?small=flatterfluff"],["chaos-kommando","지형 파괴 대전","/?small=chaos-kommando"],["fruit","과일 자르기","/fruit/games/fruit-ninja/index.html"],["derby","3D 홈런 더비","/derby/index.html"]]){
+ assert.equal(await specials.locator("[data-na-special]").count(),5);
+ for(const [id,name,href] of [["flatterfluff","움직이는 표적 맞히기","/?small=flatterfluff"],["chaos-kommando","지형 파괴 대전","/?small=chaos-kommando"],["fruit","과일 자르기","/fruit/games/fruit-ninja/index.html"],["derby","3D 홈런 더비","/derby/index.html"],["boxing","3D 복싱","/boxing/index.html?mode=versus"]]){
   const card=specials.locator('[data-na-special="'+id+'"]');
   assert.equal(await card.locator("a").getAttribute("href"),href);
   await card.locator("button").click();
   assert.equal(await host.locator('#na-tournament input[name="game"]').inputValue(),name);
-  assert.equal(await host.locator('#na-tournament select[name="size"]').inputValue(),"4");
+  assert.equal(await host.locator('#na-tournament select[name="size"]').inputValue(),id==="boxing"?"2":"4");
  }
- console.log("PASS four separate QR game cards and manual four-person tournament presets");
+ console.log("PASS five separate QR game cards and manual 2/4-person tournament presets");
  await host.locator("#na-tournament > summary").click();
  await host.locator("#na-remote > details > summary").click();
  assert.equal(await visibleTiles.count(),16);
