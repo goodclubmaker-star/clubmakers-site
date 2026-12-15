@@ -46,7 +46,7 @@ console.log("P42 pinned original Kaleydo baseball trial prepared");
 const manualGames=[
  ["flatterfluff","움직이는 표적 맞히기","최대 6인 · 기본 60초","/?small=flatterfluff",4],
  ["chaos-kommando","지형 파괴 대전","최대 6인 · 턴당 20초","/?small=chaos-kommando",4],
- ["fruit","과일 자르기","최대 4인 · 60초 모션","/fruit/games/fruit-ninja/index.html",4],
+ ["fruit","과일 자르기","최대 4인 · 30/60/90초 모션","/fruit/games/fruit-ninja/index.html",4],
  ["derby","3D 홈런 더비","최대 4인 · 기본 5구","/derby/index.html",4],
  ["boxing","3D 복싱","2인 대전 · 터치/선택 모션","/boxing/index.html?mode=versus",2]
 ];

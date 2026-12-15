@@ -18,13 +18,23 @@ try{
  const url=await host.locator("#fruit-join").getAttribute("href");
  const phone=await mobile.newPage({viewport:{width:390,height:844}});phone.on("pageerror",e=>errors.push(e.message));
  await phone.goto(url);await host.waitForFunction(()=>window.__openwii.link.controllers===1,null,{timeout:15000});
+ const duration=host.locator("#fruit-duration");
+ assert.equal(await duration.inputValue(),"60");
+ assert.deepEqual(await duration.locator("option").evaluateAll(nodes=>nodes.map(n=>n.value)),["30","60","90"]);
+ await duration.selectOption("90");assert.equal(await host.locator("#fruit-start").textContent(),"90초 경기 시작");
+ await duration.selectOption("30");assert.equal(await host.locator("#fruit-start").textContent(),"30초 경기 시작");
  await host.screenshot({path:artifacts+"/fruit-lobby-qr.png"});
  await host.locator("#fruit-start").click();await host.waitForFunction(()=>window.__openwii.game.state.phase==="playing",null,{timeout:15000});
+ await host.waitForFunction(()=>{const s=document.querySelector("#fruit-clock")?.textContent??"";return /^\d+초$/.test(s)},null,{timeout:5000});
+ const remaining=Number((await host.locator("#fruit-clock").textContent()).replace("초",""));
+ assert.ok(remaining>=25&&remaining<=30,"selected 30-second round must drive actual clock");
+ assert.equal(await duration.isDisabled(),true);
  await host.waitForFunction(()=>window.__openwii.game.fruits.length>0,null,{timeout:15000});
  await host.screenshot({path:artifacts+"/fruit-original-three-scene.png"});
  await phone.close();
  await host.waitForFunction(()=>document.querySelector("#fruit-clock")?.textContent==="중단",null,{timeout:10000});
  assert.equal(await host.evaluate(()=>window.__openwii.game.state.phase),"over");
+ assert.equal(await duration.isDisabled(),false);assert.equal(await duration.inputValue(),"30");
  assert.deepEqual(errors,[]);
  console.log("PASS original Three.js fruit renderer, private QR, actual WebKit controller page, host countdown, fruit spawn and disconnect stop; physical IMU not exercised");
 }finally{await mobile.close();await desktop.close()}
