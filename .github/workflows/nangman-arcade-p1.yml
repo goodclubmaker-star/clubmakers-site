@@ -57,6 +57,8 @@ jobs:
           exit 1
       - name: Verify TV and phone HTTP assets
         run: python3 arcade/verify-hosted.py http://127.0.0.1:3000
+      - name: Verify isolated derby relay and pinned baseball bundle
+        run: docker exec -i nangman-ci node --input-type=module < arcade/verify-derby-relay.mjs
       - name: Verify isolated fruit relay and original hosted assets
         run: docker exec -i nangman-ci node --input-type=module < arcade/verify-fruit-relay.mjs
       - name: Verify QR URL and game catalog over real sockets
