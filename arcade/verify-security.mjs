@@ -157,6 +157,26 @@ try {
   await sleep(250);
   const playing=event(host,"room:state",p=>p.room.currentRound?.phase==="playing");
   host.emit("round:start",{roomCode});await playing;
+  // P31: closing one of two authenticated host connections must not pause.
+  const spare=await connect(cookie);
+  assert.ok((await ack(spare,"room:create",{roomCode,hostName:"Backup host",language:"en"})).ok);
+  const stillRunning=event(p1,"room:state",p=>p.room.currentRound?.phase==="playing");
+  spare.close();
+  assert.ok(!(await stillRunning).room.pausedBy);
+  // Last host leaves: pause the authoritative clock and reject input while held.
+  const autoPaused=event(p1,"room:state",p=>!!p.room.pausedBy);
+  host.close();await autoPaused;
+  for(let i=0;i<5;i++)p1.emit("game:input",{roomCode,playerId,input:{type:"tap"}});
+  await sleep(250);
+  const hello=event(host,"server:hello");host.connect();await hello;
+  const heldState=event(host,"game:state",p=>p.game?.gameId==="tap-race"&&p.game.phase==="playing");
+  const recovered=await ack(host,"room:create",{roomCode,hostName:"Recovered host",language:"en"});
+  assert.ok(recovered.ok&&recovered.data.room.pausedBy);
+  const held=await heldState;
+  assert.equal(held.game.state.tapsByPlayer[playerId],0);
+  const resumedRound=event(p1,"room:state",p=>p.room.currentRound?.phase==="playing"&&!p.room.pausedBy);
+  host.emit("round:pause",{roomCode,paused:false});await resumedRound;
+  console.log("PASS redundant host remains live; last host disconnect freezes input, reconnect preserves pause and explicit resume");
   const finish=event(host,"room:state",p=>["result","scoreboard","finished"].includes(p.room.currentRound?.phase));
   for(let i=0;i<55;i++){p1.emit("game:input",{roomCode,playerId,input:{type:"tap"}});await sleep(40)}
   await finish;
