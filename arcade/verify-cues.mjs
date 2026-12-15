@@ -80,3 +80,10 @@ for(const id of ["nangman-reaction","nangman-ten","nangman-fire","drift-racer","
  for(const phase of ["round_intro","countdown","playing","locked","finished"])assert.equal(b({key:id,gameId:id,phase,remainingMs:900,active:true}),null);
 }
 console.log("PASS one-shot round banners, no late playing replay, timing/microphone and native overlay exclusions");
+
+const fireCue=createCueTracker();
+for(const phase of ["round_intro","countdown","playing","playing"])assert.equal(fireCue({key:"fire-quiet",gameId:"nangman-fire",phase,remainingMs:900,active:true}),null);
+assert.equal(fireCue({key:"fire-quiet",gameId:"nangman-fire",phase:"locked",remainingMs:null,active:true}),"finish");
+assert.ok(source.includes('kind==="finish"||kind==="goal"?14:8'));
+assert.ok(source.includes('clearFx();fx.remove()'));
+console.log("PASS microphone-sensitive live game remains silent; bounded depth accents and cleanup guards");
