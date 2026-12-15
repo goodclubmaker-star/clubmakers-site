@@ -30,6 +30,21 @@ function mount(root:unknown,source:HostGameStateSource){
  [data-phase="playing"] .na-flame[data-lit="true"] i:nth-child(2){animation-delay:-.27s}
  [data-phase="playing"] .na-flame[data-lit="true"] i:nth-child(3){animation-delay:-.41s}
  @keyframes na-flame-sway{to{transform:rotate(8deg) scale(.87,1.06)}}
+ /* P37-B: dimensional construction and juice-bar stages, no new game engine. */
+ [data-arcade-action="stack"]{background:radial-gradient(ellipse at 50% 8%,#426379,#192c3d 65%,#101d2a)!important}
+ [data-arcade-action="lemon"]{background:radial-gradient(ellipse at 50% 0%,#637944,#2c4938 58%,#172e28)!important}
+ [data-arcade-action="stack"] [data-action-grid],[data-arcade-action="lemon"] [data-action-grid]{grid-template-columns:repeat(var(--action-columns,5),minmax(0,1fr))!important;max-width:96%!important;gap:clamp(6px,1vw,16px)!important}
+ [data-arcade-action="stack"] [data-action-arena],[data-arcade-action="lemon"] [data-action-arena]{height:clamp(120px,calc((100dvh - 460px)/var(--action-rows,3)),280px)!important}
+ [data-arcade-action="stack"] [data-action-arena]{background:repeating-linear-gradient(0deg,transparent 0 calc(14.28% - 1px),#b0c7d52b 14.28%),radial-gradient(ellipse at 50% 100%,#3e6078,#172b3b)!important}
+ .na-stack-block{height:12%!important;border-radius:3px!important;background:linear-gradient(180deg,#ffe8b7 0 20%,#d49942 20% 83%,#936127 83%)!important;box-shadow:inset -5px 0 #8b5b334f,0 3px 0 #17253166!important}
+ .na-stack-moving{background:linear-gradient(180deg,#d5fff0 0 20%,#5cb8a4 20% 83%,#32786e 83%)!important}
+ .na-juice-glass{position:absolute;left:50%;bottom:27%;width:44%;height:56%;transform:translateX(-50%);border:2px solid #effad6b0;border-radius:12% 12% 24% 24%;overflow:hidden;background:linear-gradient(100deg,#ffffff21,#ffffff04 60%,#ffffff30);box-shadow:0 6px 10px #13251b88}
+ .na-juice-glass::after{content:"";position:absolute;inset:8% auto 10% 10%;width:8%;border-radius:8px;background:#ffffff52;pointer-events:none}
+ .na-juice-glass .na-juice-fill{background:linear-gradient(100deg,#e9a82f,#fff19b 50%,#efb638)!important;box-shadow:inset 0 5px #fff9c077}
+ .na-lemon-fruit{position:absolute;top:8%;left:9%;width:28%;aspect-ratio:1.4;border-radius:46% 58% 49% 54%;background:radial-gradient(ellipse at 31% 22%,#fff8a6,#f8cc36 52%,#a47b21 95%);transform:rotate(-22deg);box-shadow:0 5px 7px #18231988}
+ .na-lemon-fruit::before{content:"";position:absolute;top:-15%;left:42%;width:43%;height:30%;border-radius:90% 0;background:linear-gradient(#88c978,#397443);transform:rotate(-14deg)}
+ .na-lemon-drop{position:absolute;pointer-events:none;left:50%;top:14%;width:8px;height:12px;background:#fff19b;border-radius:70% 40% 65% 65%;box-shadow:0 0 5px #f9d76b}
+ @media(max-width:760px){[data-arcade-action="stack"] [data-action-grid],[data-arcade-action="lemon"] [data-action-grid]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
  @media(max-width:760px){[data-arcade-action="fire"] [data-action-grid]{grid-template-columns:repeat(3,minmax(0,1fr))!important}[data-arcade-action="fire"] [data-action-arena]{height:108px!important}}
  @media(prefers-reduced-motion:reduce){.na-flame,.na-flame i{animation:none!important;transition:none!important}}
  `;
@@ -73,14 +88,14 @@ function mount(root:unknown,source:HostGameStateSource){
   const cells:HTMLElement[]=[];
   if(mode==="stack"){
    arena.style.background="repeating-linear-gradient(0deg,#10251f 0,#10251f 14px,#254437 15px)";
-   arena.append(moving);
+   moving.classList.add("na-stack-block","na-stack-moving");arena.append(moving);
   }else if(mode==="lines"){
    arena.style.cssText+=";display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;box-sizing:border-box;max-width:126px;margin:auto";
    for(let i=0;i<16;i++){const c=el("span","","border-radius:4px;background:#315546;transition:background .14s");cells.push(c);arena.append(c)}
   }else if(mode==="lemon"){
-   const glass=el("div","","position:absolute;left:50%;top:6px;width:46%;height:72px;transform:translateX(-50%);border:2px solid #e8f3cda0;border-radius:5px 5px 14px 14px;overflow:hidden;background:#ffffff0a");
-   fill.style.background="linear-gradient(#fff19b,#e9a82f)";glass.append(fill);
-   const lemon=el("span","🍋","position:absolute;left:12%;top:12px;font-size:28px;transform:rotate(-20deg)");
+   const glass=el("div","","");glass.className="na-juice-glass";
+   fill.className="na-juice-fill";glass.append(fill);
+   const lemon=el("span","","");lemon.className="na-lemon-fruit";lemon.setAttribute("aria-hidden","true");
    const gauge=el("div","","position:absolute;left:8%;right:8%;bottom:9px;height:17px;border-radius:6px;background:#365343;overflow:hidden");
    gauge.append(el("div","","position:absolute;left:60%;width:20%;height:100%;background:#c4993d"),marker);
    arena.append(glass,lemon,gauge);
@@ -99,7 +114,7 @@ function mount(root:unknown,source:HostGameStateSource){
   panel.dataset.phase=g.phase??"";
   hint.textContent=live?(mode==="stack"||mode==="lemon"?"도전 "+s.step+" / 5":mode==="fire"?"좌우로 흔들거나 문질러 불꽃을 키우세요!":"휴대폰으로 조작하세요!"):s.stage==="reveal"&&g.phase==="playing"?"결과 · 다음 도전 준비":g.phase==="finished"?"최종 결과":"준비 / 결과";
   const sorted=[...s.entries].sort((a,b)=>b.score-a.score);
-  if(mode==="fire"){const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(sorted.length*1.5))));grid.style.setProperty("--action-columns",String(columns));grid.style.setProperty("--action-rows",String(Math.max(1,Math.ceil(sorted.length/columns))))}
+  if(mode==="fire"||mode==="stack"||mode==="lemon"){const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(sorted.length*1.5))));grid.style.setProperty("--action-columns",String(columns));grid.style.setProperty("--action-rows",String(Math.max(1,Math.ceil(sorted.length/columns))))}
   const activeIds=new Set(sorted.map(e=>e.id));
   for(const [id,c] of cards)if(!activeIds.has(id)){c.card.remove();cards.delete(id)}
   sorted.forEach((e,i)=>{
@@ -114,12 +129,12 @@ function mount(root:unknown,source:HostGameStateSource){
    if(mode==="stack"){
     while(c.blocks.length>e.blocks.length)c.blocks.pop()!.remove();
     e.blocks.forEach((b,j)=>{
-     let block=c!.blocks[j];if(!block){block=el("div","","position:absolute;height:13px;border-radius:3px;background:linear-gradient(#ffe9ab,#c98a37);box-shadow:inset 0 -2px #926332");c!.blocks.push(block);c!.arena.append(block);if(p)pop(block)}
-     block.style.bottom=(j*15)+"px";block.style.left=b.left+"%";block.style.width=b.width+"%";
+     let block=c!.blocks[j];if(!block){block=el("div","","position:absolute");block.className="na-stack-block";c!.blocks.push(block);c!.arena.append(block);if(p)pop(block)}
+     block.style.bottom=(j*14.28)+"%";block.style.left=b.left+"%";block.style.width=b.width+"%";
     });
     const b=e.blocks.at(-1);
     c.moving.hidden=!live||e.lastStep===s.step||!b;
-    if(b){c.moving.style.bottom=(e.blocks.length*15)+"px";c.moving.style.left=(s.position*(100-b.width)/100)+"%";c.moving.style.width=b.width+"%"}
+    if(b){c.moving.style.bottom=(e.blocks.length*14.28)+"%";c.moving.style.left=(s.position*(100-b.width)/100)+"%";c.moving.style.width=b.width+"%"}
    }else if(mode==="lines"){
     e.board.forEach((v,j)=>{const cell=c!.cells[j];cell.style.background=v?"linear-gradient(145deg,#f7d990,#c68d42)":"#315546";if(p?.board[j]&&!v)pop(cell,"clear")});
    }else if(mode==="lemon"){
@@ -138,7 +153,20 @@ function mount(root:unknown,source:HostGameStateSource){
    if(p&&e.attempts>p.attempts){
     const delta=e.score-p.score;
     c.feedback.textContent=mode==="fire"?(e.heat===100?"🔥 불꽃 완성!":"+"+delta+" 열기"):mode==="lines"?(delta>0?"줄 제거! +"+delta:"블록 채우기"):delta>0?"+"+delta+"점":"아쉬워요!";
-    if(delta>0)pop(c.score);else if(mode==="stack"||mode==="lemon")pop(c.arena,"miss");
+    if(delta>0){
+     pop(c.score);
+     if(mode==="lemon"&&!reduce){
+      const fruit=c.arena.querySelector<HTMLElement>(".na-lemon-fruit");
+      fruit?.getAnimations().forEach(a=>a.cancel());
+      fruit?.animate([{transform:"rotate(-22deg) scale(1)"},{transform:"rotate(-22deg) scale(.8,1.12)"},{transform:"rotate(-22deg) scale(1)"}],{duration:220});
+      c.arena.querySelectorAll(".na-lemon-drop").forEach(n=>n.remove());
+      for(let j=0;j<4;j++){
+       const drop=el("i","","");drop.className="na-lemon-drop";c.arena.append(drop);
+       const a=drop.animate([{opacity:1,transform:"translate("+((j-1.5)*9)+"px,0)"},{opacity:0,transform:"translate("+((j-1.5)*13)+"px,50px) scale(.5)"}],{duration:300+j*55,easing:"ease-in"});
+       a.onfinish=()=>drop.remove();a.oncancel=()=>drop.remove();
+      }
+     }
+    }else if(mode==="stack"||mode==="lemon")pop(c.arena,"miss");
    }
    c.previous=e;
   });
