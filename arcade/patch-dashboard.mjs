@@ -28,3 +28,70 @@ patch("shellRail.ts",[
 ]);
 const css=readFileSync("/tmp/nangman/dashboard.css","utf8")+`\n.na-tile-description{display:block;overflow:visible;min-height:2.8em;font-size:12px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}.na-player-range,.na-setup-player-range{font-weight:800;color:#f5ce81;font-size:12px}.na-setup-player-range{margin:6px 0 0}.opl-shell .opl-tile-meta{white-space:normal}.opl-shell .opl-tile-body{min-width:0}@media(max-width:800px){.na-tile-description{font-size:12px}}\n`;
 patch("shellStyles.ts",[['style.textContent = css;',"style.textContent = css + "+JSON.stringify("\n"+css)+";"]]);
+
+// P23: browse by genre or controller type without changing server catalog/selection.
+patch("shellCatalog.ts",[
+ ['function tileArt(game: AvailableGameDto): string {',`nangmanArtwork["tap-race"]=["스피드","연타","#245caa",'<path d="M0 135L0 105L240 25V135Z" fill="#20334c"/><g stroke="#e0bb77" stroke-width="5" fill="none"><path d="M47 119V21M88 119V21M47 32H88M47 51H88M47 70H88M47 89H88M47 108H88"/><path d="M152 119V21M193 119V21M152 32H193M152 51H193M152 70H193M152 89H193M152 108H193"/></g><g stroke="#aaf4e0" stroke-width="7" stroke-linecap="round" fill="none"><circle cx="68" cy="43" r="9" fill="#aaf4e0" stroke="none"/><path d="M68 55V76L53 89M68 76L82 96M68 58L51 49M68 58L84 69"/></g><g stroke="#ffce7a" stroke-width="7" stroke-linecap="round" fill="none"><circle cx="173" cy="69" r="9" fill="#ffce7a" stroke="none"/><path d="M173 81V100L158 111M173 100L188 118M173 83L157 73M173 83L189 92"/></g>'];
+nangmanArtwork["air-hockey"]=["대전","가상 조이스틱","#325a82",'<rect x="24" y="17" width="192" height="101" rx="14" fill="#c5e4ee" stroke="#fff4cf" stroke-width="4"/><path d="M120 18V117" stroke="#527993" stroke-width="3"/><circle cx="120" cy="67" r="24" fill="none" stroke="#527993" stroke-width="3"/><circle cx="65" cy="68" r="22" fill="#4a9eb8" stroke="#fff" stroke-width="3"/><circle cx="177" cy="68" r="22" fill="#de8757" stroke="#fff" stroke-width="3"/><circle cx="130" cy="51" r="8" fill="#182b3c"/></svg>'.replace("</svg>","")];
+nangmanArtwork["drift-racer"]=["레이싱","자동차 컨트롤러","#34375b",'<path d="M0 135L88 0H152L240 135Z" fill="#142334"/><path d="M120 0V135" stroke="#f6d593" stroke-width="4" stroke-dasharray="14 12"/><g transform="translate(69 65) rotate(-12)"><rect width="47" height="52" rx="9" fill="#68d7c7"/><rect x="8" y="10" width="31" height="18" rx="5" fill="#233b58"/><path d="M9 53L17 71M38 53L30 71" stroke="#ffcc71" stroke-width="5"/></g><g transform="translate(141 37) rotate(10)"><rect width="36" height="43" rx="8" fill="#ef9a63"/><rect x="6" y="8" width="24" height="14" rx="4" fill="#233b58"/></g>'];
+function tileArt(game: AvailableGameDto): string {`],
+ ['data-action="select-game" data-game-id="${escapeHtml(game.id)}"','data-action="select-game" data-game-id="${escapeHtml(game.id)}" data-na-genre="${escapeHtml(tileCategory(game))}" data-na-input="${escapeHtml(tileInput(game))}"'],
+ ['<p class="na-setup-player-range">참여 인원:', '<p class="na-setup-control">조작: ${escapeHtml(tileInput(game))}</p><p class="na-setup-player-range">참여 인원:']
+]);
+patch("hostShell.ts",[
+ ['        <div class="opl-catalog" data-section="catalog"></div>',`        <section class="na-catalog-tools" data-section="catalog-tools" aria-label="게임 찾기">
+          <div class="na-filter-row" role="group" aria-label="게임 장르">
+            <button type="button" data-na-filter="all" aria-pressed="true">전체</button>
+            <button type="button" data-na-filter="스피드" aria-pressed="false">스피드</button>
+            <button type="button" data-na-filter="타이밍" aria-pressed="false">타이밍</button>
+            <button type="button" data-na-filter="두뇌·선택" aria-pressed="false">두뇌·선택</button>
+            <button type="button" data-na-filter="아케이드" aria-pressed="false">아케이드</button>
+            <button type="button" data-na-filter="창의력" aria-pressed="false">창의력</button>
+            <button type="button" data-na-filter="motion" aria-pressed="false">모션·입김</button>
+            <input type="search" data-na-search aria-label="게임 검색" placeholder="게임 이름·조작 검색" maxlength="40">
+          </div>
+          <div class="na-catalog-status"><span data-na-visible role="status" aria-live="polite"></span><button type="button" data-na-reset hidden>필터 초기화</button></div>
+          <div class="na-heat-shortcuts" data-na-heat-shortcuts><strong>소규모 토너먼트</strong><button type="button" data-na-heat="air-hockey">에어하키 · 2인</button><button type="button" data-na-heat="drift-racer">드리프트 레이서 · 4인</button><span>조별 경기 → 자동 순위</span></div>
+        </section>
+        <div class="opl-catalog" data-section="catalog"></div>`],
+ ['    catalog: query("catalog"),','    catalog: query("catalog"),\n    catalogTools: query("catalog-tools"),'],
+ ['  let signatures = { ...emptySignatures };',`  let catalogFilter="all";
+  const search=nodes.catalogTools.querySelector<HTMLInputElement>("[data-na-search]")!;
+  const visibleCount=nodes.catalogTools.querySelector<HTMLElement>("[data-na-visible]")!;
+  const resetFilter=nodes.catalogTools.querySelector<HTMLButtonElement>("[data-na-reset]")!;
+  const heatShortcuts=nodes.catalogTools.querySelector<HTMLElement>("[data-na-heat-shortcuts]")!;
+  let filterRoom="";
+  function applyCatalogFilter(){
+    const term=search.value.trim().toLocaleLowerCase();
+    const tiles=Array.from(nodes.catalog.querySelectorAll<HTMLButtonElement>(".opl-tile"));
+    let count=0;
+    for(const tile of tiles){
+      const mode=tile.dataset.naInput??"";
+      const matches=catalogFilter==="all"||(catalogFilter==="motion"?/기울이기|흔들기|입김/.test(mode):tile.dataset.naGenre===catalogFilter);
+      tile.hidden=!(matches&&(!term||tile.textContent?.toLocaleLowerCase().includes(term)));
+      if(!tile.hidden)count++;
+    }
+    visibleCount.textContent=count===0?"검색 결과가 없습니다.":count+" / "+tiles.length+"개 게임";
+    resetFilter.hidden=catalogFilter==="all"&&!term;
+    nodes.catalogTools.querySelectorAll<HTMLButtonElement>("[data-na-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.naFilter===catalogFilter)));
+  }
+  function clearCatalogFilter(){catalogFilter="all";search.value="";applyCatalogFilter()}
+  search.addEventListener("input",applyCatalogFilter);
+  resetFilter.addEventListener("click",clearCatalogFilter);
+  nodes.catalogTools.addEventListener("click",event=>{
+    const button=(event.target as HTMLElement).closest<HTMLButtonElement>("button");
+    if(button?.dataset.naFilter){catalogFilter=button.dataset.naFilter;applyCatalogFilter()}
+    if(button?.dataset.naHeat){
+      const remote=document.querySelector<HTMLDetailsElement>("#na-remote > details");
+      const tournament=document.querySelector<HTMLDetailsElement>("#na-tournament");
+      if(remote&&tournament){
+        remote.open=true;tournament.open=true;
+        tournament.querySelector<HTMLButtonElement>('[data-native-preset="'+button.dataset.naHeat+'"]')?.click();
+        tournament.scrollIntoView({block:"nearest"});
+      }
+    }
+  });
+  let signatures = { ...emptySignatures };`],
+ ['    const catalogSignature = [','    if(filterRoom!==room.code){filterRoom=room.code;clearCatalogFilter()}\n    nodes.catalogTools.hidden=Boolean(selected)||room.availableGames.length<=1;\n    heatShortcuts.hidden=room.availableGames.length<=1;\n    const catalogSignature = ['],
+ ['            locked\n          });','            locked\n          });\n      applyCatalogFilter();']
+]);
