@@ -237,3 +237,12 @@ export function buildEventResults(code:string){
  let rank=1;
  return {version:1,roomCode:code,exportedAt:Date.now(),omitted:h?.omitted??0,records,standings:standings.map((t,i)=>{const p=standings[i-1];if(i&&(p.gold!==t.gold||p.silver!==t.silver||p.bronze!==t.bronze||p.points!==t.points))rank=i+1;return {...t,rank}})};
 }
+
+// P32: private server-only checkpoint payload. Never expose reconnect credentials via HTTP.
+export function exportEventCheckpoint(code:string){
+ return {tournament:tournaments.get(code)??null,history:eventHistory.get(code)??null};
+}
+export function restoreEventCheckpoint(code:string,value:ReturnType<typeof exportEventCheckpoint>){
+ if(value.tournament)tournaments.set(code,value.tournament);
+ if(value.history)eventHistory.set(code,value.history);
+}
