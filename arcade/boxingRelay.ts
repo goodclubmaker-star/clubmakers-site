@@ -2,7 +2,8 @@
 import {randomBytes} from "node:crypto";
 import {createRequire} from "node:module";
 import type {Namespace,Socket} from "socket.io";
-import {isAdmin,allowBrowserOrigin,allowAdmission} from "./nangmanAdmin.js";
+import {isAdmin,allowBrowserOrigin,allowAdmission,prepareExternalHeat,externalHeatCurrent,externalPlayerSlot,commitExternalHeat,type ExternalHeat} from "./nangmanAdmin.js";
+import type {RoomRecord} from "../../rooms/roomStore.js";
 const qr=createRequire(import.meta.url)("qrcode") as {toDataURL(s:string,o:{width:number;margin:number}):Promise<string>};
 const keys=new Set(["KeyJ","KeyK","KeyU","KeyI","KeyN","KeyM","Space","KeyA","KeyD","KeyS"]);
 export function boxingInput(v:unknown):{code:string;down:boolean}|null{
@@ -10,17 +11,20 @@ export function boxingInput(v:unknown):{code:string;down:boolean}|null{
  const m=v as Record<string,unknown>;
  return typeof m.code==="string"&&keys.has(m.code)&&typeof m.down==="boolean"?{code:m.code,down:m.down}:null;
 }
-type Room={token:string;host:Socket;phones:(Socket|null)[];started:boolean;ended:boolean;timer:ReturnType<typeof setTimeout>};
-export function installBoxingRelay(ns:Namespace,controllerOrigin:string){
+type Room={token:string;host:Socket;phones:(Socket|null)[];started:boolean;ended:boolean;heat?:ExternalHeat;startedAt:number;roundMs:number;rounds:number;timer:ReturnType<typeof setTimeout>};
+export function installBoxingRelay(ns:Namespace,controllerOrigin:string,lookup:(code:string)=>RoomRecord|undefined){
  const origin=new URL(controllerOrigin).origin,rooms=new Map<string,Room>();
+ const resolve=(a:Record<string,unknown>)=>{const h=a.heat as Record<string,unknown>|undefined;return a.mode==="versus"&&h&&typeof h.parent==="string"?prepareExternalHeat(lookup(h.parent),h,"boxing"):undefined};
+ const current=(h:ExternalHeat)=>lookup(h.parent.code)===h.parent&&externalHeatCurrent(h);
+ const allowedSlot=(r:Room,a:Record<string,unknown>)=>r.heat?(current(r.heat)?externalPlayerSlot(r.heat,a.deviceId,a.reconnectToken):-1):r.phones.indexOf(null);
  const admin=(s:Socket)=>isAdmin(s.handshake.headers.cookie)&&allowBrowserOrigin(s.handshake.headers.origin);
  const close=(r:Room)=>{if(rooms.get(r.token)!==r)return;rooms.delete(r.token);clearTimeout(r.timer);for(const p of r.phones){p?.emit("closed");p?.disconnect()}r.host.disconnect()};
  ns.use((s,next)=>{
   if(!allowBrowserOrigin(s.handshake.headers.origin)||!allowAdmission(s.handshake.address))return next(new Error("접속 제한"));
   const a=s.handshake.auth;
-  if(a.role==="host"&&admin(s)&&rooms.size<4)return next();
+  if(a.role==="host"&&admin(s)&&rooms.size<4&&(!a.heat||resolve(a)))return next();
   const r=typeof a.token==="string"?rooms.get(a.token):undefined;
-  if(a.role==="phone"&&r&&r.phones.includes(null)&&!r.started&&!r.ended)return next();
+  if(a.role==="phone"&&r&&!r.started&&!r.ended){const slot=allowedSlot(r,a);if(slot>=0&&r.phones[slot]===null)return next()}
   next(new Error("QR 또는 참가 권한을 확인하세요"));
  });
  ns.on("connection",s=>{
@@ -28,19 +32,33 @@ export function installBoxingRelay(ns:Namespace,controllerOrigin:string){
   const a=s.handshake.auth;
   if(a.role==="host"){
    if(!admin(s)||rooms.size>=4){s.disconnect();return}
+   const heat=resolve(a);if(a.heat&&!heat){s.disconnect();return}
    const token=randomBytes(24).toString("hex");
-   const r:Room={token,host:s,phones:a.mode==='versus'?[null,null]:[null],started:false,ended:false,timer:setTimeout(()=>close(r),2*60*60*1000)};
+   const r:Room={token,host:s,phones:a.mode==='versus'?[null,null]:[null],started:false,ended:false,heat,startedAt:0,roundMs:0,rounds:0,timer:setTimeout(()=>close(r),2*60*60*1000)};
    r.timer.unref();rooms.set(token,r);
-   const url=origin+"/boxing/controller.html#"+token;
+   const url=origin+"/boxing/controller.html"+(heat?"?parent="+heat.parent.code:"")+"#"+token;
    void qr.toDataURL(url,{width:240,margin:2}).then(image=>{if(rooms.get(token)===r&&s.connected)s.emit("pairing",{url,qr:image})}).catch(()=>{if(s.connected)s.emit("pairing",{url,qr:null})});
-   s.on("start",(ack:unknown)=>{if(typeof ack!=="function")return;if(rooms.get(token)!==r||!admin(s)||!r.phones.every(p=>p?.connected)||r.started||r.ended){ack(false);return}r.started=true;ack(true);for(const p of r.phones)p?.emit("playing")});
+   const begin=(roundMs:number,rounds:number,ack:unknown)=>{
+    if(typeof ack!=="function")return;
+    if(rooms.get(token)!==r||!admin(s)||!r.phones.every(p=>p?.connected)||r.started||r.ended||r.heat&&!current(r.heat)||![30000,45000,60000].includes(roundMs)||![1,2,3].includes(rounds)){ack(false);return}
+    r.started=true;r.startedAt=Date.now();r.roundMs=roundMs;r.rounds=rounds;ack(true);for(const p of r.phones)p?.emit("playing");
+   };
+   s.on("start",(ack:unknown)=>{if(r.heat){if(typeof ack==="function")ack(false);return}begin(60000,3,ack)});
+   s.on("boxing-start",(v:unknown,ack:unknown)=>{const x=v as {roundMs:number;rounds:number}|null;begin(x?.roundMs??0,x?.rounds??0,ack)});
+   s.on("boxing-result",(v:unknown,ack:unknown)=>{
+    if(typeof ack!=="function")return;
+    const x=v as {kind:string;winner:number;round:number}|null,elapsed=Date.now()-r.startedAt;
+    // The authenticated TV reports the original Match result; the relay does not simulate combat.
+    if(!r.heat||!current(r.heat)||rooms.get(token)!==r||!admin(s)||!r.started||r.ended||!r.phones.every(p=>p?.connected)||!x||![0,1].includes(x.winner)||!Number.isInteger(x.round)||x.round<1||x.round>r.rounds||!["ko","tko","decision"].includes(x.kind)||elapsed<3000||(x.kind==="decision"&&(x.round!==r.rounds||elapsed<3000+r.roundMs*r.rounds+8000*(r.rounds-1)))){ack(false);return}
+    const ok=commitExternalHeat(r.heat,[x.winner,1-x.winner]);if(ok){r.ended=true;for(const p of r.phones)p?.emit("ended")}ack(ok);
+   });
    s.on("end",()=>{if(rooms.get(token)===r&&admin(s)){r.ended=true;for(const p of r.phones)p?.emit("ended")}});
    s.on("disconnect",()=>close(r));
    return;
   }
   const r=typeof a.token==="string"?rooms.get(a.token):undefined;
   if(!r||!r.phones.includes(null)||r.started||r.ended||!allowBrowserOrigin(s.handshake.headers.origin)){s.disconnect();return}
-  const slot=r.phones.indexOf(null);r.phones[slot]=s;
+  const slot=allowedSlot(r,a);if(slot<0||r.phones[slot]!==null){s.disconnect();return}r.phones[slot]=s;
   const presence=()=>r.host.emit("phone",r.phones.filter(Boolean).length);
   presence();s.emit("joined",{slot,total:r.phones.length});
   let tokens=24,at=Date.now();const held=new Set<string>();

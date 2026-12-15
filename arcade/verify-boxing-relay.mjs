@@ -18,11 +18,15 @@ try{
  assert.equal(boxingInput({code:"F5",down:true}),null);assert.equal(boxingInput({code:"KeyJ",down:"true"}),null);
  assert.deepEqual(boxingInput({code:"KeyJ",down:true,slot:99}),{code:"KeyJ",down:true});
  await deny({role:"host"});await deny({role:"phone",token:"0".repeat(48)});
+ const invalid=make({role:"host",mode:"versus",heat:{parent:"ZZZZ",revision:"1",match:"1-1",instance:"invalid"}},true),rejected=event(invalid,"connect_error");invalid.connect();await rejected;assert.equal(invalid.connected,false);
  const a=await host(),b=await host();assert.notEqual(a.token,b.token);assert.equal(await start(a.s),false);
  const p=await phone(a),other=await phone(b);await deny({role:"phone",token:a.token});
  let leaked=0,pre=0;const before=()=>pre++;a.s.on("input",before);b.s.on("input",()=>leaked++);
  p.emit("input",{code:"KeyJ",down:true});await new Promise(r=>setTimeout(r,120));assert.equal(pre,0);a.s.off("input",before);
+ const cmd=(s,name,value)=>new Promise((r,j)=>s.timeout(3000).emit(name,value,(err,v)=>err?j(err):r(v)));
+ assert.equal(await cmd(a.s,"boxing-start",{roundMs:1000,rounds:1}),false);
  assert.equal(await start(a.s),true);
+ assert.equal(await cmd(a.s,"boxing-result",{kind:"ko",winner:0,round:1}),false);
  const punch=event(a.s,"input");p.emit("input",{code:"KeyJ",down:true});assert.deepEqual(await punch,{code:"KeyJ",down:true,slot:0});
  const guard=event(a.s,"input");p.emit("input",{code:"Space",down:true});assert.deepEqual(await guard,{code:"Space",down:true,slot:0});
  const release=event(a.s,"release");p.disconnect();assert.deepEqual(await release,{slot:0});
