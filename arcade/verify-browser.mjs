@@ -102,6 +102,23 @@ try{
  assert.equal(await visibleTiles.count(),16);
  console.log("PASS catalog genre/motion/search/reset, native presets and all 16 games preserved");
 
+ // P33: a server restart without a checkpoint must not silently erase the old QR session.
+ const lostContext=await desktop.newContext({viewport:{width:390,height:844},hasTouch:true,locale:"ko-KR"});
+ const lost=await lostContext.newPage();observe(lost,"phone-lost-session");
+ const missingToken="reconnect-qa-missing-session";
+ await lost.addInitScript(({missingToken})=>{
+  localStorage.setItem("open-party-lab.device-id","qa-lost-device");
+  localStorage.setItem("open-party-lab.reconnect-session:0000",JSON.stringify({roomCode:"0000",playerId:"qa-lost-player",playerName:"QA lost",reconnectToken:missingToken,savedAt:Date.now()}));
+ },{missingToken});
+ await lost.goto(base+"/controller/#join?room=0000&lang=en");
+ const phoneRecovery=lost.locator("[data-na-phone-recovery]");
+ await phoneRecovery.filter({hasText:"기존 참가 정보를 서버에서 찾지 못했습니다"}).waitFor({timeout:20000});
+ await phoneRecovery.locator("[data-na-phone-retry]").click();
+ await phoneRecovery.filter({hasText:"기존 참가 정보를 서버에서 찾지 못했습니다"}).waitFor({timeout:15000});
+ assert.equal(await lost.evaluate(()=>JSON.parse(localStorage.getItem("open-party-lab.reconnect-session:0000")).reconnectToken),missingToken);
+ await lost.screenshot({path:artifacts+"/phone-session-recovery.png"});
+ await lostContext.close();
+ console.log("PASS missing server-side session shows actionable recovery, manual retry and preserves scoped token");
  const phonePages=[];
  for(const [browser,label,width,height] of [[desktop,"chromium",360,800],[safari,"webkit",390,844]]){
    const ctx=await browser.newContext({viewport:{width,height},hasTouch:true,locale:"ko-KR"});
