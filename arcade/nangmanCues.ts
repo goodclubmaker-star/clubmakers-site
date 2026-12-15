@@ -179,6 +179,14 @@ export function createComboTracker(){
   return 0;
  };
 }
+export function kartEngineMix(snapshot:unknown):{hz:number;gain:number;cutoff:number}|null{
+ const racers=((snapshot??{}) as {racers?:{isBot:boolean;finished:boolean;speed:number;boostActive:boolean}[]}).racers??[];
+ const active=racers.filter(r=>!r.isBot&&!r.finished&&Number.isFinite(r.speed));
+ if(!active.length)return null;
+ const speed=Math.min(1.3,active.reduce((n,r)=>n+Math.max(0,r.speed),0)/active.length/900);
+ const boost=active.some(r=>r.boostActive);
+ return {hz:48+speed*105+(boost?14:0),gain:.012+speed*.020,cutoff:180+speed*430+(boost?90:0)};
+}
 export function nativeAccent(cue:Cue):{from:number;to:number;duration:number;gain:number}|null{
  if(cue==="turbo")return {from:100,to:540,duration:.28,gain:.065};
  if(cue==="impact")return {from:220,to:42,duration:.20,gain:.095};
@@ -282,6 +290,30 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   for(let i=0;i<3;i++)hit(t+i*.035,duration,[520,920,1450][i],kind==="overtake" ? .022:.036,(i-1)*.55,true);
   for(let i=0;i<(kind==="overtake"?6:11);i++)hit(t+.05+i*.075+(i%3)*.016,.11,1800+i%4*310,.035,(i%5-2)*.35);
  }
+ // One shared low engine bed follows the average human kart speed; no per-kart voices.
+ let engine:{low:OscillatorNode;high:OscillatorNode;filter:BiquadFilterNode;gain:GainNode}|null=null;
+ let engineAt=-Infinity;
+ function stopEngine(){
+  if(!engine)return;
+  const e=engine;engine=null;
+  for(const o of [e.low,e.high]){try{o.stop()}catch{}o.disconnect()}
+  e.filter.disconnect();e.gain.disconnect();
+ }
+ function updateEngine(snapshot:unknown){
+  const mix=kartEngineMix(snapshot);
+  if(!mix||!context||context.state!=="running"||readHostSoundEffectsVolume()===0){stopEngine();return}
+  if(performance.now()-engineAt<90&&engine)return;
+  engineAt=performance.now();const a=context,t=a.currentTime;
+  if(!engine){
+   const low=a.createOscillator(),high=a.createOscillator(),filter=a.createBiquadFilter(),gain=a.createGain();
+   low.type="triangle";high.type="sawtooth";filter.type="lowpass";filter.Q.value=.6;gain.gain.value=0;
+   low.frequency.value=mix.hz;high.frequency.value=mix.hz*2.01;filter.frequency.value=mix.cutoff;
+   low.connect(filter);high.connect(filter);filter.connect(gain);gain.connect(a.destination);low.start();high.start();
+   engine={low,high,filter,gain};
+  }
+  engine.low.frequency.setTargetAtTime(mix.hz,t,.09);engine.high.frequency.setTargetAtTime(mix.hz*2.01,t,.09);
+  engine.filter.frequency.setTargetAtTime(mix.cutoff,t,.12);engine.gain.gain.setTargetAtTime(mix.gain,t,.09);
+ }
  const stop=()=>{for(const voice of voices){try{voice.stop()}catch{}}voices.clear()};
  const unlock=()=>{
   if(!context){try{context=new AudioContext()}catch{return}}
@@ -327,7 +359,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  }
  function sync(){
   const room=state.room,r=room?.currentRound;
-  if(!state.connected||!r||room?.pausedBy||document.hidden){cancelSpeech();overtake("","","",null,performance.now());combo("","","",null,performance.now());clearFx();clearBanner();bannerTrack({key:"",gameId:"",phase:"",remainingMs:null,active:false});bannerKey="";clearEffect();native({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
+  if(!state.connected||!r||room?.pausedBy||document.hidden){stopEngine();cancelSpeech();overtake("","","",null,performance.now());combo("","","",null,performance.now());clearFx();clearBanner();bannerTrack({key:"",gameId:"",phase:"",remainingMs:null,active:false});bannerKey="";clearEffect();native({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
   const remaining=r.phaseEndsAt===null?null:Math.max(0,r.phaseEndsAt-client.getServerTime());
   const roundKey=room!.code+":"+r.roundNumber+":"+r.gameId;
   if(bannerKey!==roundKey){cancelSpeech();clearFx();clearBanner();clearEffect();bannerKey=roundKey}
@@ -339,6 +371,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   const cue=tracker(input);
   const actionCue=gameplay({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:state.game?.gameId===r.gameId&&state.game.roundNumber===r.roundNumber?state.game.state:null,now:performance.now()});
   const snapshot=state.game?.gameId===r.gameId&&state.game.roundNumber===r.roundNumber?state.game.state:null;
+  if(r.gameId==="drift-racer"&&r.phase==="playing")updateEngine(snapshot);else stopEngine();
   const effect=native({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:snapshot,now:performance.now()});
   if(!["playing","locked"].includes(r.phase))clearEffect();
   if(effect){showEffect(effect);if(r.gameId==="drift-racer"&&readHostSoundEffectsVolume()>0)window.dispatchEvent(new CustomEvent("nangman-music-duck",{detail:effect.kind==="finish"?1200:effect.kind==="hit"?500:300}))}
@@ -357,7 +390,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  }
  const unsub=client.subscribe(s=>{state=s;sync()});
  const timer=window.setInterval(sync,100);
- const hide=()=>{if(document.hidden){cancelSpeech();stop();clearFx();clearEffect();clearBanner()}};
+ const hide=()=>{if(document.hidden){stopEngine();cancelSpeech();stop();clearFx();clearEffect();clearBanner()}};
  document.addEventListener("visibilitychange",hide);
- return()=>{unsub();clearInterval(timer);cancelSpeech();stop();clearEffect();clearBanner();banner.remove();overlay.remove();clearFx();fx.remove();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
+ return()=>{unsub();clearInterval(timer);stopEngine();cancelSpeech();stop();clearEffect();clearBanner();banner.remove();overlay.remove();clearFx();fx.remove();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
 }
