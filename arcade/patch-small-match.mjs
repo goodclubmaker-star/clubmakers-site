@@ -151,7 +151,7 @@ patch(deviceSession,'  clearReconnectToken();\n  clearDeviceId();','  clearRecon
 patch(deviceSession,'export function rotateDeviceId(): string {','export function rotateDeviceId(): string {\n  if(roomScope)return getOrCreateDeviceId();');
 
 // P27: capture normal round results at the server's score-commit boundary, not browser events.
-patch(socket,'import { isAdmin } from "./nangmanAdmin.js";','import { isAdmin, initializeEventHistory } from "./nangmanAdmin.js";');
+patch(socket,'import { isAdmin, allowAdmission } from "./nangmanAdmin.js";','import { isAdmin, allowAdmission, initializeEventHistory } from "./nangmanAdmin.js";');
 patch(socket,'      leavePreviousIdentity(socket, "host", room.code);','      if(!reusableHeat&&(!requestedRoomCode||createLocalPrimaryRoom))initializeEventHistory(room);\n      leavePreviousIdentity(socket, "host", room.code);');
 const transition=root+"game-engine/gameTransitionService.ts";
 patch(transition,'import type { RoomRecord } from "../rooms/roomStore.js";','import type { RoomRecord } from "../rooms/roomStore.js";\nimport { archiveCommittedRound } from "../network/socket/nangmanAdmin.js";');
