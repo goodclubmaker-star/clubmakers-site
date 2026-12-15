@@ -509,3 +509,16 @@ patch(music,'    if (this.currentTrackId === this.desiredTrackId && this.current
     }
     if (this.currentTrackId === this.desiredTrackId && this.currentSource) {`);
 patch(music,'    const buffer = await this.getTrackBuffer(nextTrackId);','    const buffer = await this.getTrackBuffer(nextTrackId);');
+
+// P37-E7: a distinct final-sprint composition, not merely louder or faster playback.
+patch(music,'const raceGames = new Set(',`musicProfiles["na-race-final"]={...musicProfiles["na-race"],bpm:176,leadPattern:[0,7,12,15,19,15,12,7,3,10,15,19,15,10,7,3,0,7,12,19,24,19,12,7,5,12,17,21,17,12,7,0],barProgression:[0,5,3,7,0,3,5,7],kickPattern:[1,0,.55,0,1,0,.6,0,1,0,.55,0,1,.45,.65,0],snarePattern:[0,0,0,.2,.9,0,0,0,0,0,0,.25,.9,.3,.5,.7],hatPattern:[.3,.18,.5,.2,.3,.2,.6,.3,.3,.18,.5,.2,.3,.4,.65,.5],bassPattern:[0,0,7,null,0,7,0,null,0,0,7,null,0,7,7,null],crossfadeSeconds:.16};
+const raceGames = new Set(`);
+patch(music,'  if (id === "drift-racer") return "na-kart";',`  // Tap totals are monotonic within a round. Only current-round public progress can select the final theme.
+  if(id==="tap-race"&&state.game?.gameId===id&&state.game.roundNumber===state.room.currentRound?.roundNumber){
+    const progress=state.game.state as {tapsByPlayer?:Record<string,number>;targetTaps?:number}|null;
+    const target=progress?.targetTaps??0;
+    if(target>0&&Math.max(0,...Object.values(progress?.tapsByPlayer??{}))>=Math.ceil(target*.78))return "na-race-final";
+  }
+  if (id === "drift-racer") return "na-kart";`);
+patch(music,'      if(next!=="na-silent"&&!this.bufferCache.has(next))void this.getTrackBuffer(next).catch(()=>{});',`      if(next!=="na-silent"&&!this.bufferCache.has(next))void this.getTrackBuffer(next).catch(()=>{});
+      if(room.selectedGameId==="tap-race"&&!this.bufferCache.has("na-race-final"))void this.getTrackBuffer("na-race-final").catch(()=>{});`);
