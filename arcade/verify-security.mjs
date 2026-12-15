@@ -74,6 +74,22 @@ try {
    assert.equal((await request({action:"reset",revision:t.revision})).status,200);
   }
   console.log("PASS 15 entrant tournaments, all 2/3/4 modes, byes, shared state, winner validation and stale command rejection");
+  // P27: completed tournaments survive reset; no duplicate results from stale commands.
+  const resultsEndpoint=endpoint+"?results=1";
+  assert.equal((await fetch(resultsEndpoint)).status,403);
+  assert.equal((await fetch(resultsEndpoint,{headers:{cookie,origin:"https://wrong.example"}})).status,403);
+  const results=async()=>{const response=await fetch(resultsEndpoint,{headers:{cookie}});assert.equal(response.status,200);return (await response.json()).results};
+  const archive=await results();
+  assert.equal(archive.records.length,3);
+  assert.equal(new Set(archive.records.map(r=>r.id)).size,3);
+  assert.equal(archive.standings.length,15);
+  assert.equal(archive.standings.reduce((s,r)=>s+r.gold,0),3);
+  assert.equal(archive.standings.reduce((s,r)=>s+r.silver,0),3);
+  assert.ok(archive.standings.reduce((s,r)=>s+r.bronze,0)>=3);
+  assert.ok(archive.standings.every(r=>r.points===0));
+  assert.equal(archive.omitted,0);
+  console.log("PASS event history survives tournament reset, distinct committed records and medal counts");
+
   // P17: native room isolation, no capacity inflation or game changes across rooms.
   assert.equal(created.data.room.availableGames.length,16);
   assert.ok(created.data.room.availableGames.every(g=>g.id!=="air-hockey"&&g.id!=="drift-racer"));
@@ -144,6 +160,14 @@ try {
   const finish=event(host,"room:state",p=>["result","scoreboard","finished"].includes(p.room.currentRound?.phase));
   for(let i=0;i<55;i++){p1.emit("game:input",{roomCode,playerId,input:{type:"tap"}});await sleep(40)}
   await finish;
+  const withRound=await results();
+  const rounds=withRound.records.filter(r=>r.kind==="round");
+  assert.equal(rounds.length,1);
+  assert.ok(rounds[0].rows.some(r=>r.id===playerId&&r.rank===1&&r.points>0));
+  assert.equal(withRound.records.filter(r=>r.kind==="tournament").length,3);
+  assert.equal((await results()).records.length,withRound.records.length);
+  assert.ok(!JSON.stringify(withRound).includes(a.data.reconnectToken));
+  console.log("PASS committed round captured once; result export excludes reconnect credentials");
   const fresh=await connect();
   const resumed=await ack(fresh,"session:resume",{deviceId,reconnectToken:a.data.reconnectToken});
   assert.equal(resumed.ok,true);assert.equal(resumed.data.player.id,playerId);
