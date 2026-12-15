@@ -87,3 +87,21 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  assert.equal(musicProfiles["lobby"].bpm,112);
  assert.equal(musicProfiles["na-kart"].bpm,164);
  console.log("PASS chord-first warm arrangements across all 15 game tracks; retained original motifs and timing-safe routing");
+
+ // P37-E4: exercise the actual production ensemble scheduling block.
+ const ensembleStart=music.indexOf("        const sections: Array<");
+ const ensembleEnd=music.indexOf("        // Rhythm section and melody",ensembleStart);
+ assert.ok(ensembleStart>=0&&ensembleEnd>ensembleStart);
+ const arrangement=ts.transpileModule("export function ensemble(profile,barOffset,voicing,beatDuration,isVariationSection){const time=0,context=null,masterGain=null,notes=[];const midiToFrequency=n=>440*Math.pow(2,(n-69)/12);const scheduleTone=(_c,_d,n)=>notes.push(n);"+music.slice(ensembleStart,ensembleEnd)+";return notes}",{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+ const {ensemble}=await import("data:text/javascript;base64,"+Buffer.from(arrangement).toString("base64"));
+ for(const p of profiles){
+  for(const offset of p.barProgression){
+   const beat=60/p.bpm,notes=ensemble(p,offset,chordVoicing(p.harmony,offset),beat,false);
+   assert.equal(notes.length,32);
+   assert.ok(notes.every(n=>Number.isFinite(n.frequency)&&n.frequency>20&&n.frequency<5000&&n.gain>0&&n.pan>=-.9&&n.pan<=.9));
+   assert.ok(notes.every(n=>n.time+n.attack<beat&&n.time+n.duration>beat*3),"all 32 sustained voices overlap");
+   assert.ok(notes.reduce((sum,n)=>sum+n.gain,0)<.7,"ensemble gain budget");
+  }
+  assert.ok(p.leadGain<=.036);
+ }
+ console.log("PASS 32 simultaneous harmonic voices per bar, across 15 games, gain budget and sustained overlap");
