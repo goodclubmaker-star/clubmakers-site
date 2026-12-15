@@ -221,3 +221,20 @@ patch(controllerApp,'      {state.room && (!state.connected || !state.room.hostC
       </div>}`);
 patch(controllerApp,'onReset={() => controllerClient.clearStoredSession({ rotateDeviceId: true, disconnect: true })}','onReset={() => {if(window.confirm("기존 방의 재접속 정보를 지울까요? 진행자가 새 QR을 안내한 경우에만 초기화하세요."))controllerClient.clearStoredSession({ rotateDeviceId: true, disconnect: true })}}');
 patch(deviceSession,'  if(roomScope)roomScope=session.roomCode;','  if(roomScope){roomScope=session.roomCode;const url=new URL(location.href);const params=new URLSearchParams(url.hash.split("?")[1]??"");params.set("room",roomScope);url.hash="join?"+params.toString();history.replaceState(history.state,"",url)}');
+
+// P39: Flatterfluff experimental six-player room, with the original game engine unchanged.
+// Keep bound automatic brackets limited to the existing two verified games for now.
+patch(nativePath,'export type SmallGame="air-hockey"|"drift-racer";','export type SmallGame="air-hockey"|"drift-racer"|"flatterfluff";');
+patch(nativePath,'return name==="NANGMAN HEAT:air-hockey"?','return name==="NANGMAN HEAT:flatterfluff"?"flatterfluff":name==="NANGMAN HEAT:air-hockey"?');
+patch(nativePath,'smallMode(room)==="drift-racer"?4:15','smallMode(room)==="drift-racer"?4:smallMode(room)==="flatterfluff"?6:15');
+patch(nativePath,'id!=="air-hockey"&&id!=="drift-racer"','id!=="air-hockey"&&id!=="drift-racer"&&id!=="flatterfluff"');
+patch(landing,'requestedHeat==="air-hockey"||requestedHeat==="drift-racer"?requestedHeat:null','requestedHeat==="air-hockey"||requestedHeat==="drift-racer"||requestedHeat==="flatterfluff"?requestedHeat:null');
+patch(landing,'const name=heatMode==="air-hockey"?','const name=heatMode==="flatterfluff"?"움직이는 표적 맞히기 · 최대 6인 (시험)":heatMode==="air-hockey"?');
+patch(shell,'<span>조별 경기 → 자동 순위</span></div>','<span>조별 경기 → 자동 순위</span><a href="/?small=flatterfluff" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;padding:8px">표적 맞히기 · 6인 시험</a></div>');
+// Only the Korean-facing strings are changed; original art, physics, audio and scoring remain.
+const targetRoot="local-games/flatterfluff/src/";
+patch(targetRoot+"catalogText.ts",'"displayName": "Flutterfluff"','"displayName": "움직이는 표적 맞히기"');
+patch(targetRoot+"catalogText.ts",'"A fast-paced candy-prairie target shoot with winged marshmallows, reloading, ammo crates and up to six colourful crosshairs."','"날아다니는 마시멜로 표적을 조준하세요. 최대 6인, 자동 재장전, 연속 명중 보너스."');
+patch(targetRoot+"controller/index.ts",'en: { aim: "AIM", wait: "WAIT", fire: "FIRE" }','en: { aim: "조준", wait: "재장전", fire: "발사" }');
+patch(targetRoot+"manifest.ts",'defaultValue: 90','defaultValue: 60');
+patch(targetRoot+"server/index.ts",': 90;',' : 60;');
