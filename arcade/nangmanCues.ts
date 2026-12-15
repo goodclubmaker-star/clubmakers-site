@@ -109,7 +109,7 @@ export function createRoundBannerTracker(){
    const n=Math.ceil(s.remainingMs/1000);
    if(n>=1&&n<=3&&n<count){count=n;return n===3?"three":n===2?"two":"one"}
   }
-  if(s.phase==="playing"&&!changed&&prev==="countdown")return "go";
+  if(s.phase==="playing"&&!changed&&["round_intro","countdown"].includes(prev))return "go";
   if(["locked","result","scoreboard","finished"].includes(s.phase)&&!finished){
    finished=true;
    if(!changed&&prev==="playing")return "finish";
@@ -127,7 +127,8 @@ const cueStyles:Record<string,[number,number,OscillatorType]> = {
 export function gameCueNotes(cue:Cue,gameId:string,count=3):[number,number,number,number][]|null{
  const [root,beat]=cueStyles[gameId]??[60,.11,"triangle"];
  const note=(m:number,t:number,d:number,g:number):[number,number,number,number]=>[440*Math.pow(2,(m-69)/12),t,d,g];
- const chord=(offset:number,t:number,d:number,g:number)=>[0,4,7,12].map(i=>note(root+offset+i,t,d,g));
+ const minor=["tap-race","nangman-stack","nangman-lines","nangman-odd","nangman-direction"].includes(gameId);
+ const chord=(offset:number,t:number,d:number,g:number)=>[0,minor&&offset===0?3:4,7,12].map(i=>note(root+offset+i,t,d,g));
  if(cue==="ready")return [...chord(-12,0,.24,.028),...chord(0,beat*2,.32,.032)];
  if(cue==="tick"){const n=Math.max(1,Math.min(3,count));return [note(root-12+(3-n)*5,0,.13,.068),note(root+(3-n)*5,0,.095,.03)]}
  if(cue==="start")return [...chord(0,0,.27,.038),...chord(7,beat,.25,.030),...chord(12,beat*2,.38,.035)];
