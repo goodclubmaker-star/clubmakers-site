@@ -92,8 +92,8 @@ try {
 
   // P17: native room isolation, no capacity inflation or game changes across rooms.
   assert.equal(created.data.room.availableGames.length,16);
-  assert.ok(created.data.room.availableGames.every(g=>g.id!=="air-hockey"&&g.id!=="drift-racer"&&g.id!=="flatterfluff"));
-  for(const [id,cap] of [["air-hockey",2],["drift-racer",4],["flatterfluff",6]]){
+  assert.ok(created.data.room.availableGames.every(g=>g.id!=="air-hockey"&&g.id!=="drift-racer"&&g.id!=="flatterfluff"&&g.id!=="chaos-kommando"));
+  for(const [id,cap] of [["air-hockey",2],["drift-racer",4],["flatterfluff",6],["chaos-kommando",6]]){
    const driver=await connect(cookie);
    const heat=await ack(driver,"room:create",{hostName:"NANGMAN HEAT:"+id,language:"en"});
    assert.ok(heat.ok);
@@ -140,6 +140,28 @@ try {
       const res=await fetch(base+"/flatterfluff/"+file);assert.equal(res.status,200);assert.match(res.headers.get("content-type"),/image\/png/);
     }
     console.log("PASS 6-player Flatterfluff original runtime, moving aim, shot and ammo, assets and seventh entrant rejection");
+   }
+   if(id==="chaos-kommando"){
+    assert.equal(heat.data.room.availableGames[0].displayName,"지형 파괴 대전");
+    const waitGame=(pred,ms=22000)=>event(driver,"game:state",p=>p.game?.gameId===id&&pred(p.game),ms).then(p=>p.game.state);
+    const ready=waitGame(g=>g.phase==="playing");
+    joinedPlayers.forEach((p,i)=>viewers[i].emit("player:ready",{roomCode:code,playerId:p.id,isReady:true}));
+    await sleep(400);driver.emit("round:start",{roomCode:code});
+    const initial=await ready;
+    assert.equal(initial.players.length,6);
+    assert.ok(initial.players.every(p=>p.units.length===2));
+    assert.equal(initial.settings.turnSeconds,20);
+    assert.ok(initial.terrain.worldWidth>0&&initial.terrain.worldHeight>0);
+    assert.ok(Array.isArray(initial.terrain.carves));
+    const active=joinedPlayers.findIndex(p=>p.id===initial.turn.currentPlayerId);assert.ok(active>=0);
+    await sleep(1350);
+    const next=waitGame(g=>g.phase==="playing"&&g.state.turn.turnNumber>initial.turn.turnNumber);
+    viewers[active].emit("game:input",{roomCode:code,playerId:joinedPlayers[active].id,input:{type:"end-turn"}});
+    const advanced=await next;assert.notEqual(advanced.turn.currentPlayerId,initial.turn.currentPlayerId);
+    assert.ok((await ack(driver,"round:abort",{roomCode:code})).ok);
+    const icon=await fetch(base+"/chaos-kommando/icon.svg");assert.equal(icon.status,200);
+    assert.match(icon.headers.get("content-type"),/image\/svg/);
+    console.log("PASS six-player original artillery state, 2-character squads, 20s turns, turn transition, assets and seventh entrant rejection");
    }
   }
   const original=await ack(host,"room:create",{roomCode,hostName:"Host",language:"en"});
