@@ -305,3 +305,55 @@ patch(tapStyle,'.tr-stage[data-dense="true"] .tr-fallback-racer{max-width:90%}',
  .tr-stage[data-renderer="fallback"] .tr-fallback-lane{background:repeating-linear-gradient(transparent 0 7%,#f0be79 7% 9%);border-color:#bc8246}
  @media(max-width:700px){.tr-graphics{top:auto;bottom:1px;right:6px;font-size:10px;padding:4px 6px}}
  `);
+
+// P37-UI: one right-side operator drawer; preserve the existing settings engine and mobile remote.
+const controls="apps/host/src/app/hostControlsOverlay.ts";
+patch(controls,'  let isOpen = readStoredBoolean(openPreferenceKey, false);','  let isOpen = readStoredBoolean(openPreferenceKey, false);');
+patch(controls,'  const overlay = document.createElement("aside");','  const overlay = document.createElement("aside");\n  const unified=document.querySelector<HTMLDetailsElement>("#na-remote.na-remote-dock > details");\n  if(unified)isOpen=false;');
+patch(controls,'  overlay.insertBefore(card, toggleButton);',`  overlay.insertBefore(card, toggleButton);
+  let settingsButton:HTMLButtonElement|undefined;
+  if(unified){
+    settingsButton=document.createElement("button");settingsButton.type="button";settingsButton.dataset.naSettings="true";settingsButton.textContent="음악 · 효과음 · 화면 설정";
+    settingsButton.setAttribute("aria-expanded","false");
+    settingsButton.style.cssText="width:100%;margin-top:10px";
+    card.dataset.naUnifiedSettings="true";card.style.width="100%";card.style.maxHeight="none";card.style.overflowY="visible";card.style.boxSizing="border-box";
+    unified.append(settingsButton,card);
+    settingsButton.addEventListener("click",()=>{isOpen=!isOpen;syncView();if(isOpen)card.scrollIntoView({block:"nearest"})});
+    unified.addEventListener("toggle",()=>{if(!unified.open){isOpen=false;syncView()}});
+  }`);
+patch(controls,'    card.style.display = isOpen ? "grid" : "none";','    card.style.display = isOpen ? "grid" : "none";\n    settingsButton?.setAttribute("aria-expanded",String(isOpen));');
+patch(controls,'  const handleOpenRequest = (): void => {\n    isOpen = !isOpen;','  const handleOpenRequest = (): void => {\n    if(unified){unified.open=true;isOpen=true;syncView();card.scrollIntoView({block:"nearest"});return}\n    isOpen = !isOpen;');
+patch(controls,'  document.body.appendChild(overlay);','  if(!unified)document.body.appendChild(overlay);');
+patch(controls,'    overlay.remove();','    overlay.remove();\n    if(unified){settingsButton?.remove();card.remove()}');
+patch(controls,'  subtitle.textContent = text.hostControlsSubtitle;','  subtitle.textContent = unified ? "음향 · 화면 · 참가자 관리" : text.hostControlsSubtitle;');
+const unifiedRemote="apps/host/src/app/nangmanRemote.ts";
+patch(unifiedRemote,'bottom:12px;left:12px;z-index:10000;max-width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);','bottom:12px;right:12px;left:auto;z-index:10000;width:min(390px,calc(100% - 24px));max-height:min(78dvh,820px);');
+patch(unifiedRemote,'<summary>게임 진행자 조작</summary>','<summary>진행자 메뉴 · 설정</summary>');
+patch(unifiedRemote,'    #na-remote summary{cursor:pointer','    #na-remote.na-remote-dock:has(>details:not([open])){width:auto;max-width:calc(100% - 24px)}\n    #na-remote summary{cursor:pointer');
+// P37-E1: punchy original arcade arrangement, retained finite offline buffers and quiet routes.
+patch(music,'const raceGames = new Set(',`// Eight bars, distinct opening, response, build and final fill. No extra cached tracks.
+const arcadeBass=[0,null,0,7,0,null,7,null,0,null,0,7,0,7,null,7];
+const arcadeHats=[.18,.08,.48,.12,.2,.1,.55,.18,.19,.08,.5,.12,.2,.18,.65,.23];
+for(const [id,bpm] of Object.entries({lobby:132,"na-ready":144,"na-race":166,"na-action":152,"na-puzzle":130,"na-result":148,"na-kart":172,"na-hockey":150,"na-trails":160,"na-xmas-lobby":124,"na-xmas-result":146})){
+ const p=musicProfiles[id];if(!p)continue;
+ Object.assign(p,{bpm,masterGain:Math.min(.28,p.masterGain*1.24),bassPattern:arcadeBass,hatPattern:arcadeHats,
+  bassGain:.17,drumGain:.26,leadGain:.105,lowpassHz:Math.max(3400,p.lowpassHz),arcadeDrive:true});
+}
+const raceGames = new Set(`);
+patch(music,'  harmony?: HarmonyMode;','  harmony?: HarmonyMode;\n  arcadeDrive?: boolean;');
+patch(music,'        if (isVariationSection) for (const beat of [1,3]) {','        if (isVariationSection||profile.arcadeDrive) for (const beat of (profile.arcadeDrive?[.5,1.5,3]:[1,3])) {');
+patch(music,'wave:"sawtooth",gain:.014,lowpassHz:1550','wave:"sawtooth",gain:profile.arcadeDrive ? .038 : .014,lowpassHz:profile.arcadeDrive?2800:1550');
+patch(music,'    const leadOffset = profile.leadPattern[stepIndex % profile.leadPattern.length];',`    const phraseStep=profile.arcadeDrive&&barIndex%4===2?stepIndex+8:stepIndex;
+    const leadOffset = profile.leadPattern[phraseStep % profile.leadPattern.length];`);
+patch(music,'    const kick = profile.kickPattern[stepInBar] ?? 0;','    const kick = profile.arcadeDrive && stepInBar%4===0 ? 1 : profile.kickPattern[stepInBar] ?? 0;');
+patch(music,'    const snare = profile.snarePattern[stepInBar] ?? 0;','    const snare = profile.arcadeDrive&&barIndex%4===3&&stepInBar>=12 ? .5+(stepInBar-12)*.12 : profile.snarePattern[stepInBar] ?? 0;');
+patch(music,'    if (kick > 0) {',`    if(profile.arcadeDrive){
+      if(stepInBar%4===0||stepInBar===10){
+        scheduleTone(context,masterGain,{time,duration:stepDuration*2.2,frequency:midiToFrequency(profile.rootMidi-24+barOffset),wave:"sine",gain:.10,lowpassHz:420,pan:0,attack:.006,release:.09});
+      }
+      if(leadOffset!==null&&leadOffset!==undefined&&barIndex%4>=2&&stepInBar%2===0){
+        const note=profile.rootMidi+24+barOffset+scaleLead(profile.harmony??"major",barOffset,leadOffset);
+        scheduleTone(context,masterGain,{time,duration:stepDuration*1.5,frequency:midiToFrequency(note),wave:"square",gain:.025,lowpassHz:4200,pan:stepInBar%4===0?-.48:.48,attack:.006,release:.065});
+      }
+    }
+    if (kick > 0) {`);
