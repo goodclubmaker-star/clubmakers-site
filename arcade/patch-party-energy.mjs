@@ -298,12 +298,12 @@ patch(tapHost,'  const stage = RaceStage.mount(view);',`  const stage = RaceStag
   applyGraphics();`);
 patch(tapHost,'    heading.hidden = showResult;','    heading.hidden = showResult;\n    graphics.hidden=showResult||!stage;');
 patch(tapStyle,'.tr-stage[data-dense="true"] .tr-fallback-racer{max-width:90%}',`.tr-stage[data-dense="true"] .tr-fallback-racer{max-width:90%}
- .tr-graphics{position:absolute;z-index:5;right:12px;top:12px;max-width:35%;font:800 12px system-ui;padding:9px 13px;border:1px solid #f7e3b5;border-radius:9px;background:#243c36e8;color:#fff3d7;cursor:pointer}
+ .tr-graphics{position:absolute;z-index:5;left:12px;top:12px;max-width:35%;font:800 12px system-ui;padding:9px 13px;border:1px solid #f7e3b5;border-radius:9px;background:#243c36e8;color:#fff3d7;cursor:pointer}
  .tr-graphics[aria-pressed=true]{background:#496a4b}
  .tr-graphics:focus-visible{outline:3px solid #f5ce81;outline-offset:2px}
  .tr-stage[data-renderer="fallback"] .tr-fallback-racer{border-color:#fff6df;box-shadow:0 3px 0 #243b35,0 0 8px var(--tr-color)}
  .tr-stage[data-renderer="fallback"] .tr-fallback-lane{background:repeating-linear-gradient(transparent 0 7%,#f0be79 7% 9%);border-color:#bc8246}
- @media(max-width:700px){.tr-graphics{top:auto;bottom:1px;right:6px;font-size:10px;padding:4px 6px}}
+ @media(max-width:700px){.tr-graphics{top:auto;bottom:1px;left:6px;font-size:10px;padding:4px 6px}}
  `);
 
 // P37-UI: one right-side operator drawer; preserve the existing settings engine and mobile remote.
