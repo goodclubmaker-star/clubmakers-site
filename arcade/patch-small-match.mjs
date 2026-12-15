@@ -156,3 +156,18 @@ patch(socket,'      leavePreviousIdentity(socket, "host", room.code);','      if
 const transition=root+"game-engine/gameTransitionService.ts";
 patch(transition,'import type { RoomRecord } from "../rooms/roomStore.js";','import type { RoomRecord } from "../rooms/roomStore.js";\nimport { archiveCommittedRound } from "../network/socket/nangmanAdmin.js";');
 patch(transition,'        this.roundManager.commitScore(room, scoreEntries, now);','        this.roundManager.commitScore(room, scoreEntries, now);\n        archiveCommittedRound(room,context.selectedGame.displayName);');
+
+// P30: distinguish an unavailable room from transport failure, without auto-creating a replacement.
+patch(socket,"      if (!room) {\n        ack(ackError(socketText(normalizeLanguage(payload.language)).roomCodeNotFound));\n        return;\n      }\n\n      if(heatMode&&!requestedRoomCode&&!reusableHeat){setSmallMode(room,heatMode);if(binding)bindHeat(room,binding);gameRuntime.selectGame(room,heatMode)}","      if (!room) {\n        ack(ackError(\"NANGMAN_ROOM_GONE\"));\n        return;\n      }\n\n      if(heatMode&&!requestedRoomCode&&!reusableHeat){setSmallMode(room,heatMode);if(binding)bindHeat(room,binding);gameRuntime.selectGame(room,heatMode)}");
+const hostClient="apps/host/src/app/hostSocketClient.ts";
+patch(hostClient,'  connected: boolean;','  connected: boolean;\n  roomUnavailable?: boolean;');
+patch(hostClient,'  private requestHostRoom(): void {','  retryHostRoom():void {\n    if(this.socket.connected)this.requestHostRoom();else this.socket.connect();\n  }\n\n  private requestHostRoom(): void {');
+patch(hostClient,'      if (!result.ok) {\n        this.updateState({ error: result.error });\n        return;\n      }\n\n      writeStoredHostLanguage(result.data.room.language);',`      if (!result.ok) {
+        if(result.error==="NANGMAN_ROOM_GONE"){
+          this.updateState({connected:false,roomUnavailable:true,room:null,game:null,scoreboard:null,error:"기존 게임방이 종료되었거나 서버가 재시작되었습니다."});
+        }else this.updateState({connected:false,error:result.error});
+        return;
+      }
+
+      writeStoredHostLanguage(result.data.room.language);`);
+patch(hostClient,'        connected: true,\n        room: result.data.room,','        connected: true,\n        roomUnavailable:false,\n        room: result.data.room,');
