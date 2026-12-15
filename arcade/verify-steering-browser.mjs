@@ -53,12 +53,22 @@ try{
  await gyro.locator('[data-motion-kind="tilt"][data-motion-direction="neutral"]').waitFor();
  await sendTilt(25);
  await gyro.locator('[data-motion-kind="tilt"][data-motion-direction="right"]').waitFor();
+ // Recenter while steering: release, sample a new neutral, and steer relative to it.
+ await gyro.getByRole("button",{name:"중립 위치 다시 맞추기",exact:true}).tap();
+ await gyro.locator('[data-motion-kind="tilt"][data-motion-direction="neutral"]').waitFor();
+ await sendTilt(18);
+ await sendTilt(-6);
+ await gyro.locator('[data-motion-kind="tilt"][data-motion-direction="left"]').waitFor();
+ assert.ok(await gyro.locator('button[data-steering="left"]').isDisabled());
  await gyro.evaluate(()=>window.dispatchEvent(new Event("blur")));
  await gyro.locator('[data-motion-kind="tilt"][data-motion-enabled="false"]').waitFor();
  assert.ok(await gyro.locator('button[data-steering="left"]').isEnabled());
  console.log("PASS synthetic tilt calibration, left/right/neutral and blur fallback");
 
  for(const [i,page] of phones.entries()){
+  assert.equal(await page.locator('[data-na-control="hold"]').count(),2);
+  const sizes=await page.locator('[data-na-control="hold"]').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));
+  assert.ok(sizes.every(h=>h>=100));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   await page.screenshot({path:dir+"/steering-phone-"+i+".png"});
  }
