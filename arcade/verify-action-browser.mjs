@@ -65,18 +65,18 @@ try{
   await phone.getByRole("button",{name:i%2?"오른쪽 →":"← 왼쪽",exact:true}).tap({timeout:5000});
   await host.waitForFunction(n=>Number(document.querySelector('[data-arcade-action="fire"] [data-heat]')?.getAttribute("data-heat"))===n,i*5,{timeout:5000});
   if(i===10){
+   assert.equal(await heat.locator(".na-flame").getAttribute("data-lit"),"true");
    assert.ok(await host.evaluate(()=>window.__qaFireCard===document.querySelector('[data-arcade-action="fire"] article')));
    await host.screenshot({path:dir+"/fire-midpoint-tv.png"});await phone.screenshot({path:dir+"/fire-midpoint-phone.png"});
   }
  }
- assert.equal(await heat.locator(".na-flame").getAttribute("data-lit"),"true");
  assert.equal(await heat.locator(".na-flame i").count(),3);
  await host.emulateMedia({reducedMotion:"reduce"});
  assert.equal(await heat.locator(".na-flame i").first().evaluate(n=>getComputedStyle(n).animationName),"none");
  await host.emulateMedia({reducedMotion:"no-preference"});
  await host.screenshot({path:dir+"/fire-complete-tv.png"});
  // Check visual feedback against real phone events in isolated rooms.
- for(const [id,selector] of [["nangman-numbers",'[data-arcade-grid="numbers"]'],["nangman-rps",'[data-arcade-choice="rps"]']]){
+ for(const [id,selector] of [["nangman-numbers",'[data-arcade-grid="numbers"]'],["nangman-rps",'[data-arcade-choice="rps"]'],["nangman-stack",'[data-arcade-action="stack"]'],["nangman-lemon",'[data-arcade-action="lemon"]']]){
   const c=await browser.newContext({viewport:{width:1920,height:1080},reducedMotion:"reduce"});
   const mobile=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,locale:"ko-KR"});
   try{
@@ -105,6 +105,20 @@ try{
     await pad.getByRole("button",{name:"칸 "+(cell+1),exact:true}).tap();
     await arena.locator('[data-score="1"]').waitFor({timeout:5000});
     assert.match(await arena.locator("article").first().innerText(),/성공/);
+   }else if(id==="nangman-stack"||id==="nangman-lemon"){
+    const field=arena.locator("[data-action-arena]");
+    assert.ok(await field.evaluate(n=>n.getBoundingClientRect().height>=120));
+    if(id==="nangman-stack"){
+     assert.equal(await field.locator(".na-stack-block:not(.na-stack-moving)").count(),1);
+     assert.equal(await field.locator(".na-stack-moving").count(),1);
+     await pad.getByRole("button",{name:"블록 놓기",exact:true}).tap();
+     await field.locator(".na-stack-moving").waitFor({state:"hidden"});
+    }else{
+     assert.equal(await field.locator(".na-juice-glass .na-juice-fill").count(),1);
+     assert.equal(await field.locator(".na-lemon-fruit").count(),1);
+     await pad.getByRole("button",{name:"레몬 짜기",exact:true}).tap();
+     await arena.locator("article").filter({hasText:/점수|점|아쉬워요/}).waitFor();
+    }
    }else{
     assert.equal(await arena.locator('[data-revealed="true"]').count(),0);
     await pad.getByRole("button",{name:/가위/}).tap();
