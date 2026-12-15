@@ -429,3 +429,34 @@ patch(music,'  masterGain.connect(lowpass);',`  masterGain.connect(lowpass);
 // A collapsed drawer must not sit on top of the start action at bottom right.
 // Move the collapsed launcher into the header area; open drawer remains on the right.
 patch(unifiedRemote,'#na-remote.na-remote-dock:has(>details:not([open])){width:auto;max-width:calc(100% - 24px)}','#na-remote.na-remote-dock:has(>details:not([open])){width:auto;max-width:calc(100% - 24px);bottom:auto;top:12px;right:12px}');
+
+// P37-E4: 32-voice harmonic ensemble (8 sections x 4 chord tones).
+// It is rendered once into the existing stereo offline loop, not 32 live streams.
+patch(music,'      // Stereo chord bed, two brass-like accents, and light arpeggio. Bass stays centered.',`      if(profile.warmEnsemble){
+        const time=barIndex*4*beatDuration;
+        // Eight independent sections, each carrying a four-note seventh/ninth voicing.
+        // Lower strings, body, stereo strings, brass, and airy upper harmony.
+        const sections: Array<{wave:OscillatorType;octave:number;gain:number;pan:number;cents:number;cutoff:number;attack:number;release:number;offset:number}>=[
+          {wave:"triangle",octave:-12,gain:.021,pan:-.20,cents:0,cutoff:950,attack:.14,release:.24,offset:0},
+          {wave:"sine",octave:-12,gain:.015,pan:.20,cents:2,cutoff:1050,attack:.19,release:.29,offset:.012},
+          {wave:"triangle",octave:0,gain:.028,pan:-.45,cents:-4,cutoff:1700,attack:.11,release:.24,offset:.006},
+          {wave:"triangle",octave:0,gain:.028,pan:.45,cents:4,cutoff:1700,attack:.12,release:.25,offset:.015},
+          {wave:"sine",octave:0,gain:.024,pan:-.72,cents:-7,cutoff:1500,attack:.19,release:.33,offset:.022},
+          {wave:"sine",octave:0,gain:.024,pan:.72,cents:7,cutoff:1500,attack:.20,release:.34,offset:.028},
+          {wave:"sawtooth",octave:0,gain:.010,pan:-.27,cents:-2,cutoff:1150,attack:.22,release:.32,offset:.018},
+          {wave:"sine",octave:12,gain:.009,pan:.27,cents:3,cutoff:2200,attack:.25,release:.35,offset:.035}
+        ];
+        // Keep gain spread across voices, leave headroom for rhythm and game cues.
+        for(const section of sections)for(let voice=0;voice<voicing.length;voice++){
+          const midi=profile.rootMidi+barOffset+voicing[voice]+section.octave;
+          const variation=isVariationSection&&voice===3?1.08:1;
+          scheduleTone(context,masterGain,{time:time+section.offset,duration:beatDuration*3.96-section.offset,frequency:midiToFrequency(midi)*Math.pow(2,section.cents/1200),wave:section.wave,gain:section.gain*variation,lowpassHz:section.cutoff,pan:Math.max(-.9,Math.min(.9,section.pan+(voice-1.5)*.09)),attack:section.attack,release:section.release});
+        }
+        // Rhythm section and melody are scheduled in the separate step loop below.
+        // The sustained chord bank replaces rather than stacks on top of the old warm bed.
+        continue;
+      }
+      // Stereo chord bed, two brass-like accents, and light arpeggio. Bass stays centered.`);
+// Keep the melody in the background and retain game-specific tempo/rhythm.
+patch(music,'p.leadWave=calm?"sine":"triangle";','p.leadWave=calm?"sine":"triangle";');
+patch(music,'p.bassWave="triangle";p.leadGain=calm ? .038:.051;','p.bassWave="triangle";p.leadGain=calm ? .028:.036;');
