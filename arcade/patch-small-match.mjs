@@ -71,7 +71,7 @@ patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 �
  export function parseBoundHeat(name:string){
   const m=/^NANGMAN HEAT:(air-hockey|drift-racer):([A-Z0-9]{4}):(\\d+):(\\d+-\\d+):([a-f0-9-]{36})$/.exec(name);
   if(!m)return undefined;
-  return {game:m[1] as SmallGame,code:m[2],revision:Number(m[3]),match:m[4],instance:m[5]};
+  return {game:m[1] as "air-hockey"|"drift-racer",code:m[2],revision:Number(m[3]),match:m[4],instance:m[5]};
  }
  export function prepareBinding(parent:RoomRecord,request:NonNullable<ReturnType<typeof parseBoundHeat>>):Binding|undefined{
   const heat=getNativeHeat(parent.code,request.revision,request.match,request.game,request.instance);
