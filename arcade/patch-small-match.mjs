@@ -162,14 +162,16 @@ patch(socket,"      if (!room) {\n        ack(ackError(socketText(normalizeLangu
 const hostClient="apps/host/src/app/hostSocketClient.ts";
 patch(hostClient,'  connected: boolean;','  connected: boolean;\n  roomUnavailable?: boolean;');
 patch(hostClient,'  private requestHostRoom(): void {','  retryHostRoom():void {\n    if(this.socket.connected)this.requestHostRoom();else this.socket.connect();\n  }\n\n  private requestHostRoom(): void {');
-patch(hostClient,'      if (!result.ok) {\n        this.updateState({ error: result.error });\n        return;\n      }\n\n      writeStoredHostLanguage(result.data.room.language);',`      if (!result.ok) {
+patch(hostClient,'      if (!result.ok) {\n        this.updateState({ error: result.error });\n        return;\n      }\n\n      writeStoredHostLanguage(result.data.room.language);\n      this.updateState({\n        connected: true,',`      if (!result.ok) {
         if(result.error==="NANGMAN_ROOM_GONE"){
           this.updateState({connected:false,roomUnavailable:true,room:null,game:null,scoreboard:null,error:"기존 게임방이 종료되었거나 서버가 재시작되었습니다."});
         }else this.updateState({connected:false,error:result.error});
         return;
       }
 
-      writeStoredHostLanguage(result.data.room.language);`);
+      writeStoredHostLanguage(result.data.room.language);
+      this.updateState({
+        connected: true,`);
 patch(hostClient,'        connected: true,\n        room: result.data.room,','        connected: true,\n        roomUnavailable:false,\n        room: result.data.room,');
 
 // P30: recovery display and local best-effort copy of server-confirmed results.
