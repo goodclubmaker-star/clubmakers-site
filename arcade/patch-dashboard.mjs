@@ -85,6 +85,9 @@ patch("hostShell.ts",[
       const remote=document.querySelector<HTMLDetailsElement>("#na-remote > details");
       const tournament=document.querySelector<HTMLDetailsElement>("#na-tournament");
       if(remote&&tournament){
+        const dock=remote.parentElement;
+        dock?.classList.add("na-catalog-heat");
+        if(dock&&!dock.dataset.naHeatToggle){dock.dataset.naHeatToggle="1";remote.addEventListener("toggle",()=>{if(!remote.open)dock.classList.remove("na-catalog-heat")})}
         remote.open=true;tournament.open=true;
         tournament.querySelector<HTMLButtonElement>('[data-native-preset="'+button.dataset.naHeat+'"]')?.click();
         tournament.scrollIntoView({block:"nearest"});
