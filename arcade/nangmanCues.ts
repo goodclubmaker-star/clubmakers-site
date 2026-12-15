@@ -84,12 +84,54 @@ export function createNativeEffectTracker(){
   lastAt=input.now;return effect;
  };
 }
+// P24: decorative transitions only; never delay play or expose timing cues.
+export type RoundBanner="intro"|"three"|"two"|"one"|"go"|"finish";
+export function createRoundBannerTracker(){
+ let key="",previous="",count=4,finished=false;
+ return (s:CueInput):RoundBanner|null=>{
+  if(!s.active||!s.key){key="";previous="";return null}
+  const changed=key!==s.key;
+  if(changed){key=s.key;previous="";count=4;finished=false}
+  const prev=previous;previous=s.phase;
+  const safe=!quiet.has(s.gameId)&&(s.gameId.startsWith("nangman-")||s.gameId==="tap-race")&&s.gameId!=="nangman-fire";
+  if(!safe)return null;
+  if(s.phase==="round_intro"&&prev!=="round_intro")return "intro";
+  if(s.phase==="countdown"&&s.remainingMs!==null){
+   const n=Math.ceil(s.remainingMs/1000);
+   if(n>=1&&n<=3&&n<count){count=n;return n===3?"three":n===2?"two":"one"}
+  }
+  if(s.phase==="playing"&&!changed&&prev==="countdown")return "go";
+  if(["locked","result","scoreboard","finished"].includes(s.phase)&&!finished){
+   finished=true;
+   if(!changed&&prev==="playing")return "finish";
+  }
+  return null;
+ };
+}
 export function mountNangmanCues(client:HostSocketClient):()=>void{
  let context:AudioContext|null=null;
  let state:HostAppState=client.getState();
  const tracker=createCueTracker();
  const gameplay=createGameplayCueTracker();
  const native=createNativeEffectTracker();
+ const bannerTrack=createRoundBannerTracker();
+ const banner=document.createElement("div");
+ banner.id="na-round-banner";banner.hidden=true;banner.setAttribute("aria-hidden","true");
+ banner.style.cssText="position:fixed;z-index:999;top:4%;left:50%;transform:translateX(-50%);max-width:70vw;pointer-events:none;text-align:center;color:#fff5d8;background:linear-gradient(120deg,#172d29f5,#324a40f5);border:1px solid #f5ce81;border-radius:14px;padding:9px 28px;box-shadow:0 5px 24px #0005;font:900 clamp(22px,3vw,46px) system-ui;letter-spacing:.04em";
+ const bannerTitle=document.createElement("div"),bannerCaption=document.createElement("div");
+ bannerCaption.style.cssText="font:700 clamp(11px,1.2vw,17px) system-ui;letter-spacing:0;color:#d6e6d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+ banner.append(bannerTitle,bannerCaption);document.body.append(banner);
+ let bannerTimer=0,bannerKey="";
+ function clearBanner(){window.clearTimeout(bannerTimer);banner.hidden=true;banner.getAnimations().forEach(a=>a.cancel())}
+ function showBanner(kind:RoundBanner,title:string){
+  clearBanner();banner.dataset.phase=kind;
+  bannerTitle.textContent={intro:"GET READY",three:"3",two:"2",one:"1",go:"GO!",finish:"ROUND CLEAR"}[kind];
+  bannerCaption.textContent=title;
+  banner.style.borderColor=kind==="go"?"#8be8ba":kind==="one"?"#ffab82":"#f5ce81";
+  banner.hidden=false;
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)banner.animate([{opacity:0,transform:"translateX(-50%) translateY(-10px)"},{opacity:1,transform:"translateX(-50%) translateY(0)"}],{duration:140,easing:"ease-out"});
+  bannerTimer=window.setTimeout(clearBanner,kind==="intro"?800:kind==="go"?420:kind==="finish"?800:650);
+ }
  const overlay=document.createElement("div");
  overlay.id="na-native-effect";overlay.hidden=true;overlay.setAttribute("aria-hidden","true");
  overlay.style.cssText="position:fixed;z-index:1000;bottom:10%;left:50%;transform:translateX(-50%);max-width:75vw;pointer-events:none;text-align:center;border:2px solid #f7cf7b;border-radius:18px;padding:12px 28px;background:#102432ed;color:#fff4d2;box-shadow:0 8px 34px #0006;font:900 clamp(24px,4vw,64px) system-ui;letter-spacing:.04em";
@@ -141,9 +183,15 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  }
  function sync(){
   const room=state.room,r=room?.currentRound;
-  if(!state.connected||!r||room?.pausedBy||document.hidden){clearEffect();native({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
+  if(!state.connected||!r||room?.pausedBy||document.hidden){clearBanner();bannerTrack({key:"",gameId:"",phase:"",remainingMs:null,active:false});bannerKey="";clearEffect();native({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});gameplay({key:"",gameId:"",phase:"",active:false,state:null,now:performance.now()});stop();return}
   const remaining=r.phaseEndsAt===null?null:Math.max(0,r.phaseEndsAt-client.getServerTime());
-  const cue=tracker({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,remainingMs:remaining,active:true});
+  const roundKey=room!.code+":"+r.roundNumber+":"+r.gameId;
+  if(bannerKey!==roundKey){clearBanner();bannerKey=roundKey}
+  const input={key:roundKey,gameId:r.gameId,phase:r.phase,remainingMs:remaining,active:true};
+  const transition=bannerTrack(input);
+  if(transition)showBanner(transition,room!.availableGames.find(g=>g.id===r.gameId)?.displayName??"");
+  else if(r.phase==="playing"&&banner.dataset.phase!=="go")clearBanner();
+  const cue=tracker(input);
   const actionCue=gameplay({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:state.game?.gameId===r.gameId&&state.game.roundNumber===r.roundNumber?state.game.state:null,now:performance.now()});
   const snapshot=state.game?.gameId===r.gameId&&state.game.roundNumber===r.roundNumber?state.game.state:null;
   const effect=native({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:snapshot,now:performance.now()});
@@ -153,7 +201,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
  }
  const unsub=client.subscribe(s=>{state=s;sync()});
  const timer=window.setInterval(sync,100);
- const hide=()=>{if(document.hidden){stop();clearEffect()}};
+ const hide=()=>{if(document.hidden){stop();clearEffect();clearBanner()}};
  document.addEventListener("visibilitychange",hide);
- return()=>{unsub();clearInterval(timer);stop();clearEffect();overlay.remove();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
+ return()=>{unsub();clearInterval(timer);stop();clearEffect();clearBanner();banner.remove();overlay.remove();events.forEach(e=>window.removeEventListener(e,unlock));document.removeEventListener("visibilitychange",hide);void context?.close().catch(()=>{})};
 }
