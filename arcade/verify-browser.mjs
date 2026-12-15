@@ -19,7 +19,15 @@ try{
  const login=await hostContext.request.post(base+"/nangman-admin",{form:{secret:process.env.NANGMAN_ADMIN_SECRET},maxRedirects:0});
  assert.equal(login.status(),303);
  const host=await hostContext.newPage();observe(host,"host");
- await host.goto(base+"/");
+ // P30: invalid existing room is a recoverable state, not infinite loading or automatic room creation.
+ await host.goto(base+"/host?room=0000");
+ const recovery=host.locator('#na-recovery[data-recovery="room-gone"]');
+ await recovery.waitFor({timeout:20000});
+ assert.match(await recovery.locator("[data-recovery-title]").innerText(),/기존 게임방이 없습니다/);
+ await recovery.locator("[data-retry]").click();
+ assert.equal(new URL(host.url()).searchParams.get("room"),"0000");
+ await host.screenshot({path:artifacts+"/missing-room-recovery.png"});
+ await recovery.locator("[data-new-room]").click();
  await host.locator(".hosted-create").click({timeout:15000});
  await host.waitForFunction(()=>/^[A-Z0-9]{4}$/.test(document.querySelector(".opl-room-code")?.textContent?.trim()??""),null,{timeout:20000});
  const code=(await host.locator(".opl-room-code").innerText()).trim();
@@ -225,6 +233,12 @@ try{
  await awards.locator("[data-event-close]").click();
  assert.equal(await awards.isVisible(),false);
  console.log("PASS event-wide awards podium and actual JSON/CSV browser downloads");
+ await host.waitForFunction(code=>{try{return JSON.parse(localStorage.getItem("nangman.completed-results.backup")??"[]").some(b=>b.roomCode===code&&b.results.records.length>=1)}catch{return false}},code,{timeout:15000});
+ const cached=await host.evaluate(code=>JSON.parse(localStorage.getItem("nangman.completed-results.backup")).find(b=>b.roomCode===code),code);
+ assert.equal(cached.results.roomCode,code);
+ assert.ok(cached.results.records.some(r=>r.kind==="tournament"));
+ console.log("PASS browser emergency backup captures actual completed tournament records");
+
 
  await host.locator("#na-remote > details > summary").click();
  await remote.screenshot({path:artifacts+"/admin-phone-remote.png"});
