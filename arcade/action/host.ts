@@ -12,7 +12,28 @@ function mount(root:unknown,source:HostGameStateSource){
  const heading=el("h1",manifest.displayName,"font-size:clamp(24px,4vw,48px);margin:0;letter-spacing:-.05em");
  const hint=el("p","","margin:8px;color:#f5ce81;font-weight:800");
  const grid=el("div","","display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:1500px;margin:auto");
- panel.append(heading,hint,grid);root.append(panel);
+ // P37-A: theatrical arcade stage; use CSS depth rather than a WebGL context per player.
+ const stageStyle=document.createElement("style");stageStyle.textContent=`
+ [data-arcade-action="fire"]{background:radial-gradient(ellipse at 50% 100%,#6b321f 0%,#242a25 55%,#101d1b 100%)!important}
+ [data-arcade-action="fire"] [data-action-grid]{grid-template-columns:repeat(var(--action-columns,5),minmax(0,1fr))!important;max-width:96%!important;gap:clamp(6px,1vw,16px)!important}
+ [data-arcade-action="fire"] [data-player-id]{background:linear-gradient(150deg,#59392a,#1c2e29 70%)!important}
+ [data-arcade-action="fire"] [data-action-arena]{height:clamp(100px,calc((100dvh - 270px)/var(--action-rows,3)),270px)!important;background:radial-gradient(ellipse at 50% 92%,#863a22 0%,#3d2520 42%,#172722 75%)!important}
+ .na-hearth{position:absolute;bottom:5%;left:12%;right:12%;height:26%;perspective:240px}
+ .na-hearth::before{content:"";position:absolute;inset:15% 0 0;border-radius:50%;background:radial-gradient(ellipse,#ffb44e55,#160d09 63%);box-shadow:0 9px 0 #342c25,0 12px 8px #0007;transform:rotateX(34deg)}
+ .na-log{position:absolute;left:22%;right:22%;height:26%;bottom:22%;border-radius:7px;background:repeating-linear-gradient(90deg,#5a3021 0 12%,#865137 14% 18%,#4b2d21 20% 25%);box-shadow:inset 0 3px #be805366,0 3px 0 #251a15;transform:rotate(14deg)}
+ .na-log+.na-log{transform:rotate(-14deg)}
+ .na-flame{position:absolute;left:50%;bottom:20%;width:min(76%,150px);height:74%;transform-origin:50% 100%;transition:transform .15s ease-out;pointer-events:none}
+ .na-flame i{position:absolute;bottom:0;left:22%;width:56%;height:94%;border-radius:65% 35% 55% 45% / 80% 75% 25% 20%;background:linear-gradient(0deg,#f45525,#ff9f2b 50%,#ffdc72);transform:rotate(-13deg);transform-origin:50% 100%}
+ .na-flame i:nth-child(2){left:37%;width:49%;height:79%;transform:rotate(19deg);background:linear-gradient(0deg,#d83d20,#ff7c28 52%,#ffc347)}
+ .na-flame i:nth-child(3){left:35%;width:34%;height:57%;transform:rotate(5deg);background:linear-gradient(0deg,#ff9e24,#fff2a5 65%,#ffffd5)}
+ [data-phase="playing"] .na-flame[data-lit="true"] i{animation:na-flame-sway .67s ease-in-out infinite alternate}
+ [data-phase="playing"] .na-flame[data-lit="true"] i:nth-child(2){animation-delay:-.27s}
+ [data-phase="playing"] .na-flame[data-lit="true"] i:nth-child(3){animation-delay:-.41s}
+ @keyframes na-flame-sway{to{transform:rotate(8deg) scale(.87,1.06)}}
+ @media(max-width:760px){[data-arcade-action="fire"] [data-action-grid]{grid-template-columns:repeat(3,minmax(0,1fr))!important}[data-arcade-action="fire"] [data-action-arena]{height:108px!important}}
+ @media(prefers-reduced-motion:reduce){.na-flame,.na-flame i{animation:none!important;transition:none!important}}
+ `;
+ grid.dataset.actionGrid="true";panel.append(stageStyle,heading,hint,grid);root.append(panel);
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  function pop(n:HTMLElement,kind:"success"|"miss"|"clear"="success"){
   if(reduce||typeof n.animate!=="function")return;
@@ -45,7 +66,10 @@ function mount(root:unknown,source:HostGameStateSource){
   const moving=el("div","","position:absolute;height:13px;border-radius:3px;background:linear-gradient(180deg,#b9ffeb,#45b59d);box-shadow:0 0 10px #80e5c8;transition:left .09s linear");
   const fill=el("div","","position:absolute;inset:auto 0 0;height:0%;transition:height .18s ease-out");
   const marker=el("div","","position:absolute;top:0;bottom:0;width:4px;background:#fff9df;border-radius:3px;box-shadow:0 0 8px #fff5dc;transition:left .09s linear");
-  const flame=el("div","🔥","position:absolute;left:50%;bottom:10px;font-size:72px;transform-origin:50% 100%;transform:translateX(-50%) scale(.2);transition:transform .15s ease-out,filter .15s");
+  arena.dataset.actionArena="true";
+  const flame=el("div","","");
+  flame.className="na-flame";flame.style.transform="translateX(-50%) scale(.12)";flame.setAttribute("aria-hidden","true");
+  for(let i=0;i<3;i++)flame.append(el("i",""));
   const cells:HTMLElement[]=[];
   if(mode==="stack"){
    arena.style.background="repeating-linear-gradient(0deg,#10251f 0,#10251f 14px,#254437 15px)";
@@ -62,7 +86,9 @@ function mount(root:unknown,source:HostGameStateSource){
    arena.append(glass,lemon,gauge);
   }else{
    fill.style.cssText="position:absolute;left:0;right:0;bottom:0;height:5px;width:0%;background:linear-gradient(90deg,#f5ce81,#f6692e);transition:width .15s";
-   arena.append(flame,fill);
+   const hearth=el("div","","");hearth.className="na-hearth";hearth.setAttribute("aria-hidden","true");
+   for(let i=0;i<2;i++){const log=el("div","","");log.className="na-log";hearth.append(log)}
+   arena.append(hearth,flame,fill);
   }
   card.append(rank,name,arena,score,feedback);grid.append(card);
   return {card,rank,name,arena,score,feedback,blocks:[],moving,fill,marker,flame,cells};
@@ -73,6 +99,7 @@ function mount(root:unknown,source:HostGameStateSource){
   panel.dataset.phase=g.phase??"";
   hint.textContent=live?(mode==="stack"||mode==="lemon"?"도전 "+s.step+" / 5":mode==="fire"?"좌우로 흔들거나 문질러 불꽃을 키우세요!":"휴대폰으로 조작하세요!"):s.stage==="reveal"&&g.phase==="playing"?"결과 · 다음 도전 준비":g.phase==="finished"?"최종 결과":"준비 / 결과";
   const sorted=[...s.entries].sort((a,b)=>b.score-a.score);
+  if(mode==="fire"){const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(sorted.length*1.5))));grid.style.setProperty("--action-columns",String(columns));grid.style.setProperty("--action-rows",String(Math.max(1,Math.ceil(sorted.length/columns))))}
   const activeIds=new Set(sorted.map(e=>e.id));
   for(const [id,c] of cards)if(!activeIds.has(id)){c.card.remove();cards.delete(id)}
   sorted.forEach((e,i)=>{
@@ -101,7 +128,10 @@ function mount(root:unknown,source:HostGameStateSource){
    }else{
     c.fill.style.width=clamp(e.heat)+"%";
     c.flame.style.transform="translateX(-50%) scale("+(.18+e.heat/100*.82)+")";
-    c.flame.style.filter="drop-shadow(0 0 "+(e.heat*.15)+"px #ff9f4d)";
+    c.flame.dataset.lit=String(live&&e.heat>0);
+    c.flame.style.opacity=e.heat===0?"0.15":"1";
+    c.flame.style.filter="drop-shadow(0 0 "+(e.heat*.10)+"px #ff9f4d)";
+    c.arena.style.borderColor=e.heat>=100?"#ffdf82":"#ffffff1a";
     c.arena.dataset.heat=String(e.heat);
     if(p&&Math.floor(e.heat/25)>Math.floor(p.heat/25))sparks(c.arena,e.heat);
    }
