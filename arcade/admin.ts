@@ -78,7 +78,7 @@ type Stage={number:number;matches:Match[]};
 type Tournament={instance:string;revision:number;size:2|3|4;game:string;stages:Stage[];champion:Entrant|null;standings:{player:Entrant;rank:number;stage:number;place:number}[];updatedAt:number};
 const tournaments=new Map<string,Tournament>();
 const agendaGames=["움직이는 표적 맞히기","지형 파괴 대전","과일 자르기","3D 홈런 더비","3D 복싱","3D 에어하키","3D 드리프트 레이서"] as const;
-type Agenda={revision:number;players:Entrant[];games:string[];updatedAt:number;completed?:string[];activeInstance?:string};
+type Agenda={revision:number;players:Entrant[];games:string[];updatedAt:number;completed?:string[];activeInstance?:string;medalResults?:ResultRecord[]};
 const agendas=new Map<string,Agenda>();
 function pruneAgendas(now:number){for(const [code,a] of agendas)if(now-a.updatedAt>12*60*60*1000)agendas.delete(code)}
 function saveAgenda(code:string,input:Record<string,unknown>){
@@ -90,7 +90,7 @@ function saveAgenda(code:string,input:Record<string,unknown>){
  const roster:Entrant[]=[];
  for(const p of players){if(!p||typeof p.id!=="string"||!p.id||p.id.length>128||typeof p.name!=="string"||!p.name.trim()||p.name.length>32||roster.some(x=>x.id===p.id))return {status:400,error:"참가자 명단을 확인하세요."};roster.push({id:p.id,name:p.name.trim()})}
  if(!old&&agendas.size>=100)return {status:503,error:"일정 저장 한도 초과"};
- const agenda:Agenda={revision:(old?.revision??0)+1,players:roster,games:[...games],updatedAt:Date.now(),completed:[]};
+ const agenda:Agenda={revision:(old?.revision??0)+1,players:roster,games:[...games],updatedAt:Date.now(),completed:[],medalResults:[]};
  agendas.set(code,agenda);return {status:200,agenda};
 }
 function makeStage(players:Entrant[],size:2|3|4,number:number):Stage {
@@ -116,7 +116,7 @@ export function buildEventDisplay(code:string){
  game:active?t!.game:null,nextGame:agenda?.games[completed.length+(active?1:0)]??null,
  stage:stage?.number??null,groups:stage?.matches.length??0,match:names(pending[0]),next:names(pending[1]),
  key:active?t!.instance+":"+t!.revision+":"+(pending[0]?.id??""):"",finished:!!agenda&&completed.length===agenda.games.length,
- missing:!!agenda?.activeInstance&&!active,champion:t?.champion?.name??null};
+ missing:!!agenda?.activeInstance&&!active,champion:t?.champion?.name??null,medals:buildAgendaMedals(code)};
 }
 function tournamentJson(res:ServerResponse,status:number,value:unknown){
   res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});
@@ -214,7 +214,7 @@ function applyRanking(current:Tournament,stage:Stage,match:Match,ranking:string[
   current.revision++;current.updatedAt=Date.now();
   for(const [code,t] of tournaments)if(t===current){
     const agenda=agendas.get(code);
-    if(agenda?.activeInstance===current.instance){agenda.updatedAt=Date.now();if(current.champion){agenda.completed=[...(agenda.completed??[]),current.game];delete agenda.activeInstance;agenda.revision++}}
+    if(agenda?.activeInstance===current.instance){agenda.updatedAt=Date.now();if(current.champion){agenda.completed=[...(agenda.completed??[]),current.game];agenda.medalResults=[...(agenda.medalResults??[]),tournamentRecord(current)];delete agenda.activeInstance;agenda.revision++}}
     if(current.champion)archiveTournament(code,current);
     break;
   }
@@ -280,8 +280,24 @@ function appendResult(code:string,record:ResultRecord){
  if(h.records.length>=200){h.records.shift();h.omitted++}
  h.records.push(record);h.updatedAt=Date.now();
 }
-function archiveTournament(code:string,t:Tournament){
- appendResult(code,{id:"t:"+t.instance,kind:"tournament",game:t.game,completedAt:t.updatedAt,rows:t.standings.map(s=>({id:s.player.id,name:s.player.name,rank:s.rank}))});
+function tournamentRecord(t:Tournament):ResultRecord{
+ return {id:"t:"+t.instance,kind:"tournament",game:t.game,completedAt:t.updatedAt,rows:t.standings.map(s=>({id:s.player.id,name:s.player.name,rank:s.rank}))};
+}
+function archiveTournament(code:string,t:Tournament){appendResult(code,tournamentRecord(t))}
+ // P45-D: medal table uses only the exact agenda-owned completed tournaments.
+export function buildAgendaMedals(code:string){
+ const agenda=agendas.get(code),completed=agenda?.completed??[],records=agenda?.medalResults??[];
+ const totals=new Map((agenda?.players??[]).map(p=>[p.id,{id:p.id,name:p.name,gold:0,silver:0,bronze:0,played:0}]));
+ const seen=new Set<string>(),games=new Set<string>();
+ for(const record of records){
+  if(record.kind!=="tournament"||seen.has(record.id)||games.has(record.game)||!completed.includes(record.game))continue;
+  seen.add(record.id);games.add(record.game);
+  const participants=new Set<string>();
+  for(const row of record.rows){const p=totals.get(row.id);if(!p||participants.has(row.id))continue;participants.add(row.id);p.played++;if(row.rank===1)p.gold++;else if(row.rank===2)p.silver++;else if(row.rank===3)p.bronze++}
+ }
+ const standings=[...totals.values()].sort((a,b)=>b.gold-a.gold||b.silver-a.silver||b.bronze-a.bronze);
+ let rank=1;
+ return {count:games.size,incomplete:games.size!==completed.length,standings:standings.map((p,i)=>{const prev=standings[i-1];if(i&&(prev.gold!==p.gold||prev.silver!==p.silver||prev.bronze!==p.bronze))rank=i+1;return {name:p.name,gold:p.gold,silver:p.silver,bronze:p.bronze,played:p.played,rank}})};
 }
 export function archiveCommittedRound(room:RoomRecord,gameName:string){
  const round=room.currentRound;

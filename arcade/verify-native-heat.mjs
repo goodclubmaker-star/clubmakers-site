@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {Readable} from "node:stream";
 import {createHmac} from "node:crypto";
-import {handleTournament,buildEventResults,buildEventDisplay,prepareExternalHeat,externalPlayerSlot,commitExternalHeat} from "./apps/server/dist/network/socket/nangmanAdmin.js";
+import {handleTournament,buildEventResults,buildEventDisplay,buildAgendaMedals,prepareExternalHeat,externalPlayerSlot,commitExternalHeat} from "./apps/server/dist/network/socket/nangmanAdmin.js";
 import {parseBoundHeat,prepareBinding,bindHeat,existingHeat,canJoinHeat,canStartHeat,roomLimit,collectHeat} from "./apps/server/dist/rooms/nangmanSmallMatch.js";
 const expiry=String(Date.now()+60000),cookie="nangman_admin="+expiry+"."+createHmac("sha256",process.env.NANGMAN_ADMIN_SECRET).update(expiry).digest("hex");
 const origin=new URL(process.env.PUBLIC_CONTROLLER_ORIGIN).origin;
@@ -170,3 +170,14 @@ let tvGame=await request("QA47");const first=tvGame.stages.at(-1).matches.find(m
 tvGame=await request("QA47",{action:"ranking",revision:tvGame.revision,match:first.id,ranking:first.players.map(p=>p.id)});
 const moved=buildEventDisplay("QA47");assert.notEqual(moved.key,view.key);assert.equal(moved.match.id,view.next.id);
 console.log("PASS P45-C coherent TV projection, current/next heat, revision changes and room isolation");
+
+ // P45-D: event-only medals, every roster member, and stable ties.
+ const medals=buildAgendaMedals("QA47");
+ assert.equal(medals.count,1);assert.equal(medals.incomplete,false);assert.equal(medals.standings.length,15);
+ assert.equal(medals.standings.reduce((s,p)=>s+p.gold,0),1);
+ assert.equal(medals.standings.reduce((s,p)=>s+p.silver,0),1);
+ assert.equal(medals.standings.filter(p=>p.gold+p.silver+p.bronze===0).every((p,_,a)=>p.rank===a[0].rank),true);
+ assert.equal(buildAgendaMedals("QA18").standings.length,0);
+ assert.deepEqual(buildEventDisplay("QA47").medals,medals);
+ assert.equal(buildAgendaMedals("QA46").count,0);
+ console.log("PASS P45-D agenda-owned medal records, full 15-person roster and shared placement");
