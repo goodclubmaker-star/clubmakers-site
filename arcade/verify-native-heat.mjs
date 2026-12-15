@@ -140,3 +140,24 @@ assert.deepEqual((await agendaRequest("QA45")).value.agenda.games,[...agendaGame
 assert.equal((await agendaRequest("QA46")).value.agenda,null);
 assert.equal((await request("QA45")),null);
 console.log("PASS P45-A event agenda: 15 entrants, ordered games, stale writes, room isolation, no tournament creation");
+
+ // P45-B: agenda progression only on full tournament completion, with one explicit start per sport.
+const plan={action:"agenda-save",agendaRevision:0,players:agendaPlayers,games:["3D 복싱","과일 자르기"]};
+assert.equal((await agendaRequest("QA47",plan)).status,200);
+let b=await agendaRequest("QA47",{action:"agenda-start",agendaRevision:1,revision:0});
+assert.equal(b.status,200);assert.equal(b.value.tournament.size,2);assert.equal(b.value.tournament.game,"3D 복싱");
+assert.equal(b.value.tournament.stages[0].matches.length,8);
+assert.equal((await agendaRequest("QA47",{action:"agenda-start",agendaRevision:2,revision:1})).status,409);
+assert.equal((await agendaRequest("QA47",{...plan,agendaRevision:2})).status,409);
+let game=b.value.tournament;
+while(!game.champion){const match=game.stages.at(-1).matches.find(m=>!m.winner);game=await request("QA47",{action:"ranking",match:match.id,ranking:match.players.map(p=>p.id),revision:game.revision})}
+let savedPlan=(await agendaRequest("QA47")).value.agenda;
+assert.deepEqual(savedPlan.completed,["3D 복싱"]);assert.equal(savedPlan.activeInstance,undefined);
+b=await agendaRequest("QA47",{action:"agenda-start",agendaRevision:savedPlan.revision,revision:game.revision});
+assert.equal(b.status,200);assert.equal(b.value.tournament.size,4);assert.equal(b.value.tournament.game,"과일 자르기");
+assert.deepEqual(b.value.tournament.stages[0].matches.map(m=>m.players.length),[4,4,4,3]);
+await request("QA47",{action:"reset",revision:b.value.tournament.revision});
+savedPlan=(await agendaRequest("QA47")).value.agenda;
+assert.deepEqual(savedPlan.completed,["3D 복싱"]);assert.equal(savedPlan.activeInstance,undefined);
+assert.equal((await agendaRequest("QA47",{action:"agenda-start",agendaRevision:savedPlan.revision,revision:0})).status,200);
+console.log("PASS P45-B agenda next game, 15-person grouping, duplicate start, reset and completion progression");

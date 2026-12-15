@@ -78,18 +78,19 @@ type Stage={number:number;matches:Match[]};
 type Tournament={instance:string;revision:number;size:2|3|4;game:string;stages:Stage[];champion:Entrant|null;standings:{player:Entrant;rank:number;stage:number;place:number}[];updatedAt:number};
 const tournaments=new Map<string,Tournament>();
 const agendaGames=["움직이는 표적 맞히기","지형 파괴 대전","과일 자르기","3D 홈런 더비","3D 복싱","3D 에어하키","3D 드리프트 레이서"] as const;
-type Agenda={revision:number;players:Entrant[];games:string[];updatedAt:number};
+type Agenda={revision:number;players:Entrant[];games:string[];updatedAt:number;completed?:string[];activeInstance?:string};
 const agendas=new Map<string,Agenda>();
 function pruneAgendas(now:number){for(const [code,a] of agendas)if(now-a.updatedAt>12*60*60*1000)agendas.delete(code)}
 function saveAgenda(code:string,input:Record<string,unknown>){
  const old=agendas.get(code);
  if(input.agendaRevision!==(old?.revision??0))return {status:409,error:"다른 진행자가 일정을 수정했습니다."};
+ if(old?.activeInstance||old?.completed?.length)return {status:409,error:"이미 시작한 행사의 명단과 순서는 변경할 수 없습니다."};
  const players=input.players,games=input.games;
  if(!Array.isArray(players)||players.length<2||players.length>15||!Array.isArray(games)||games.length<1||games.length>agendaGames.length||new Set(games).size!==games.length||!games.every(g=>agendaGames.some(x=>x===g)))return {status:400,error:"참가 인원(2~15명)과 경기 목록을 확인하세요."};
  const roster:Entrant[]=[];
  for(const p of players){if(!p||typeof p.id!=="string"||!p.id||p.id.length>128||typeof p.name!=="string"||!p.name.trim()||p.name.length>32||roster.some(x=>x.id===p.id))return {status:400,error:"참가자 명단을 확인하세요."};roster.push({id:p.id,name:p.name.trim()})}
  if(!old&&agendas.size>=100)return {status:503,error:"일정 저장 한도 초과"};
- const agenda:Agenda={revision:(old?.revision??0)+1,players:roster,games:[...games],updatedAt:Date.now()};
+ const agenda:Agenda={revision:(old?.revision??0)+1,players:roster,games:[...games],updatedAt:Date.now(),completed:[]};
  agendas.set(code,agenda);return {status:200,agenda};
 }
 function makeStage(players:Entrant[],size:2|3|4,number:number):Stage {
@@ -127,7 +128,21 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
   if(input.action==="agenda-save"){const result=saveAgenda(code,input);tournamentJson(res,result.status,result);return}
   const current=tournaments.get(code);
   if(input.revision!==(current?.revision??0)){fail(409,"다른 관리자가 변경했습니다. 화면을 새로 고쳐 주세요.");return}
+  if(input.action==="agenda-start"){
+    const agenda=agendas.get(code);
+    if(!agenda||input.agendaRevision!==agenda.revision||agenda.activeInstance||current&&!current.champion){fail(409,"현재 행사 또는 경기 상태를 확인하세요.");return}
+    const game=agenda.games[agenda.completed?.length??0];
+    if(!game){fail(400,"모든 예정 경기가 끝났습니다.");return}
+    if(!current&&tournaments.size>=100){fail(503,"토너먼트 수용량 초과");return}
+    const size:2|4=game==="3D 복싱"||game==="3D 에어하키"?2:4;
+    const players=agenda.players.map(p=>({...p}));
+    for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
+    const t:Tournament={instance:randomUUID(),revision:(current?.revision??0)+1,size,game,stages:[makeStage(players,size,1)],champion:null,standings:[],updatedAt:Date.now()};
+    agenda.activeInstance=t.instance;agenda.revision++;agenda.updatedAt=Date.now();tournaments.set(code,t);
+    tournamentJson(res,200,{tournament:t,agenda});return;
+  }
   if(input.action==="create"){
+    if(agendas.get(code)?.activeInstance){fail(409,"행사 경기를 먼저 완료하세요.");return}
     if(current&&!current.champion){fail(409,"진행 중인 토너먼트를 먼저 종료하세요.");return}
     const size=input.size,game=input.game,raw=input.players;
     if((size!==2&&size!==3&&size!==4)||typeof game!=="string"||!game.trim()||game.length>80||!Array.isArray(raw)||raw.length<2||raw.length>15){fail(400,"게임명, 인원, 조 크기를 확인하세요.");return}
@@ -145,7 +160,7 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
     tournaments.set(code,t);tournamentJson(res,200,{tournament:t});return;
   }
   if(!current){fail(404,"토너먼트가 없습니다.");return}
-  if(input.action==="reset"){tournaments.delete(code);tournamentJson(res,200,{tournament:null});return}
+  if(input.action==="reset"){const agenda=agendas.get(code);if(agenda?.activeInstance===current.instance){delete agenda.activeInstance;agenda.revision++;agenda.updatedAt=Date.now()}tournaments.delete(code);tournamentJson(res,200,{tournament:null,agenda:agenda??null});return}
   if((input.action!=="winner"&&input.action!=="ranking")||current.champion){fail(400,"진행할 경기가 없습니다.");return}
   const stage=current.stages[current.stages.length-1];
   const match=stage.matches.find(m=>m.winner===null);
@@ -183,7 +198,12 @@ function applyRanking(current:Tournament,stage:Stage,match:Match,ranking:string[
     }else current.stages.push(makeStage(winners,current.size,stage.number+1));
   }
   current.revision++;current.updatedAt=Date.now();
-  if(current.champion){for(const [code,t] of tournaments)if(t===current){archiveTournament(code,current);break}}
+  for(const [code,t] of tournaments)if(t===current){
+    const agenda=agendas.get(code);
+    if(agenda?.activeInstance===current.instance){agenda.updatedAt=Date.now();if(current.champion){agenda.completed=[...(agenda.completed??[]),current.game];delete agenda.activeInstance;agenda.revision++}}
+    if(current.champion)archiveTournament(code,current);
+    break;
+  }
 }
 export type NativeHeatGame="air-hockey"|"drift-racer"|"flatterfluff"|"chaos-kommando";
 const nativeHeatNames:Record<NativeHeatGame,string>={"air-hockey":"3D 에어하키","drift-racer":"3D 드리프트 레이서",flatterfluff:"움직이는 표적 맞히기","chaos-kommando":"지형 파괴 대전"};
