@@ -496,3 +496,16 @@ patch(music,'        for(const section of sections)for(let voice=0;voice<voicing
         for(const [sectionIndex,section] of sections.entries())for(let voice=0;voice<voicing.length;voice++){`);
 patch(music,'gain:section.gain*variation,lowpassHz:section.cutoff,pan:Math.max(-.9,Math.min(.9,section.pan+(voice-1.5)*.09)),attack:section.attack,release:section.release','gain:section.gain*(color?.weights[sectionIndex]??1)*budget*variation,lowpassHz:section.cutoff*(color?.brightness??1),pan:Math.max(-.9,Math.min(.9,(section.pan+(voice-1.5)*.09)*(color?.spread??1))),attack:Math.min(beatDuration*.72,section.attack*(color?.attack??1)),release:section.release');
 patch(music,'duration: stepDuration * (profile.legato ? 7 : 2.6),','duration: stepDuration * (profile.ensembleColor?.bassLength ?? (profile.legato ? 7 : 2.6)),');
+
+// P37-E6: soundtrack follows the authoritative phase rather than looping lobby music over countdown.
+// Native games retain their built-in countdown/GO sound; our games use nangmanCues.
+patch(music,'  if (phase !== "playing") return festive ? "na-xmas-lobby" : "na-ready";','  if (phase === "round_intro" || phase === "countdown") return "na-silent";\n  if (phase !== "playing") return festive ? "na-xmas-lobby" : "na-ready";');
+patch(music,'    if (this.currentTrackId === this.desiredTrackId && this.currentSource) {',`    const state=this.client.getState();
+    const room=state.room,round=room?.currentRound;
+    // Render the next game loop before GO, while countdown stingers are audible.
+    if(room&&round&&(round.phase==="round_intro"||round.phase==="countdown")){
+      const next=resolveDesiredTrackId({...state,room:{...room,currentRound:{...round,phase:"playing"}}},christmasEnabled());
+      if(next!=="na-silent"&&!this.bufferCache.has(next))void this.getTrackBuffer(next).catch(()=>{});
+    }
+    if (this.currentTrackId === this.desiredTrackId && this.currentSource) {`);
+patch(music,'    const buffer = await this.getTrackBuffer(nextTrackId);','    const buffer = await this.getTrackBuffer(nextTrackId);');
