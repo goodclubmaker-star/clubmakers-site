@@ -3,10 +3,10 @@ import {readFileSync} from "node:fs";
 import ts from "typescript";
 const source=readFileSync("apps/host/src/app/nangmanCues.ts","utf8").replace('import { readHostSoundEffectsVolume } from "./audioVolume.js";','const readHostSoundEffectsVolume=()=>1;');
 const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const {createCueTracker,createGameplayCueTracker,createNativeEffectTracker,createRoundBannerTracker}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
+const {createCueTracker,createGameplayCueTracker,createNativeEffectTracker,createRoundBannerTracker,gameCueNotes}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
 const cue=createCueTracker();
 const a=(phase,remainingMs=null,active=true)=>cue({key:"R:1:tap-race",gameId:"tap-race",phase,remainingMs,active});
-assert.equal(a("round_intro"),null);
+assert.equal(a("round_intro"),"ready");assert.equal(a("round_intro"),null);
 assert.equal(a("countdown",2999),"tick");assert.equal(a("countdown",2500),null);
 assert.equal(a("countdown",1999,false),null);assert.equal(a("countdown",1999),"tick");
 assert.equal(a("countdown",999),"tick");assert.equal(a("playing"),"start");assert.equal(a("playing"),null);
@@ -87,3 +87,19 @@ assert.equal(fireCue({key:"fire-quiet",gameId:"nangman-fire",phase:"locked",rema
 assert.ok(source.includes('kind==="finish"||kind==="goal"?14:8'));
 assert.ok(source.includes('clearFx();fx.remove()'));
 console.log("PASS microphone-sensitive live game remains silent; bounded depth accents and cleanup guards");
+
+const gameIds=["tap-race","nangman-mole","nangman-numbers","nangman-odd","nangman-stack","nangman-lemon","nangman-lines","nangman-rps","nangman-parity","nangman-direction","nangman-color"];
+for(const id of gameIds){
+ const tracker=createCueTracker(),f=(phase,remainingMs=null)=>tracker({key:id,gameId:id,phase,remainingMs,active:true});
+ assert.equal(f("round_intro"),"ready");assert.equal(f("countdown",2900),"tick");assert.equal(f("countdown",1900),"tick");assert.equal(f("countdown",900),"tick");assert.equal(f("playing"),"start");assert.equal(f("locked"),"finish");assert.equal(f("finished"),null);
+ const ticks=[3,2,1].map(n=>gameCueNotes("tick",id,n)[0][0]);assert.ok(ticks[0]<ticks[1]&&ticks[1]<ticks[2]);
+ for(const c of ["ready","start","finish","success","miss"]){const notes=gameCueNotes(c,id);assert.ok(notes.length>=2&&notes.every(n=>n[0]>20&&n[0]<5000&&n[1]>=0&&n[2]>0&&n[3]>0&&n[3]<.1))}
+}
+for(const cue of ["ready","start","finish"])assert.equal(new Set(gameIds.map(id=>JSON.stringify(gameCueNotes(cue,id)))).size,gameIds.length);
+const outcomes=createGameplayCueTracker(),out=(entries,now)=>outcomes({key:"mole",gameId:"nangman-mole",phase:"playing",active:true,state:{stage:"play",step:1,entries},now});
+assert.equal(out([{score:0,mistakes:0}],0),null);
+assert.equal(out([{score:1,mistakes:0}],300),"success");
+assert.equal(out([{score:1,mistakes:1}],650),"miss");
+assert.equal(out([{score:1,mistakes:1}],1000),null);
+const direct=createRoundBannerTracker();assert.equal(direct({key:"direct",gameId:"tap-race",phase:"round_intro",remainingMs:null,active:true}),"intro");assert.equal(direct({key:"direct",gameId:"tap-race",phase:"playing",remainingMs:null,active:true}),"go");
+console.log("PASS game-specific READY, ascending 3-2-1, GO/finish stingers, confirmed success/miss and direct GO");
