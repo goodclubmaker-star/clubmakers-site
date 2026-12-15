@@ -199,3 +199,25 @@ writeFileSync(root+"persistence/nangmanCheckpoint.ts","import {createCipheriv,cr
 const serverApp=root+"app.ts";
 patch(serverApp,'import { RoomStore } from "./rooms/roomStore.js";','import { RoomStore } from "./rooms/roomStore.js";\nimport { installCheckpoint } from "./persistence/nangmanCheckpoint.js";');
 patch(serverApp,'  registerSocketHandlers({','  installCheckpoint(roomStore,sessionStore,environment.publicControllerOrigin,environment.roomMaxCount,(code,language)=>buildJoinUrl(environment.publicControllerOrigin,code,language));\n  registerSocketHandlers({');
+
+// P33: phone reconnection retains its scoped credential until the participant chooses a reset.
+patch(socket,'ack(ackError(socketText(normalizeLanguage(payload.language)).sessionNotFound));','ack(ackError("NANGMAN_SESSION_GONE"));');
+patch(socket,'ack(ackError(socketText(normalizeLanguage(payload.language)).sessionRoomGone));','ack(ackError("NANGMAN_SESSION_GONE"));');
+const controllerSocket="apps/controller/src/app/controllerSocketClient.ts";
+patch(controllerSocket,'        if (!result.ok) {\n          this.sessionTerminated = true;\n          this.sessionTerminationPending = false;\n          clearStoredControllerIdentity();',`        if (!result.ok) {
+          if(result.error==="NANGMAN_SESSION_GONE"){
+            this.updateState({connected:false,room:null,player:null,game:null,scoreboard:null,error:"기존 참가 정보를 서버에서 찾지 못했습니다. 진행자에게 복구 여부를 확인한 뒤 다시 연결하거나 새 QR로 입장하세요."});
+            return;
+          }
+          this.sessionTerminated = true;
+          this.sessionTerminationPending = false;
+          clearStoredControllerIdentity();`);
+const controllerApp="apps/controller/src/app/controllerBootstrap.tsx";
+patch(controllerApp,'      {state.room && (!state.connected || !state.room.hostConnected) && <div className="connection-banner" role="status" aria-live="polite">{!state.connected ? connectionText.reconnecting : connectionText.hostOffline}</div>}',`      {(state.room||state.hasStoredSession)&&(!state.connected||state.room&&!state.room.hostConnected||!!state.room?.pausedBy)&&<div className="connection-banner" data-na-phone-recovery role="status" aria-live="polite">
+        <strong>{!state.connected?"연결 복구 중":!state.room?.hostConnected?"진행자 연결 대기":"경기 일시정지"}</strong>
+        <div>{!state.connected?(state.error||connectionText.reconnecting):!state.room?.hostConnected?"진행자가 돌아올 때까지 기다려 주세요.":"진행자가 이어하기를 누르면 경기가 재개됩니다."}</div>
+        <div>{(state.room?.code??state.storedSession?.roomCode)?"방 "+(state.room?.code??state.storedSession?.roomCode):""}</div>
+        {!state.connected&&state.hasStoredSession?<button type="button" data-na-phone-retry onClick={()=>controllerClient.resumeSession()} style={{minHeight:44,padding:"8px 14px",marginTop:6,borderRadius:8}}>다시 연결</button>:null}
+      </div>}`);
+patch(controllerApp,'onReset={() => controllerClient.clearStoredSession({ rotateDeviceId: true, disconnect: true })}','onReset={() => {if(window.confirm("기존 방의 재접속 정보를 지울까요? 진행자가 새 QR을 안내한 경우에만 초기화하세요."))controllerClient.clearStoredSession({ rotateDeviceId: true, disconnect: true })}}');
+patch(deviceSession,'  if(roomScope)roomScope=session.roomCode;','  if(roomScope){roomScope=session.roomCode;const url=new URL(location.href);const params=new URLSearchParams(url.hash.split("?")[1]??"");params.set("room",roomScope);url.hash="join?"+params.toString();history.replaceState(history.state,"",url)}');
