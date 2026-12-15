@@ -24,6 +24,7 @@ try{
  assert.equal((await (await fetch(base+"/derby/api/info")).json()).cloud,false);
  assert.equal(sanitizeDerbyPad({type:"btn",b:"home",down:true}),null);assert.equal(sanitizeDerbyPad({type:"ori",s:[0,0,0],n:[0,0,"bad"]}),null);
  assert.equal(sanitizeDerbyPad({type:"swing",power:999,age:999}).power,1);
+ await denied("role=tv&parent=ZZZZ&revision=1&match=1-1&instance=invalid",true);
  await denied("role=tv");await denied("role=tv",true,"https://invalid.example");await denied("role=pad&key="+"0".repeat(48)+"&pid=bad000");
  const a=await host(),b=await host();assert.notEqual(a.key,b.key);
  const phones=[];for(let i=0;i<4;i++)phones.push(await phone(a,"player"+i));

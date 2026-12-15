@@ -23,7 +23,7 @@ patch(root+"client/src/practice/bot.ts","  private tick(): void {\n    const now
 copyFileSync("/tmp/nangman/boxingRelay.ts","apps/server/src/network/socket/boxingRelay.ts");
 const app="apps/server/src/app.ts";
 patch(app,'import {installDerbyRelay} from "./network/socket/derbyRelay.js";','import {installDerbyRelay} from "./network/socket/derbyRelay.js";\nimport {installBoxingRelay} from "./network/socket/boxingRelay.js";');
-patch(app,'  installDerbyRelay(httpServer,environment.publicControllerOrigin);','  installDerbyRelay(httpServer,environment.publicControllerOrigin);\n  installBoxingRelay(io.of("/nangman-boxing") as unknown as Namespace,environment.publicControllerOrigin);');
+patch(app,'  installDerbyRelay(httpServer,environment.publicControllerOrigin,code=>roomStore.get(code));','  installDerbyRelay(httpServer,environment.publicControllerOrigin,code=>roomStore.get(code));\n  installBoxingRelay(io.of("/nangman-boxing") as unknown as Namespace,environment.publicControllerOrigin);');
 const http="apps/server/src/network/http/createHttpServer.ts";
 const s=readFileSync(http,"utf8");writeFileSync(http,s.replaceAll('pathname.startsWith("/derby/")','(pathname.startsWith("/derby/")||pathname.startsWith("/boxing/"))'));
 patch(http,'    if (url.pathname === "/health") {','    if(url.pathname==="/boxing/index.html"&&!derbyAdmin(request.headers.cookie)){response.writeHead(302,{location:"/nangman-admin"});response.end();return}\n    if (url.pathname === "/health") {');
