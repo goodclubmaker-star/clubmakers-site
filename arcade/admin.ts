@@ -116,7 +116,7 @@ export function buildEventDisplay(code:string){
  game:active?t!.game:null,nextGame:agenda?.games[completed.length+(active?1:0)]??null,
  stage:stage?.number??null,groups:stage?.matches.length??0,match:names(pending[0]),next:names(pending[1]),
  key:active?t!.instance+":"+t!.revision+":"+(pending[0]?.id??""):"",finished:!!agenda&&completed.length===agenda.games.length,
- missing:!!agenda?.activeInstance&&!active,champion:t?.champion?.name??null,medals:buildAgendaMedals(code)};
+ missing:!!agenda?.activeInstance&&!active,champion:t?.champion?.name??null,medals:buildAgendaMedals(code),finalReady:!!buildAgendaFinal(code)};
 }
 function tournamentJson(res:ServerResponse,status:number,value:unknown){
   res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});
@@ -128,6 +128,7 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
   if(!/^[A-Z0-9]{4}$/.test(code)){fail(400,"게임방 코드를 확인하세요.");return}
   pruneTournaments(Date.now());pruneAgendas(Date.now());
   if(req.method==="GET"){
+    if(new URL(req.url??"/",browserOrigin).searchParams.get("final")==="1"){const final=buildAgendaFinal(code);if(!final){fail(409,"모든 행사 종목의 확정 결과가 필요합니다.");return}tournamentJson(res,200,{final});return}
     if(new URL(req.url??"/",browserOrigin).searchParams.get("display")==="1"){tournamentJson(res,200,{display:buildEventDisplay(code)});return}
     if(new URL(req.url??"/",browserOrigin).searchParams.get("agenda")==="1"){tournamentJson(res,200,{agenda:agendas.get(code)??null});return}
     if(new URL(req.url??"/",browserOrigin).searchParams.get("results")==="1"){tournamentJson(res,200,{results:buildEventResults(code)});return}
@@ -298,6 +299,15 @@ export function buildAgendaMedals(code:string){
  const standings=[...totals.values()].sort((a,b)=>b.gold-a.gold||b.silver-a.silver||b.bronze-a.bronze);
  let rank=1;
  return {count:games.size,incomplete:games.size!==completed.length,standings:standings.map((p,i)=>{const prev=standings[i-1];if(i&&(prev.gold!==p.gold||prev.silver!==p.silver||prev.bronze!==p.bronze))rank=i+1;return {name:p.name,gold:p.gold,silver:p.silver,bronze:p.bronze,played:p.played,rank}})};
+}
+// P45-E: export final event-only results, never provisional or mixed practice results.
+export function buildAgendaFinal(code:string){
+ const a=agendas.get(code);if(!a||a.activeInstance||!a.games.length||a.completed?.length!==a.games.length||!a.games.every((g,i)=>a.completed?.[i]===g))return null;
+ const medals=buildAgendaMedals(code),records=a.medalResults??[];
+ if(medals.incomplete||medals.count!==a.games.length||medals.standings.length!==a.players.length||medals.standings.some(p=>p.played!==a.games.length)||records.length!==a.games.length)return null;
+ const roster=new Set(a.players.map(p=>p.id));
+ if(!records.every((r,i)=>r.kind==="tournament"&&r.game===a.games[i]&&r.rows.length===roster.size&&new Set(r.rows.map(p=>p.id)).size===roster.size&&r.rows.every(p=>roster.has(p.id)&&Number.isInteger(p.rank)&&p.rank>=1&&p.rank<=roster.size)))return null;
+ return {version:1,roomCode:code,completedAt:Math.max(...records.map(r=>r.completedAt)),games:[...a.games],roster:a.players.map(p=>({...p})),records,standings:medals.standings,podium:medals.standings.filter(p=>p.rank<=3),rule:"gold-silver-bronze; shared competition ranks"};
 }
 export function archiveCommittedRound(room:RoomRecord,gameName:string){
  const round=room.currentRound;

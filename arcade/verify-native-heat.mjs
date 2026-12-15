@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {Readable} from "node:stream";
 import {createHmac} from "node:crypto";
-import {handleTournament,buildEventResults,buildEventDisplay,buildAgendaMedals,prepareExternalHeat,externalPlayerSlot,commitExternalHeat} from "./apps/server/dist/network/socket/nangmanAdmin.js";
+import {handleTournament,buildEventResults,buildEventDisplay,buildAgendaMedals,buildAgendaFinal,prepareExternalHeat,externalPlayerSlot,commitExternalHeat} from "./apps/server/dist/network/socket/nangmanAdmin.js";
 import {parseBoundHeat,prepareBinding,bindHeat,existingHeat,canJoinHeat,canStartHeat,roomLimit,collectHeat} from "./apps/server/dist/rooms/nangmanSmallMatch.js";
 const expiry=String(Date.now()+60000),cookie="nangman_admin="+expiry+"."+createHmac("sha256",process.env.NANGMAN_ADMIN_SECRET).update(expiry).digest("hex");
 const origin=new URL(process.env.PUBLIC_CONTROLLER_ORIGIN).origin;
@@ -181,3 +181,17 @@ console.log("PASS P45-C coherent TV projection, current/next heat, revision chan
  assert.deepEqual(buildEventDisplay("QA47").medals,medals);
  assert.equal(buildAgendaMedals("QA46").count,0);
  console.log("PASS P45-D agenda-owned medal records, full 15-person roster and shared placement");
+
+ // P45-E final results stay unavailable until every scheduled sport is committed.
+ assert.equal(buildAgendaFinal("QA47"),null);
+ assert.equal(buildEventDisplay("QA47").finalReady,false);
+ while(!tvGame.champion){const m=tvGame.stages.at(-1).matches.find(m=>!m.winner);tvGame=await request("QA47",{action:"ranking",revision:tvGame.revision,match:m.id,ranking:m.players.map(p=>p.id)})}
+ const finalEvent=buildAgendaFinal("QA47");assert.ok(finalEvent);assert.equal(finalEvent.records.length,2);
+ assert.equal(finalEvent.standings.length,15);assert.equal(finalEvent.roster.length,15);
+ assert.equal(finalEvent.standings.reduce((n,p)=>n+p.gold,0),2);
+ assert.ok(finalEvent.podium.every(p=>p.rank<=3));assert.equal(buildEventDisplay("QA47").finalReady,true);
+ assert.equal(buildAgendaFinal("QA46"),null);
+ const finalReq=Readable.from([]);finalReq.url="/nangman-tournament/QA47?final=1";finalReq.method="GET";finalReq.headers={cookie,origin};
+ let finalStatusCode,finalBody;await handleTournament(finalReq,{writeHead(s){finalStatusCode=s},end(v){finalBody=JSON.parse(v)}},"QA47");
+ assert.equal(finalStatusCode,200);assert.deepEqual(finalBody.final,finalEvent);
+ console.log("PASS P45-E finalized ceremony, event-only export, no pre-final or other-room results");
