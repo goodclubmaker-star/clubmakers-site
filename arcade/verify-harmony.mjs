@@ -38,3 +38,15 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  assert.ok(music.includes('window.removeEventListener("nangman-music-duck",this.duckHandler)'));
  assert.ok(music.includes("Math.min(1800,duration)"));
  console.log("PASS genre music routing, microphone/timing silence, separate bounded ducking graph and cleanup");
+
+ // P26: Christmas tracks replace lobby/preparation/result only. Timing-sensitive phases remain silent.
+ const festive=(id,phase="playing")=>resolveDesiredTrackId({room:{selectedGameId:id,currentRound:{phase}}},true);
+ assert.equal(festive(null),"na-xmas-lobby");
+ assert.equal(festive("tap-race","countdown"),"na-xmas-lobby");
+ assert.equal(festive("tap-race","finished"),"na-xmas-result");
+ assert.equal(festive("tap-race"),"na-race");
+ assert.equal(festive("drift-racer"),"na-kart");
+ assert.equal(festive("nangman-fire"),"na-silent");
+ for(const id of ["nangman-reaction","nangman-ten"])for(const phase of ["round_intro","countdown","playing"])assert.equal(festive(id,phase),"na-silent");
+ assert.ok(music.includes('window.removeEventListener("nangman-christmas-change",this.festiveHandler)'));
+ console.log("PASS Christmas music routing preserves normal game tracks, sensitive silence and listener cleanup");
