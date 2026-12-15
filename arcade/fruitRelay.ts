@@ -1,0 +1,102 @@
+// P41 — scoped transport adapter for OpenWii's original browser-side fruit engine.
+// No global relay, no cross-room messages, no server-authoritative tournament claims.
+import { randomBytes } from "node:crypto";
+import {createRequire} from "node:module";
+import type {Namespace,Socket} from "socket.io";
+import {isAdmin,allowBrowserOrigin,allowAdmission} from "./nangmanAdmin.js";
+const qr = createRequire(import.meta.url)("qrcode") as {toDataURL(value:string,opts:{width:number;margin:number}):Promise<string>};
+type Room={token:string;host:string;slots:(string|null)[];locked:boolean;timer:ReturnType<typeof setTimeout>};
+const finite=(v:unknown):v is number=>typeof v==="number"&&Number.isFinite(v);
+const bounded=(v:unknown,min:number,max:number)=>finite(v)?Math.max(min,Math.min(max,v)):0;
+export function sanitizeFruitSample(value:unknown){
+ if(!value||typeof value!=="object")return null;
+ const s=value as Record<string,unknown>;
+ const q=s.quat;
+ const quat=Array.isArray(q)&&q.length===4&&q.every(finite)&&Math.hypot(...q)>.5&&Math.hypot(...q)<1.5?q.map(n=>n/Math.hypot(...q)):undefined;
+ if(!quat&&(!finite(s.alpha)||!finite(s.beta)||!finite(s.gamma)))return null;
+ const m=s.motion&&typeof s.motion==="object"?s.motion as Record<string,unknown>:null;
+ return {alpha:bounded(s.alpha,-360,360),beta:bounded(s.beta,-180,180),gamma:bounded(s.gamma,-90,90),heading:finite(s.heading)?bounded(s.heading,0,360):null,
+  ...(quat?{quat}:{}),motion:m?{ax:bounded(m.ax,-100,100),ay:bounded(m.ay,-100,100),az:bounded(m.az,-100,100),rx:bounded(m.rx,-2500,2500),ry:bounded(m.ry,-2500,2500),rz:bounded(m.rz,-2500,2500)}:null,t:bounded(s.t,0,1e12)};
+}
+export function installFruitRelay(ns:Namespace,controllerOrigin:string){
+ const origin=new URL(controllerOrigin).origin,rooms=new Map<string,Room>();
+ const validHost=(s:Socket)=>isAdmin(s.handshake.headers.cookie)&&allowBrowserOrigin(s.handshake.headers.origin);
+ const presence=(r:Room)=>{
+  const data={game:1,controller:r.slots.filter(Boolean).length,slots:r.slots.map((id,slot)=>({slot,occupied:id!==null}))};
+  ns.to(r.host).emit("presence",data);
+  for(const id of r.slots)if(id)ns.to(id).emit("presence",data);
+ };
+ function close(r:Room){
+  if(rooms.get(r.token)!==r)return;rooms.delete(r.token);clearTimeout(r.timer);
+  for(const id of r.slots)if(id){const s=ns.sockets.get(id);s?.emit("fruit-closed");s?.disconnect()}
+  ns.sockets.get(r.host)?.disconnect();
+ }
+ ns.use((socket,next)=>{
+  if(!allowBrowserOrigin(socket.handshake.headers.origin)||!allowAdmission(socket.handshake.address))return next(new Error("접속 제한"));
+  const a=socket.handshake.auth;
+  if(a.role==="game"&&validHost(socket)&&rooms.size<6)return next();
+  if(a.role==="controller"&&typeof a.token==="string"&&/^[a-f0-9]{48}$/.test(a.token)){
+   const room=rooms.get(a.token);if(room&&!room.locked&&room.slots.includes(null))return next();
+  }
+  next(new Error("경기방 또는 참가 권한을 확인하세요."));
+ });
+ ns.on("connection",(socket)=>{
+  // Existing platform enables connection-state recovery with skipped middleware.
+  // A recovered identity is deliberately rejected for this isolated trial.
+  if(socket.recovered){socket.disconnect();return}
+  const a=socket.handshake.auth;
+  let room:Room,slot=-1;
+  const host=a.role==="game";
+  if(host){
+   if(!validHost(socket)||rooms.size>=6){socket.disconnect();return}
+   const token=randomBytes(24).toString("hex");
+   const r:Room={token,host:socket.id,slots:[null,null,null,null],locked:false,timer:setTimeout(()=>close(r),2*60*60*1000)};
+   r.timer.unref();rooms.set(token,r);room=r;
+   const url=origin+"/fruit/controller.html#"+token;
+   void qr.toDataURL(url,{width:260,margin:2}).then(image=>{if(rooms.get(token)===r&&socket.connected)socket.emit("pairing",{url,qr:image})}).catch(()=>{if(socket.connected)socket.emit("pairing",{url,qr:null})});
+  }else{
+   const r=typeof a.token==="string"?rooms.get(a.token):undefined;
+   if(!r||r.locked||!r.slots.includes(null)||!allowBrowserOrigin(socket.handshake.headers.origin)){socket.disconnect();return}
+   room=r;slot=r.slots.indexOf(null);r.slots[slot]=socket.id;socket.emit("slot",{slot});
+  }
+  const live=()=>rooms.get(room.token)===room&&(host?room.host===socket.id&&validHost(socket):room.slots[slot]===socket.id);
+  let tokens=30,at=Date.now(),commands=10,commandAt=Date.now();
+  function takeMotion(){const now=Date.now();tokens=Math.min(30,tokens+(now-at)*.1);at=now;if(tokens<1)return false;tokens--;return true}
+  function takeCommand(){const now=Date.now();commands=Math.min(10,commands+(now-commandAt)*.01);commandAt=now;if(commands<1)return false;commands--;return true}
+  socket.on("register",()=>{if(live())presence(room)}); // no role change or second slot
+  socket.on("round-lock",(locked:unknown,ack:unknown)=>{
+   if(!host||!live()||typeof locked!=="boolean"||typeof ack!=="function")return;
+   if(locked&&!room.slots.some(Boolean)){ack(false);return}
+   room.locked=locked;ack(true);
+  });
+  socket.on("orientation",(v:unknown)=>{
+   if(host||!live()||!takeMotion())return;
+   const sample=sanitizeFruitSample(v);if(sample)ns.to(room.host).emit("orientation",{...sample,slot});
+  });
+  socket.on("command",(v:unknown)=>{
+   if(host||!live()||!takeCommand()||!v||typeof v!=="object")return;
+   const c=v as Record<string,unknown>;
+   if(c.type==="calibrate"||c.type==="recentre")ns.to(room.host).emit("command",{type:c.type,slot});
+   else if(c.type==="speed"&&finite(c.factor))ns.to(room.host).emit("command",{type:"speed",factor:bounded(c.factor,.8,1.25),slot});
+  });
+  socket.on("feedback",(v:unknown)=>{
+   if(!host||!live()||!takeMotion()||!v||typeof v!=="object")return;
+   const c=v as Record<string,unknown>;
+   if(!["slice","bomb","miss","launch"].includes(String(c.type)))return;
+   const data={type:c.type,combo:bounded(c.combo,0,100)};
+   if(finite(c.slot)&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<4){const id=room.slots[c.slot];if(id)ns.to(id).emit("feedback",data)}
+   else for(const id of room.slots)if(id)ns.to(id).emit("feedback",data);
+  });
+  socket.on("ping-probe",(v:unknown)=>{if(host&&live()&&takeCommand()&&v&&typeof v==="object"&&finite((v as {id?:unknown}).id))for(const id of room.slots)if(id)ns.to(id).emit("ping-probe",{id:(v as {id:number}).id})});
+  socket.on("pong-probe",(v:unknown)=>{if(!host&&live()&&takeCommand()&&v&&typeof v==="object"&&finite((v as {id?:unknown}).id))ns.to(room.host).emit("pong-probe",{id:(v as {id:number}).id})});
+  socket.on("disconnect",()=>{
+   if(rooms.get(room.token)!==room)return;
+   if(host){close(room);return}
+   if(room.slots[slot]!==socket.id)return;
+   room.slots[slot]=null;
+   if(room.locked){room.locked=false;ns.to(room.host).emit("round-interrupted")}
+   presence(room);
+  });
+  presence(room);
+ });
+}
