@@ -1,6 +1,7 @@
 // Nangman Arcade additions; upstream Apache-2.0 notices remain in the image.
 import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { RoomRecord } from "../../rooms/roomStore.js";
 const secret = process.env.NANGMAN_ADMIN_SECRET ?? "";
 const enabled = secret.length >= 32;
 const cookieName = "nangman_admin";
@@ -97,7 +98,10 @@ export async function handleTournament(req:IncomingMessage,res:ServerResponse,co
   if(!isAdmin(req.headers.cookie)||!allowBrowserOrigin(req.headers.origin)){fail(403,"관리자 로그인이 필요합니다.");return}
   if(!/^[A-Z0-9]{4}$/.test(code)){fail(400,"게임방 코드를 확인하세요.");return}
   pruneTournaments(Date.now());
-  if(req.method==="GET"){tournamentJson(res,200,{tournament:tournaments.get(code)??null});return}
+  if(req.method==="GET"){
+    if(new URL(req.url??"/",browserOrigin).searchParams.get("results")==="1"){tournamentJson(res,200,{results:buildEventResults(code)});return}
+    tournamentJson(res,200,{tournament:tournaments.get(code)??null});return
+  }
   if(req.method!=="POST"){fail(405,"허용되지 않는 요청");return}
   if(!req.headers.origin||!String(req.headers["content-type"]).startsWith("application/json")){fail(403,"동일 출처 JSON 요청만 허용합니다.");return}
   let body="";
@@ -161,6 +165,7 @@ function applyRanking(current:Tournament,stage:Stage,match:Match,ranking:string[
     }else current.stages.push(makeStage(winners,current.size,stage.number+1));
   }
   current.revision++;current.updatedAt=Date.now();
+  if(current.champion){for(const [code,t] of tournaments)if(t===current){archiveTournament(code,current);break}}
 }
 export type NativeHeat={tournament:Tournament;stage:Stage;match:Match;revision:number;game:"air-hockey"|"drift-racer"};
 export function getNativeHeat(code:string,revision:number,matchId:string,game:"air-hockey"|"drift-racer",instance:string):NativeHeat|undefined{
@@ -173,4 +178,62 @@ export function nativeHeatCurrent(code:string,heat:NativeHeat){return tournament
 export function commitNativeHeat(code:string,heat:NativeHeat,ranking:string[]):boolean{
  if(!nativeHeatCurrent(code,heat)||ranking.length!==heat.match.players.length||new Set(ranking).size!==ranking.length||!ranking.every(id=>heat.match.players.some(p=>p.id===id)))return false;
  applyRanking(heat.tournament,heat.stage,heat.match,ranking);return true;
+}
+
+// P27: event history remains independent of the original engine's scoreboard.
+// Bounded process memory; administrator should export before a restart.
+type ResultRow={id:string;name:string;rank:number;points?:number};
+type ResultRecord={id:string;kind:"round"|"tournament";game:string;completedAt:number;rows:ResultRow[]};
+type EventHistory={updatedAt:number;records:ResultRecord[];omitted:number;roomCreatedAt?:number;lastRound:number};
+const eventHistory=new Map<string,EventHistory>();
+function historyFor(code:string){
+ const now=Date.now();
+ for(const [k,h] of eventHistory)if(now-h.updatedAt>12*60*60*1000)eventHistory.delete(k);
+ let history=eventHistory.get(code);
+ if(!history){if(eventHistory.size>=100){const oldest=[...eventHistory].sort((a,b)=>a[1].updatedAt-b[1].updatedAt)[0];eventHistory.delete(oldest[0])}history={updatedAt:now,records:[],omitted:0,lastRound:0};eventHistory.set(code,history)}
+ return history;
+}
+export function initializeEventHistory(room:RoomRecord){
+ const previous=eventHistory.get(room.code);
+ if(previous?.roomCreatedAt===room.createdAt)return;
+ eventHistory.delete(room.code);tournaments.delete(room.code);
+ const h=historyFor(room.code);h.roomCreatedAt=room.createdAt;
+}
+function appendResult(code:string,record:ResultRecord){
+ const h=historyFor(code);
+ if(h.records.some(r=>r.id===record.id))return;
+ if(h.records.length>=200){h.records.shift();h.omitted++}
+ h.records.push(record);h.updatedAt=Date.now();
+}
+function archiveTournament(code:string,t:Tournament){
+ appendResult(code,{id:"t:"+t.instance,kind:"tournament",game:t.game,completedAt:t.updatedAt,rows:t.standings.map(s=>({id:s.player.id,name:s.player.name,rank:s.rank}))});
+}
+export function archiveCommittedRound(room:RoomRecord,gameName:string){
+ const round=room.currentRound;
+ if(!round||round.scoreCommittedAt===null||round.gameId==="air-hockey"||round.gameId==="drift-racer")return;
+ const h=historyFor(room.code);
+ if(round.roundNumber<=h.lastRound)return;
+ h.lastRound=round.roundNumber;
+ const deltas=new Map<string,number>();
+ for(const e of round.scoreEntries){if(room.players.has(e.playerId)&&Number.isFinite(e.delta))deltas.set(e.playerId,(deltas.get(e.playerId)??0)+e.delta)}
+ const ranked=[...deltas].sort((a,b)=>b[1]-a[1]);
+ if(!ranked.length)return;
+ let rank=1;
+ const rows=ranked.map(([id,points],i)=>{if(i&&points!==ranked[i-1][1])rank=i+1;return {id,name:room.players.get(id)!.name,rank,points}});
+ appendResult(room.code,{id:"r:"+round.roundNumber,kind:"round",game:gameName,completedAt:Date.now(),rows});
+}
+export function buildEventResults(code:string){
+ const h=eventHistory.get(code);
+ const records=h&&Date.now()-h.updatedAt<=12*60*60*1000?h.records:[];
+ const totals=new Map<string,{id:string;name:string;gold:number;silver:number;bronze:number;points:number;rounds:number;tournaments:number}>();
+ for(const record of records)for(const row of record.rows){
+  const t=totals.get(row.id)??{id:row.id,name:row.name,gold:0,silver:0,bronze:0,points:0,rounds:0,tournaments:0};
+  t.name=row.name;
+  if(record.kind==="round"){t.points+=row.points??0;t.rounds++}
+  else {t.tournaments++;if(row.rank===1)t.gold++;else if(row.rank===2)t.silver++;else if(row.rank===3)t.bronze++}
+  totals.set(row.id,t);
+ }
+ const standings=[...totals.values()].sort((a,b)=>b.gold-a.gold||b.silver-a.silver||b.bronze-a.bronze||b.points-a.points);
+ let rank=1;
+ return {version:1,roomCode:code,exportedAt:Date.now(),omitted:h?.omitted??0,records,standings:standings.map((t,i)=>{const p=standings[i-1];if(i&&(p.gold!==t.gold||p.silver!==t.silver||p.bronze!==t.bronze||p.points!==t.points))rank=i+1;return {...t,rank}})};
 }
