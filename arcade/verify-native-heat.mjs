@@ -66,3 +66,36 @@ for(const [game,code] of [["움직이는 표적 맞히기","Q441"],["지형 파�
  assert.equal(buildEventResults(code).records.length,1);
 }
 console.log("PASS five new manual tournament presets: 15-person balanced groups, final standings, single archived tournament and no pre-final score");
+
+ // P44-D1: real production collector, raw target score and original artillery winner.
+for(const [game,name,code] of [["flatterfluff","움직이는 표적 맞히기","QD41"],["chaos-kommando","지형 파괴 대전","QD42"]]){
+ const entrants=Array.from({length:4},(_,i)=>({id:"p"+i,name:"Same name"}));
+ const parent={code,players:new Map(entrants.map((p,i)=>[p.id,{...p,deviceId:"d"+i,connected:true}]))};
+ const t=await request(code,{action:"create",game:name,size:4,players:entrants,revision:0});
+ const input=parseBoundHeat("NANGMAN HEAT:"+game+":"+code+":"+t.revision+":"+t.stages[0].matches[0].id+":"+t.instance);
+ assert.ok(input);
+ const binding=prepareBinding(parent,input);assert.ok(binding);
+ const room={code:"HEAT",players:new Map(),currentRound:null};
+ bindHeat(room,binding);assert.equal(canJoinHeat(room,"outsider"),false);
+ for(let i=0;i<4;i++)room.players.set("h"+i,{id:"h"+i,deviceId:"d"+i,connected:true});
+ assert.ok(canStartHeat(room));
+ const players=[101,102,103,104].map((score,i)=>({playerId:"h"+i,score}));
+ const scoreEntries=[1,5,7,9].map((delta,i)=>({playerId:"h"+i,delta}));
+ const state=game==="flatterfluff"?{mode:"timed",remainingMs:0,players}:{winnerPlayerId:"h0"};
+ room.currentRound={gameId:game,phase:"playing",scoreCommittedAt:1,state,scoreEntries};
+ assert.equal(collectHeat(room),false);room.currentRound.phase="finished";room.currentRound.scoreCommittedAt=null;
+ assert.equal(collectHeat(room),false);room.currentRound.scoreCommittedAt=1;
+ if(game==="flatterfluff"){
+  players[3].score=103;assert.equal(collectHeat(room),false);
+  players[3].score=104;state.remainingMs=1000;assert.equal(collectHeat(room),false);state.remainingMs=0;
+ }else{
+  state.winnerPlayerId=null;assert.equal(collectHeat(room),false);state.winnerPlayerId="h0";
+  scoreEntries[2].delta=9;assert.equal(collectHeat(room),false);scoreEntries[2].delta=7;
+ }
+ assert.equal(buildEventResults(code).records.length,0);
+ assert.equal(collectHeat(room),true);assert.equal(collectHeat(room),false);
+ const final=await request(code);
+ assert.deepEqual(final.standings.map(x=>x.player.id),game==="flatterfluff"?["p3","p2","p1","p0"]:["p0","p3","p2","p1"]);
+ assert.equal(buildEventResults(code).records.length,1);
+}
+console.log("PASS P44-D1 native target and artillery result binding, ties and unfinished rounds rejected");

@@ -168,11 +168,13 @@ function applyRanking(current:Tournament,stage:Stage,match:Match,ranking:string[
   current.revision++;current.updatedAt=Date.now();
   if(current.champion){for(const [code,t] of tournaments)if(t===current){archiveTournament(code,current);break}}
 }
-export type NativeHeat={tournament:Tournament;stage:Stage;match:Match;revision:number;game:"air-hockey"|"drift-racer"};
-export function getNativeHeat(code:string,revision:number,matchId:string,game:"air-hockey"|"drift-racer",instance:string):NativeHeat|undefined{
+export type NativeHeatGame="air-hockey"|"drift-racer"|"flatterfluff"|"chaos-kommando";
+const nativeHeatNames:Record<NativeHeatGame,string>={"air-hockey":"3D 에어하키","drift-racer":"3D 드리프트 레이서",flatterfluff:"움직이는 표적 맞히기","chaos-kommando":"지형 파괴 대전"};
+export type NativeHeat={tournament:Tournament;stage:Stage;match:Match;revision:number;game:NativeHeatGame};
+export function getNativeHeat(code:string,revision:number,matchId:string,game:NativeHeatGame,instance:string):NativeHeat|undefined{
  const tournament=tournaments.get(code),stage=tournament?.stages.at(-1),match=stage?.matches.find(m=>m.winner===null);
  if(!tournament||!stage||!match||tournament.champion||tournament.instance!==instance||tournament.revision!==revision||match.id!==matchId)return;
- if(tournament.game!==(game==="air-hockey"?"3D 에어하키":"3D 드리프트 레이서")||match.players.length<2||match.players.length>(game==="air-hockey"?2:4))return;
+ if(tournament.game!==nativeHeatNames[game]||match.players.length<2||match.players.length>(game==="air-hockey"?2:4))return;
  return {tournament,stage,match,revision,game};
 }
 export function nativeHeatCurrent(code:string,heat:NativeHeat){return tournaments.get(code)===heat.tournament&&heat.tournament.revision===heat.revision&&!heat.match.winner}

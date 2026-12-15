@@ -69,9 +69,9 @@ patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 �
  const bindings=new WeakMap<RoomRecord,Binding>();
  const roomsByMatch=new WeakMap<NativeHeat["match"],RoomRecord>();
  export function parseBoundHeat(name:string){
-  const m=/^NANGMAN HEAT:(air-hockey|drift-racer):([A-Z0-9]{4}):(\\d+):(\\d+-\\d+):([a-f0-9-]{36})$/.exec(name);
+  const m=/^NANGMAN HEAT:(air-hockey|drift-racer|flatterfluff|chaos-kommando):([A-Z0-9]{4}):(\\d+):(\\d+-\\d+):([a-f0-9-]{36})$/.exec(name);
   if(!m)return undefined;
-  return {game:m[1] as "air-hockey"|"drift-racer",code:m[2],revision:Number(m[3]),match:m[4],instance:m[5]};
+  return {game:m[1] as "air-hockey"|"drift-racer"|"flatterfluff"|"chaos-kommando",code:m[2],revision:Number(m[3]),match:m[4],instance:m[5]};
  }
  export function prepareBinding(parent:RoomRecord,request:NonNullable<ReturnType<typeof parseBoundHeat>>):Binding|undefined{
   const heat=getNativeHeat(parent.code,request.revision,request.match,request.game,request.instance);
@@ -97,6 +97,24 @@ patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 �
   if(b.heat.game==="air-hockey"){
    if(!state.winnerPlayerId||!byId.has(state.winnerPlayerId))return false;
    ids=[state.winnerPlayerId,...[...byId.keys()].filter(id=>id!==state.winnerPlayerId)];
+  }else if(b.heat.game==="flatterfluff"||b.heat.game==="chaos-kommando"){
+   // Only completed, server-authoritative state. Raw target points avoid rounded medal deltas.
+   const score=new Map<string,number>();
+   if(b.heat.game==="flatterfluff"){
+    const players=(round.state as {mode?:string;remainingMs?:number;players?:{playerId:string;score:number}[]});
+    if(players.mode!=="timed"||players.remainingMs!==0||!Array.isArray(players.players)||players.players.length!==byId.size)return false;
+    for(const p of players.players){if(!byId.has(p.playerId)||score.has(p.playerId)||!Number.isFinite(p.score)||p.score<0)return false;score.set(p.playerId,p.score)}
+   }else{
+    // Original elimination winner takes precedence; remaining places use committed game points.
+    if(!state.winnerPlayerId||!byId.has(state.winnerPlayerId))return false;
+    for(const e of round.scoreEntries){if(!byId.has(e.playerId)||score.has(e.playerId)||!Number.isFinite(e.delta)||e.delta<0)return false;score.set(e.playerId,e.delta)}
+   }
+   if(score.size!==byId.size)return false;
+   const winner=b.heat.game==="chaos-kommando"?state.winnerPlayerId:undefined;
+   const rest=[...score].filter(([id])=>id!==winner).sort((a,b)=>b[1]-a[1]);
+   // Equal points or a draw require replay or explicit administrator resolution.
+   if(new Set(rest.map(([,v])=>v)).size!==rest.length)return false;
+   ids=[...(winner?[winner]:[]),...rest.map(([id])=>id)];
   }else{
    const racers=(state.racers??[]).filter(r=>!r.isBot);
    if(racers.length!==byId.size||racers.some(r=>!byId.has(r.playerId)||!Number.isInteger(r.rank)||r.rank<1)||new Set(racers.map(r=>r.rank)).size!==racers.length)return false;
