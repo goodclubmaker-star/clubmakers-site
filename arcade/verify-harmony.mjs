@@ -145,3 +145,17 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  for(const field of ["leadPattern","kickPattern","snarePattern","bassPattern","barProgression"])assert.notDeepEqual(final[field],regular[field]);
  assert.equal(ensemble(final,0,chordVoicing(final.harmony,0),60/final.bpm,true).length,32);
  console.log("PASS distinct final-sprint music, authoritative 78% trigger, stale round exclusion and 32-voice arrangement");
+
+ // P37-E8: actual native final lap, not a speculative timer; stale snapshots ignored.
+ const kartStage=(stage,phase="playing",roundNumber=7,gameId="drift-racer")=>resolveDesiredTrackId({room:{selectedGameId:"drift-racer",currentRound:{phase,roundNumber:7}},game:{gameId,roundNumber,state:{stage}}});
+ assert.equal(kartStage("racing"),"na-kart");
+ assert.equal(kartStage("final_lap"),"na-kart-final");
+ assert.equal(kartStage("final_lap","countdown"),"na-silent");
+ assert.equal(kartStage("final_lap","locked"),"na-result");
+ assert.equal(kartStage("final_lap","playing",6),"na-kart");
+ assert.equal(kartStage("final_lap","playing",7,"tap-race"),"na-kart");
+ const kartFinal=musicProfiles["na-kart-final"],kartRegular=musicProfiles["na-kart"];
+ assert.ok(kartFinal.warmEnsemble&&kartFinal.bpm>kartRegular.bpm);
+ for(const field of ["leadPattern","kickPattern","snarePattern","bassPattern","barProgression"])assert.notDeepEqual(kartFinal[field],kartRegular[field]);
+ assert.equal(ensemble(kartFinal,0,chordVoicing(kartFinal.harmony,0),60/kartFinal.bpm,true).length,32);
+ console.log("PASS distinct kart final-lap soundtrack and authoritative stage selection");
