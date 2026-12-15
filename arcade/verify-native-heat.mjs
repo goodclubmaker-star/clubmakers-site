@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {Readable} from "node:stream";
 import {createHmac} from "node:crypto";
-import {handleTournament,buildEventResults} from "./apps/server/dist/network/socket/nangmanAdmin.js";
+import {handleTournament,buildEventResults,prepareExternalHeat,externalPlayerSlot,commitExternalHeat} from "./apps/server/dist/network/socket/nangmanAdmin.js";
 import {parseBoundHeat,prepareBinding,bindHeat,existingHeat,canJoinHeat,canStartHeat,roomLimit,collectHeat} from "./apps/server/dist/rooms/nangmanSmallMatch.js";
 const expiry=String(Date.now()+60000),cookie="nangman_admin="+expiry+"."+createHmac("sha256",process.env.NANGMAN_ADMIN_SECRET).update(expiry).digest("hex");
 const origin=new URL(process.env.PUBLIC_CONTROLLER_ORIGIN).origin;
@@ -99,3 +99,24 @@ for(const [game,name,code] of [["flatterfluff","움직이는 표적 맞히기","
  assert.equal(buildEventResults(code).records.length,1);
 }
 console.log("PASS P44-D1 native target and artillery result binding, ties and unfinished rounds rejected");
+
+for(const [game,name,code,size] of [["fruit","과일 자르기","QF41",4],["derby","3D 홈런 더비","QF42",4],["boxing","3D 복싱","QF43",2]]){
+ const players=Array.from({length:size},(_,i)=>({id:"p"+i,name:"Same name",deviceId:"device"+i,reconnectToken:"token"+i}));
+ const parent={code,players:new Map(players.map(p=>[p.id,p]))};
+ const t=await request(code,{action:"create",game:name,size,players:players.map(({id,name})=>({id,name})),revision:0});
+ const match=t.stages[0].matches[0],input={parent:code,instance:t.instance,match:match.id,revision:String(t.revision)};
+ assert.equal(prepareExternalHeat(parent,{...input,revision:"0"},game),undefined);
+ const h=prepareExternalHeat(parent,input,game);assert.ok(h);
+ const p=parent.players.get(match.players[0].id);
+ assert.equal(externalPlayerSlot(h,p.deviceId,p.reconnectToken),0);
+ assert.equal(externalPlayerSlot(h,p.deviceId,"wrong"),-1);
+ assert.equal(externalPlayerSlot(h,"outsider",p.reconnectToken),-1);
+ assert.equal(commitExternalHeat(h,Array(size).fill(0)),false);
+ const ranking=Array.from({length:size},(_,i)=>size-i-1);
+ assert.equal(commitExternalHeat(h,ranking),true);
+ assert.equal(commitExternalHeat(h,ranking),false);
+ assert.equal(externalPlayerSlot(h,p.deviceId,p.reconnectToken),-1);
+ assert.deepEqual((await request(code)).standings.map(x=>x.player.id),ranking.map(i=>match.players[i].id));
+ assert.equal(buildEventResults(code).records.length,1);
+}
+console.log("PASS external heat identity, stale revision, duplicate result and archive fixtures");

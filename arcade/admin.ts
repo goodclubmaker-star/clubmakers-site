@@ -183,6 +183,27 @@ export function commitNativeHeat(code:string,heat:NativeHeat,ranking:string[]):b
  applyRanking(heat.tournament,heat.stage,heat.match,ranking);return true;
 }
 
+// P44-D2: exact current heat and existing private reconnect credentials.
+export type ExternalGame="fruit"|"derby"|"boxing";
+const externalNames:Record<ExternalGame,string>={fruit:"과일 자르기",derby:"3D 홈런 더비",boxing:"3D 복싱"};
+export type ExternalHeat={parent:RoomRecord;tournament:Tournament;stage:Stage;match:Match;revision:number;game:ExternalGame};
+export function prepareExternalHeat(parent:RoomRecord|undefined,request:unknown,game:ExternalGame):ExternalHeat|undefined{
+ if(!parent||!request||typeof request!=="object")return;
+ const p=request as Record<string,unknown>,tournament=tournaments.get(parent.code),stage=tournament?.stages.at(-1),match=stage?.matches.find(m=>!m.winner);
+ if(!tournament||!stage||!match||tournament.champion||p.parent!==parent.code||p.instance!==tournament.instance||p.match!==match.id||p.revision!==String(tournament.revision)||tournament.game!==externalNames[game]||match.players.length<2||match.players.length>(game==="boxing"?2:4))return;
+ if(match.players.some(p=>{const member=parent.players.get(p.id);return !member||!member.reconnectToken||!member.deviceId}))return;
+ return {parent,tournament,stage,match,revision:tournament.revision,game};
+}
+export function externalHeatCurrent(h:ExternalHeat){return tournaments.get(h.parent.code)===h.tournament&&h.tournament.revision===h.revision&&!h.match.winner}
+export function externalPlayerSlot(h:ExternalHeat,device:unknown,token:unknown):number{
+ if(!externalHeatCurrent(h)||typeof device!=="string"||typeof token!=="string"||!token||token.length>512)return -1;
+ return h.match.players.findIndex(p=>{const member=h.parent.players.get(p.id);return !!member&&member.deviceId===device&&same(member.reconnectToken,token)});
+}
+export function commitExternalHeat(h:ExternalHeat,ranking:number[]):boolean{
+ if(!externalHeatCurrent(h)||ranking.length!==h.match.players.length||new Set(ranking).size!==ranking.length||!ranking.every(i=>Number.isInteger(i)&&i>=0&&i<h.match.players.length))return false;
+ applyRanking(h.tournament,h.stage,h.match,ranking.map(i=>h.match.players[i].id));return true;
+}
+
 // P27: event history remains independent of the original engine's scoreboard.
 // Bounded process memory; administrator should export before a restart.
 type ResultRow={id:string;name:string;rank:number;points?:number};
