@@ -532,3 +532,9 @@ patch(music,'  if (id === "drift-racer") return "na-kart";',`  if(id==="drift-ra
   }`);
 patch(music,'      if(room.selectedGameId==="tap-race"&&!this.bufferCache.has("na-race-final"))void this.getTrackBuffer("na-race-final").catch(()=>{});',`      if(room.selectedGameId==="tap-race"&&!this.bufferCache.has("na-race-final"))void this.getTrackBuffer("na-race-final").catch(()=>{});
       if(room.selectedGameId==="drift-racer"&&!this.bufferCache.has("na-kart-final"))void this.getTrackBuffer("na-kart-final").catch(()=>{});`);
+
+// P39/P40: keep their original effects and give each new native game a dedicated 32-voice score.
+patch(music,'const raceGames = new Set(',`musicProfiles["na-target"]={...musicProfiles["na-lemon"],bpm:108,rootMidi:50,leadPattern:[0,4,7,null,9,7,4,null,0,4,7,12,9,null,7,null,5,9,12,null,14,12,9,null,7,11,14,12,7,4,2,null],barProgression:[0,5,0,7,0,5,2,7],kickPattern:[1,0,0,0,.5,0,.25,0,1,0,0,.25,.5,0,0,0],bassPattern:[0,null,null,7,0,null,7,null,0,null,null,7,0,null,7,null]};
+musicProfiles["na-crater"]={...musicProfiles["na-stack"],bpm:118,rootMidi:48,leadPattern:[0,null,7,null,3,7,10,null,0,null,7,12,10,null,7,null,5,8,12,null,15,12,8,null,7,10,14,null,12,7,3,null],barProgression:[0,3,5,7,0,5,3,7],kickPattern:[1,0,.4,0,0,0,.6,0,1,0,.45,0,0,.3,.65,0],bassPattern:[0,null,0,7,null,7,0,null,0,null,7,null,0,7,null,null]};
+const raceGames = new Set(`);
+patch(music,'  return individualTracks[id] ?? (raceGames.has(id) ? "na-race" : actionGames.has(id) ? "na-action" : "na-puzzle");','  if(id==="flatterfluff")return "na-target";\n  if(id==="chaos-kommando")return "na-crater";\n  return individualTracks[id] ?? (raceGames.has(id) ? "na-race" : actionGames.has(id) ? "na-action" : "na-puzzle");');
