@@ -58,6 +58,24 @@ try{
  assert.equal(new URL(copied).origin,base);
  assert.equal(new URLSearchParams(new URL(copied).hash.slice(6)).get("room"),code);
  await host.screenshot({path:artifacts+"/host-catalog.png"});
+ // One operator drawer, one settings card, right side only.
+ const drawer=host.locator("#na-remote.na-remote-dock");
+ const drawerSummary=drawer.locator(":scope > details > summary");
+ const settings=drawer.locator("[data-na-unified-settings]");
+ assert.equal(await settings.count(),1);
+ assert.equal(await settings.isVisible(),false);
+ assert.equal(await drawer.evaluate(n=>getComputedStyle(n).right),"12px");
+ await drawerSummary.click();
+ await drawer.locator("[data-na-settings]").click();
+ assert.ok(await settings.isVisible());
+ assert.equal(await settings.locator('input[type="range"]').count(),2);
+ assert.equal(await host.locator('input[type="range"]').count(),2);
+ await host.screenshot({path:artifacts+"/unified-right-host-settings.png"});
+ await drawer.locator("[data-na-settings]").click();
+ assert.equal(await settings.isVisible(),false);
+ await drawerSummary.click();
+ console.log("PASS one right-side host drawer, shared audio and screen settings, no duplicate volume sliders");
+
  // P26: theme is opt-in, locally persistent and reduced-motion safe.
  const festiveButton=host.locator("button[data-na-christmas]");
  assert.equal(await festiveButton.getAttribute("aria-pressed"),"false");
