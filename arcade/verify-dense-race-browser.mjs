@@ -1,13 +1,13 @@
 // Actual hosted TV view with 10 then 15 independently connected socket players.
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
-import {mkdir} from "node:fs/promises";
+import {mkdir,writeFile} from "node:fs/promises";
 import {chromium} from "playwright";
 import {io} from "socket.io-client";
 const base="http://127.0.0.1:3000",artifacts=process.env.QA_ARTIFACTS??"./qa-artifacts";
 await mkdir(artifacts,{recursive:true});
 const browser=await chromium.launch({headless:true});
-const sockets=[];
+const sockets=[],frameReports=[];
 const ack=(s,e,p)=>new Promise((resolve,reject)=>s.timeout(10000).emit(e,p,(error,value)=>error?reject(error):resolve(value)));
 async function connect(cookie){
  const s=io(base,{autoConnect:false,forceNew:true,transports:["websocket"],extraHeaders:cookie?{cookie}:{}});
@@ -51,7 +51,20 @@ try{
   assert.equal(new Set(labels.map(x=>x.name)).size,total);
   assert.ok(labels.every(x=>x.width>35&&x.x>=0&&x.right<=1920));
   assert.ok(labels.every((x,i)=>i===0||x.x>=labels[i-1].right-1),"labels overlap");
+  // Sample browser presentation cadence during real input, not GPU rendering throughput.
+  const frames=host.evaluate(()=>new Promise(resolve=>{
+   const deltas=[];let previous=performance.now();const start=previous;
+   function tick(now){deltas.push(now-previous);previous=now;if(now-start<1200)requestAnimationFrame(tick);else resolve(deltas.slice(1))}
+   requestAnimationFrame(tick);
+  }));
   for(let n=0;n<10;n++){for(const p of players)p.s.emit("game:input",{roomCode,playerId:p.id,input:{type:"tap"}});await new Promise(resolve=>setTimeout(resolve,55))}
+  const intervals=(await frames).sort((a,b)=>a-b);
+  if(intervals.length){
+   const p95=intervals[Math.ceil(intervals.length*.95)-1];
+   frameReports.push({players:total,renderer:await view.getAttribute("data-renderer"),samples:intervals.length,estimatedRafFps:Math.round(10000*intervals.length/intervals.reduce((sum,n)=>sum+n,0))/10,p95FrameIntervalMs:Math.round(p95*10)/10,maxFrameIntervalMs:Math.round(intervals.at(-1)*10)/10});
+  }
+  await writeFile(artifacts+"/tv-frame-report.json",JSON.stringify({environment:"headless Chromium 1920x1080; requestAnimationFrame cadence, not physical GPU/display FPS",measurements:frameReports},null,2));
+
   await host.waitForFunction(n=>[...document.querySelectorAll(".tr-count")].length===n&&[...document.querySelectorAll(".tr-count")].every(e=>/^10 \/ 50$/.test(e.textContent??"")),total);
   await host.screenshot({path:artifacts+"/ladder-race-"+total+".png"});
   console.log("PASS "+total+" player TV labels, distinct colors, input progress; renderer="+await view.getAttribute("data-renderer"));
