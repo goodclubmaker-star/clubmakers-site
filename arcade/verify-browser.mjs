@@ -51,7 +51,7 @@ try{
  assert.equal(new URLSearchParams(new URL(copied).hash.slice(6)).get("room"),code);
  await host.screenshot({path:artifacts+"/host-catalog.png"});
  // P26: theme is opt-in, locally persistent and reduced-motion safe.
- const festiveButton=host.locator("[data-na-christmas]");
+ const festiveButton=host.locator("button[data-na-christmas]");
  assert.equal(await festiveButton.getAttribute("aria-pressed"),"false");
  await festiveButton.click();
  assert.equal(await festiveButton.getAttribute("aria-pressed"),"true");
