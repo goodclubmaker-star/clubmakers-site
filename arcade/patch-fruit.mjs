@@ -1,0 +1,86 @@
+// P41: reuse the exact OpenWii fruit game, motion stack and controller UI.
+import {readFileSync,writeFileSync,mkdirSync,cpSync,copyFileSync} from "node:fs";
+const source="/opt/openwii",dest="apps/host/public/fruit";
+mkdirSync(dest+"/games/fruit-ninja",{recursive:true});
+mkdirSync(dest+"/vendor/three",{recursive:true});
+cpSync(source+"/games/fruit-ninja",dest+"/games/fruit-ninja",{recursive:true,filter:p=>!p.endsWith(".test.mjs")});
+cpSync(source+"/core",dest+"/core",{recursive:true,filter:p=>!p.endsWith(".test.mjs")});
+cpSync(source+"/node_modules/three/build",dest+"/vendor/three",{recursive:true});
+copyFileSync(source+"/LICENSE",dest+"/LICENSE-OpenWii.txt");
+copyFileSync(source+"/node_modules/three/LICENSE",dest+"/LICENSE-three.txt");
+for(const f of ["controller.html","controller.js"])copyFileSync(source+"/public/"+f,dest+"/"+f);
+function patch(file,from,to){const s=readFileSync(file,"utf8");if(s.split(from).length!==2)throw Error("Fruit source anchor "+file+" "+from.slice(0,100));writeFileSync(file,s.replace(from,to))}
+const app="apps/server/src/app.ts";
+copyFileSync("/tmp/nangman/fruitRelay.ts","apps/server/src/network/socket/fruitRelay.ts");
+patch(app,'  const io = createIo(httpServer, environment);','  const io = createIo(httpServer, environment);\n  installFruitRelay(io.of("/nangman-fruit") as unknown as Namespace,environment.publicControllerOrigin);');
+patch(app,'import { createIo } from "./network/socket/createIo.js";','import { createIo } from "./network/socket/createIo.js";\nimport {installFruitRelay} from "./network/socket/fruitRelay.js";\nimport type {Namespace} from "socket.io";');
+const http="apps/server/src/network/http/createHttpServer.ts";
+patch(http,'      "cache-control": extname(filePath) === ".html" ? "no-cache" : "public, max-age=31536000, immutable",','      "cache-control": pathname.startsWith("/fruit/")||extname(filePath) === ".html" ? "no-cache" : "public, max-age=31536000, immutable",');
+patch(http,'      filePath = resolve(surfaceRoot, "index.html");\n    }\n  } catch {\n    filePath = resolve(surfaceRoot, "index.html");','      if(pathname.startsWith("/fruit/"))return false;\n      filePath = resolve(surfaceRoot, "index.html");\n    }\n  } catch {\n    if(pathname.startsWith("/fruit/"))return false;\n    filePath = resolve(surfaceRoot, "index.html");');
+patch("apps/host/src/shell/hostShell.ts",'지형 파괴 · 6인 시험</a></div>','지형 파괴 · 6인 시험</a><a href="/fruit/games/fruit-ninja/index.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;padding:8px">과일 자르기 · 4인 모션 시험</a></div>');
+patch(dest+"/core/net.js","io({ transports: ['websocket', 'polling'] })","io('/nangman-fruit',{ transports:['websocket'],reconnection:false,auth:{role:'game'} })");
+patch(dest+"/controller.js","io({ transports: ['websocket', 'polling'] })","io('/nangman-fruit',{transports:['websocket'],reconnection:false,auth:{role:'controller',token:location.hash.slice(1)}})");
+patch(dest+"/controller.js","socket.on('connect_error', () => setNet('server unreachable', 'err'));","socket.on('connect_error', () => setNet('QR 또는 경기방을 확인하세요. 진행자에게 새 QR을 요청하세요.', 'err'));\nsocket.on('fruit-closed',()=>setNet('경기방 종료 · 새 QR을 스캔하세요','err'));");
+patch(dest+"/controller.js","if (!streaming || !latest) return;","if (!streaming || !latest || !socket.connected) return;");
+patch(dest+"/controller.html",'src="/controller.js"','src="/fruit/controller.js"');
+patch(dest+"/core/audio.js","basePath = '/audio'","basePath = '/fruit/audio'");
+const page=dest+"/games/fruit-ninja/index.html",game=dest+"/games/fruit-ninja/game.js";
+patch(page,'<title>Fruit Ninja — OpenWii</title>','<title>낭만오락실 · 과일 자르기</title>\n<meta name="referrer" content="no-referrer">');
+patch(page,'<link rel="preconnect" href="https://fonts.googleapis.com" />\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet" />','');
+patch(page,'<script src="/socket.io/socket.io.js"></script>',`<style>
+#fruit-dock{position:fixed;z-index:20;right:24px;bottom:24px;display:grid;gap:10px;max-width:320px;padding:18px;background:#231b13f5;border:1px solid #d8a24a;border-radius:14px;cursor:auto;pointer-events:auto}
+#fruit-dock[hidden]{display:none}#fruit-dock a,#fruit-dock button{cursor:pointer;color:#fff;text-decoration:none;padding:12px;border-radius:8px;background:#42613e;border:1px solid #cfa85c;font:700 16px system-ui}
+#fruit-dock button:disabled{opacity:.5}#fruit-dock img{width:180px;height:180px;background:white;border-radius:8px}#fruit-dock img[hidden]{display:none}
+#fruit-clock{position:fixed;z-index:22;top:12px;left:50%;transform:translateX(-50%);font:900 34px system-ui;color:#fff2c8;text-shadow:0 2px 8px #000;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#flash.on{animation:none!important;opacity:0!important}}
+</style>
+<div id="fruit-clock" aria-live="polite"></div>
+<section id="fruit-dock"><strong>과일 자르기 · 최대 4인</strong><span id="fruit-status">경기방 연결 중…</span><img id="fruit-qr" alt="참가 QR" hidden><a id="fruit-join" hidden>참가 링크</a><small>휴대폰 모션 센서를 허용하고 손목을 가볍게 움직이세요. 안전거리를 유지하세요.</small><button id="fruit-start" disabled>60초 경기 시작</button><a href="/">낭만오락실로 돌아가기</a><a href="/nangman-admin">관리자 로그인</a></section>
+<script src="/socket.io/socket.io.js"></script>`);
+patch(game,"from '/vendor/three/three.module.js'","from '/fruit/vendor/three/three.module.js'");
+patch(game,"const MORTAL = new URLSearchParams(location.search).has('mortal');","const MORTAL = false; // a fair timed score challenge, not a shared life pool");
+patch(game,"  if (!in0.pointer.live && mouse.active) in0.pointer.setFromMouse(mouse.x, mouse.y);","  // Phone-only trial: disable host mouse scoring.");
+patch(game,"if (inp.pointer.live || (slot === 0 && mouse.active))","if (inp.pointer.live && link.slots[slot]?.occupied)");
+patch(game,"if (game.state.phase !== 'playing') startGame();","if (game.state.phase !== 'playing') requestRound();");
+patch(game,"    else if (cmd.type === 'start') beginPlay();\n    else if (cmd.type === 'button' && cmd.button === 'A') beginPlay();\n    // B returns to the menu, so the whole loop is reachable from the phone.\n    else if (cmd.type === 'button' && cmd.button === 'B') goHome(audio);","    // Start and exit are host-only in hosted mode.");
+patch(game,"    syncHud();\n  },\n});","    syncHud();\n    updateFruitDock();\n  },\n});");
+patch(game,"  game.update(now, dt);","  if (roundDeadline && now>=roundDeadline && game.state.phase==='playing') finishRound(false);\n  if(roundDeadline && game.state.phase==='playing') $('fruit-clock').textContent=Math.max(0,Math.ceil((roundDeadline-now)/1000))+'초';\n  game.update(now, dt);");
+patch(game,"  audio.unlock();\n  const p0 = inputFor(0).pointer;","  audio.unlock();\n  const p0 = inputFor(0).pointer;");
+patch(game,"    case ' ': e.preventDefault(); beginPlay(); break;","    case ' ': e.preventDefault(); beginPlay(); break;");
+patch(game,"startGame();\n// Hold the first fruit until the launch splash has fully faded: its throw\n// whoosh under the loading banner read as a stray leftover menu sound.\ngame.state.nextSpawn = performance.now() + 1800;",`// Explicit host start, private QR room and bounded 60-second challenge.
+let roundDeadline=0,starting=false,roundSlots=[],countdown=0,interrupted=false;
+const dock=$('fruit-dock'),startButton=$('fruit-start'),status=$('fruit-status'),clock=$('fruit-clock');
+function updateFruitDock(){
+ startButton.disabled=!link.socket.connected||!link.controllers||starting||game.state.phase==='playing';
+ status.textContent=link.socket.connected?'참가 '+link.controllers+' / 4명':'경기방 연결 끊김 · 페이지를 다시 열어 새 QR을 발급하세요.';
+}
+function finishRound(aborted){
+ clearInterval(countdown);countdown=0;starting=false;roundDeadline=0;interrupted=aborted;
+ if(game.state.phase==='playing')game.end(performance.now());
+ const rows=roundSlots.map(slot=>({slot,score:game.getPlayer(slot).score})).sort((a,b)=>b.score-a.score);
+ showOverlay('<h1>'+ (aborted?'경기 중단':'경기 종료') +'</h1><div id="final">'+rows.map((p,i)=>'<div>'+ (i+1)+'. P'+(p.slot+1)+' <b>'+p.score+'</b></div>').join('')+'</div><p>시험 경기 · 종합 순위에 자동 반영하지 않습니다.</p>');
+ clock.textContent=aborted?'중단':'FINISH';dock.hidden=false;
+ if(link.socket.connected)link.socket.emit('round-lock',false,()=>{});
+ updateFruitDock();
+}
+function requestRound(){
+ if(starting||game.state.phase==='playing'||!link.socket.connected||!link.controllers)return;
+ starting=true;startButton.disabled=true;audio.unlock();
+ link.socket.timeout(3000).emit('round-lock',true,(err,ok)=>{
+  if(err||!ok||!starting){starting=false;updateFruitDock();return}
+  roundSlots=link.slots.filter(s=>s.occupied).map(s=>s.slot);
+  dock.hidden=true;hideOverlay();let n=3;clock.textContent='3';
+  countdown=setInterval(()=>{n--;clock.textContent=n>0?String(n):'GO!';if(n===0){clearInterval(countdown);countdown=0;starting=false;interrupted=false;for(const inp of inputs.values())inp.pointer.live=false;startGame();roundDeadline=performance.now()+60000}},1000);
+ });
+}
+link.socket.on('pairing',p=>{const join=$('fruit-join');join.href=p.url;join.textContent='참가 링크 열기';join.hidden=false;if(p.qr){$('fruit-qr').src=p.qr;$('fruit-qr').hidden=false}updateFruitDock()});
+link.socket.on('connect_error',()=>{status.textContent='관리자 로그인 후 과일 자르기 페이지를 다시 열어 주세요.'});
+link.socket.on('disconnect',()=>{if(starting||game.state.phase==='playing')finishRound(true);updateFruitDock()});
+link.socket.on('round-interrupted',()=>finishRound(true));
+startButton.addEventListener('click',requestRound);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(starting||game.state.phase==='playing'))finishRound(true)});
+updateFruitDock();
+showOverlay('<h1>과일 자르기</h1><p>QR로 최대 4명 입장 · 60초 동안 과일을 자르세요.</p>');`);
+// Replace the full-screen white bomb flash with a short bounded warm accent.
+patch(page,'@keyframes white-out { 0% { opacity: 1; } 100% { opacity: 0; } }','@keyframes white-out { 0% { opacity: .16; } 100% { opacity: 0; } }');
+console.log("P41 original fruit game staged; private scoped relay and host timed trial");
