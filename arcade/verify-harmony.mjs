@@ -134,3 +134,14 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  assert.ok(music.includes('currentRound:{...round,phase:"playing"}'));
  assert.ok(music.includes('!this.bufferCache.has(next)'));
  console.log("PASS phase-dependent soundtrack silence, per-game GO route, result music and preparation pre-render");
+
+ // P37-E7: final-sprint composition is selected only from authoritative current-round progress.
+ const sprint=(count,phase="playing",roundNumber=7,gameId="tap-race")=>resolveDesiredTrackId({room:{selectedGameId:"tap-race",currentRound:{phase,roundNumber:7}},game:{gameId,roundNumber,state:{tapsByPlayer:{a:count,b:Math.min(20,count)},targetTaps:50}}});
+ assert.equal(sprint(38),"na-race");assert.equal(sprint(39),"na-race-final");assert.equal(sprint(49),"na-race-final");
+ assert.equal(sprint(49,"countdown"),"na-silent");assert.equal(sprint(49,"locked"),"na-result");
+ assert.equal(sprint(49,"playing",6),"na-race");assert.equal(sprint(49,"playing",7,"air-hockey"),"na-race");
+ const final=musicProfiles["na-race-final"],regular=musicProfiles["na-race"];
+ assert.ok(final.warmEnsemble&&final.bpm>regular.bpm);
+ for(const field of ["leadPattern","kickPattern","snarePattern","bassPattern","barProgression"])assert.notDeepEqual(final[field],regular[field]);
+ assert.equal(ensemble(final,0,chordVoicing(final.harmony,0),60/final.bpm,true).length,32);
+ console.log("PASS distinct final-sprint music, authoritative 78% trigger, stale round exclusion and 32-voice arrangement");
