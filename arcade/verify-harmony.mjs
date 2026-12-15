@@ -29,7 +29,7 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  const choose=(id,phase="playing")=>resolveDesiredTrackId({room:{selectedGameId:id,currentRound:{phase}}});
  for(const [id,track] of [["drift-racer","na-kart"],["air-hockey","na-hockey"],["light-trails","na-trails"],["zeichnen-und-erraten","na-drawing"],["tap-race","na-race"],["nangman-stack","na-stack"],["nangman-rps","na-rps"],["nangman-fire","na-silent"]])assert.equal(choose(id),track);
  for(const id of ["nangman-reaction","nangman-ten"])for(const phase of ["round_intro","countdown","playing"])assert.equal(choose(id,phase),"na-silent");
- assert.equal(choose("drift-racer","countdown"),"na-ready");
+ assert.equal(choose("drift-racer","countdown"),"na-silent");
  assert.equal(choose("nangman-fire","finished"),"na-result");
  assert.equal(choose(null),"lobby");
  // Guard the independent music ducking graph; actual listening is a device QA item.
@@ -42,7 +42,7 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  // P26: Christmas tracks replace lobby/preparation/result only. Timing-sensitive phases remain silent.
  const festive=(id,phase="playing")=>resolveDesiredTrackId({room:{selectedGameId:id,currentRound:{phase}}},true);
  assert.equal(festive(null),"na-xmas-lobby");
- assert.equal(festive("tap-race","countdown"),"na-xmas-lobby");
+ assert.equal(festive("tap-race","countdown"),"na-silent");
  assert.equal(festive("tap-race","finished"),"na-xmas-result");
  assert.equal(festive("tap-race"),"na-race");
  assert.equal(festive("drift-racer"),"na-kart");
@@ -120,3 +120,17 @@ console.log("PASS major/minor/ninth voicing, dominant cadence, scale-constrained
  assert.equal(signatures.size,15,"distinct actual orchestration even when melody is removed");
  for(const field of ["kickPattern","hatPattern","bassPattern"])assert.equal(new Set(profiles.map(p=>JSON.stringify(p[field]))).size,15,field);
  console.log("PASS 15 distinct 32-voice orchestrations, percussion and bass patterns, with common gain budget");
+
+ // P37-E6: authoritative phase boundaries and pre-rendering before GO.
+ for(const [id,track] of pairs){
+  assert.equal(choose(id,"round_intro"),"na-silent");
+  assert.equal(choose(id,"countdown"),"na-silent");
+  assert.equal(choose(id,"playing"),track);
+  assert.equal(choose(id,"locked"),"na-result");
+  assert.equal(festive(id,"round_intro"),"na-silent");
+  assert.equal(festive(id,"playing"),track);
+  assert.equal(festive(id,"finished"),"na-xmas-result");
+ }
+ assert.ok(music.includes('currentRound:{...round,phase:"playing"}'));
+ assert.ok(music.includes('!this.bufferCache.has(next)'));
+ console.log("PASS phase-dependent soundtrack silence, per-game GO route, result music and preparation pre-render");
