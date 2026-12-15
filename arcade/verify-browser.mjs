@@ -50,6 +50,24 @@ try{
  assert.equal(new URL(copied).origin,base);
  assert.equal(new URLSearchParams(new URL(copied).hash.slice(6)).get("room"),code);
  await host.screenshot({path:artifacts+"/host-catalog.png"});
+ // P26: theme is opt-in, locally persistent and reduced-motion safe.
+ const festiveButton=host.locator("[data-na-christmas]");
+ assert.equal(await festiveButton.getAttribute("aria-pressed"),"false");
+ await festiveButton.click();
+ assert.equal(await festiveButton.getAttribute("aria-pressed"),"true");
+ assert.equal(await host.locator(".na-christmas-snow i").count(),24);
+ assert.ok(await host.locator(".na-christmas-snow").isVisible());
+ assert.equal(await host.evaluate(()=>localStorage.getItem("nangman.host.christmas")),"1");
+ await host.screenshot({path:artifacts+"/christmas-lobby-tv.png"});
+ await host.emulateMedia({reducedMotion:"reduce"});
+ assert.equal(await host.locator(".na-christmas-snow").isVisible(),false);
+ await host.emulateMedia({reducedMotion:"no-preference"});
+ assert.ok(await host.locator(".na-christmas-snow").isVisible());
+ await festiveButton.click();
+ assert.equal(await host.locator(".na-christmas-snow").isVisible(),false);
+ assert.equal(await festiveButton.getAttribute("aria-pressed"),"false");
+ console.log("PASS optional Christmas lobby toggle, 24 bounded snowflakes, reduced motion and storage");
+
  // P23: the real catalog supports keyboard search, genre and motion filters without changing the server list.
  const visibleTiles=host.locator(".opl-tile:visible");
  assert.equal(await visibleTiles.count(),16);
@@ -188,8 +206,12 @@ try{
  await host.locator("#na-remote > details > summary").click();
  await remote.screenshot({path:artifacts+"/admin-phone-remote.png"});
  await rc.close();
+ await festiveButton.click();
  await host.locator('[data-game-id="tap-race"]').click();
  await host.locator(".na-setup-player-range").waitFor({state:"visible"});
+ assert.equal(await host.locator(".na-christmas-snow").isVisible(),false);
+ assert.equal(await host.locator(".na-christmas-snow").getAttribute("hidden"),"");
+ console.log("PASS snow removed before game starts");
  assert.match(await host.locator(".na-setup-player-range").innerText(),/^참여 인원: (?:[1-9]\d*~)?15명$/);
  for(const {page,label} of phonePages){
    await page.getByRole("button",{name:"준비 완료",exact:true}).click({timeout:15000});
