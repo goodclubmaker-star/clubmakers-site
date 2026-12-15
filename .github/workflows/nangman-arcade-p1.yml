@@ -87,6 +87,34 @@ jobs:
           cd "$RUNNER_TEMP/nangman-browser"
           npm install --no-audit --no-fund playwright@1.51.1 socket.io-client@4.8.1
           npx playwright install --with-deps chromium webkit
+      - name: Measure 15-player load on Standard-like CPU and memory limits
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/arcade-qa-artifacts"
+          export NANGMAN_ADMIN_SECRET=$(openssl rand -hex 32)
+          echo "::add-mask::$NANGMAN_ADMIN_SECRET"
+          docker run -d --name nangman-load --cpus=1 --memory=2g --memory-swap=2g -p 127.0.0.1:3001:3000 -e NANGMAN_ALLOW_INSECURE_LAN=1 -e NANGMAN_ADMIN_SECRET -e PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3001/controller nangman-arcade:ci
+          sampler=""
+          cleanup() {
+            if [ -n "$sampler" ]; then kill "$sampler" 2>/dev/null || true; wait "$sampler" 2>/dev/null || true; fi
+            docker inspect --format='{"oomKilled":{{.State.OOMKilled}},"exitCode":{{.State.ExitCode}},"running":{{.State.Running}}}' nangman-load > "$GITHUB_WORKSPACE/arcade-qa-artifacts/load-container-state.json" || true
+            docker rm -f nangman-load >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:3001/health; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:3001/health
+          (
+            while true; do
+              printf '%s ' "$(date -u +%FT%TZ)"
+              docker stats --no-stream --format '{{json .}}' nangman-load
+              sleep 1
+            done
+          ) > "$GITHUB_WORKSPACE/arcade-qa-artifacts/load-docker-stats.jsonl" &
+          sampler=$!
+          cp arcade/verify-load.mjs "$RUNNER_TEMP/nangman-browser/"
+          cd "$RUNNER_TEMP/nangman-browser"
+          LOAD_REPORT="$GITHUB_WORKSPACE/arcade-qa-artifacts/load-report.json" node verify-load.mjs
+          test "$(docker inspect --format='{{.State.OOMKilled}} {{.State.Running}}' nangman-load)" = "false true"
       - name: Real browser TV and phone smoke
         run: |
           cp arcade/verify-browser.mjs "$RUNNER_TEMP/nangman-browser/"
