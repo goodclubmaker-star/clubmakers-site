@@ -15,9 +15,13 @@ const status=dock.querySelector<HTMLElement>('#box-status')!,start=dock.querySel
 const socket=io('/nangman-boxing',{transports:['websocket'],reconnection:false,auth:{role:'host'}});
 let paired=false,started=false,ended=false,phase='lobby';
 input.canPunch=false;
+// Observable engine events for accessible status and deterministic browser QA.
+let punches=0;
+const onEvent=link.handlers.event;
+link.handlers.event=ev=>{onEvent(ev);if(ev.e==='throw'&&ev.slot===0){dock.dataset.punchCount=String(++punches);dock.dataset.lastPunch=ev.punch.type}};
 const state=link.handlers.state;
 link.handlers.state=(s,r)=>{
- state(s,r);phase=s.phase;input.gassed=s.fighters[0].gassed;input.canPunch=started&&!ended&&s.phase==='round'&&!s.paused&&s.fighters[0].status==='up'&&!s.fighters[0].exhausted;
+ state(s,r);phase=s.phase;dock.dataset.phase=s.phase;input.gassed=s.fighters[0].gassed;input.canPunch=started&&!ended&&s.phase==='round'&&!s.paused&&s.fighters[0].status==='up'&&!s.fighters[0].exhausted;
  if(s.phase==='ended'&&!ended){ended=true;input.releaseRemote();socket.emit('end');status.textContent=s.result?.winner===0?'승리!':s.result?.winner===1?'AI 승리':'무승부';}
 };
 input.onTick=t=>{if(!started||ended)return;const now=performance.now();if(t.pose)link.handlers.pose(0,t.pose,t.defense);link.defense(t.defense,now);for(const p of t.punches)link.punch(p,p.at)};

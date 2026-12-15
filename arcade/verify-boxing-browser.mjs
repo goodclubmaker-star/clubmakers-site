@@ -13,8 +13,9 @@ try{
  await phone.goto(await host.locator("#box-join").getAttribute("href"));
  await host.locator("#box-start").click();
  await phone.waitForFunction(()=>!document.querySelector('[data-key="KeyJ"]').disabled);
- await host.waitForTimeout(3500);
+ await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.phase==="round");
  await phone.locator('[data-key="KeyJ"]').tap();
+ await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.lastPunch==="jab",{},{timeout:10000});
  await phone.close();
  await host.waitForFunction(()=>document.querySelector("#box-status").textContent.includes("중단"));
  assert.deepEqual(errors,[]);
