@@ -14,13 +14,14 @@ async function request(code,body){
 }
 for(const [game,gameName,n,code] of [["air-hockey","3D 에어하키",2,"QA18"],["drift-racer","3D 드리프트 레이서",4,"QA19"]]){
  const entrants=Array.from({length:n},(_,i)=>({id:"parent-"+i,name:"Same name"}));
- const parent={code,players:new Map(entrants.map((p,i)=>[p.id,{...p,deviceId:"device-"+i,connected:true}]))};
+ const parent={code,players:new Map(entrants.map((p,i)=>[p.id,{...p,deviceId:"device-"+i,reconnectToken:"token-"+i,connected:true}]))};
  const t=await request(code,{action:"create",game:gameName,size:n,players:entrants,revision:0});
  const match=t.stages[0].matches[0],input=parseBoundHeat("NANGMAN HEAT:"+game+":"+code+":"+t.revision+":"+match.id+":"+t.instance);
  assert.ok(input);assert.equal(prepareBinding(parent,{...input,revision:0}),undefined);
  const binding=prepareBinding(parent,input);assert.ok(binding);
- const room={code:"HEAT",players:new Map(),currentRound:null};
- bindHeat(room,binding);assert.equal(existingHeat(binding),room);assert.equal(roomLimit(room),n);
+ const room={code:"HEAT",joinUrl:origin+"/controller/#join?room=HEAT&lang=en",hostSocketIds:new Set(["qa-host"]),players:new Map(),currentRound:null};
+ bindHeat(room,binding);assert.equal(existingHeat(binding),room);
+ const adminApi=await import("./apps/server/dist/network/socket/nangmanAdmin.js");const invite=adminApi.readExternalInvitation(code,"device-0","token-0");assert.equal(invite.game,game);assert.equal(new URL(invite.url).searchParams.get("heatParent"),code);assert.equal(adminApi.readExternalInvitation(code,"device-0","wrong"),null);assert.equal(roomLimit(room),n);
  assert.equal(canJoinHeat(room,"outsider"),false);assert.equal(canStartHeat(room),false);
  for(let i=0;i<n;i++){assert.ok(canJoinHeat(room,"device-"+i));room.players.set("heat-"+i,{id:"heat-"+i,deviceId:"device-"+i,connected:true})}
  assert.ok(canStartHeat(room));
@@ -70,13 +71,14 @@ console.log("PASS five new manual tournament presets: 15-person balanced groups,
  // P44-D1: real production collector, raw target score and original artillery winner.
 for(const [game,name,code] of [["flatterfluff","움직이는 표적 맞히기","QD41"],["chaos-kommando","지형 파괴 대전","QD42"]]){
  const entrants=Array.from({length:4},(_,i)=>({id:"p"+i,name:"Same name"}));
- const parent={code,players:new Map(entrants.map((p,i)=>[p.id,{...p,deviceId:"d"+i,connected:true}]))};
+ const parent={code,players:new Map(entrants.map((p,i)=>[p.id,{...p,deviceId:"d"+i,reconnectToken:"token-"+i,connected:true}]))};
  const t=await request(code,{action:"create",game:name,size:4,players:entrants,revision:0});
  const input=parseBoundHeat("NANGMAN HEAT:"+game+":"+code+":"+t.revision+":"+t.stages[0].matches[0].id+":"+t.instance);
  assert.ok(input);
  const binding=prepareBinding(parent,input);assert.ok(binding);
- const room={code:"HEAT",players:new Map(),currentRound:null};
+ const room={code:"HEAT",joinUrl:origin+"/controller/#join?room=HEAT&lang=en",hostSocketIds:new Set(["qa-host"]),players:new Map(),currentRound:null};
  bindHeat(room,binding);assert.equal(canJoinHeat(room,"outsider"),false);
+ const adminApi=await import("./apps/server/dist/network/socket/nangmanAdmin.js");assert.equal(adminApi.readExternalInvitation(code,"d0","token-0").game,game);
  for(let i=0;i<4;i++)room.players.set("h"+i,{id:"h"+i,deviceId:"d"+i,connected:true});
  assert.ok(canStartHeat(room));
  const players=[101,102,103,104].map((score,i)=>({playerId:"h"+i,score}));

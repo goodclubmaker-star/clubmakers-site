@@ -34,5 +34,44 @@ try{
   assert.equal((await host.locator(".opl-room-code").innerText()).trim(),code);
   console.log("PASS original participants enter "+game+" via in-lobby button and return with identical identities");
  }
+ // Verify four native tournament games with two original participants and one waiting spectator.
+ const thirdContext=await desktop.newContext({viewport:{width:390,height:844},hasTouch:true});
+ const third=await thirdContext.newPage();third.on("pageerror",e=>errors.push("third "+e.message));
+ await third.goto(base+"/controller/#join?room="+code+"&lang=en");
+ await third.locator("form input").nth(0).fill(code);await third.locator("form input").nth(1).fill("Invite QA waiting");await third.locator('form button[type="submit"]').click();
+ await host.locator(".opl-player-name").filter({hasText:"Invite QA waiting"}).waitFor();
+ const endpoint=base+"/nangman-tournament/"+code,headers={origin:base,"content-type":"application/json"};
+ async function post(data){const r=await ctx.request.post(endpoint,{headers,data});assert.equal(r.status(),200,await r.text());return r.json()}
+ const names=phones.map((_,i)=>"Invite QA "+i);
+ for(const [game,title] of [["air-hockey","3D 에어하키"],["drift-racer","3D 드리프트 레이서"],["flatterfluff","움직이는 표적 맞히기"],["chaos-kommando","지형 파괴 대전"]]){
+  const tournament=(await post({action:"create",revision:0,game:title,size:2,players:ids.map((id,i)=>({id,name:names[i]}))})).tournament;
+  const match=tournament.stages[0].matches[0];
+  const params=new URLSearchParams({small:game,parent:code,revision:String(tournament.revision),match:match.id,instance:tournament.instance});
+  const tv=await ctx.newPage();tv.on("pageerror",e=>errors.push(game+" "+e.message));await tv.goto(base+"/?"+params);
+  await tv.locator(".hosted-create").click();
+  await tv.waitForFunction(()=>/^[A-Z0-9]{4}$/.test(document.querySelector(".opl-room-code")?.textContent?.trim()??""),null,{timeout:20000});
+  const heat=(await tv.locator(".opl-room-code").innerText()).trim();assert.notEqual(heat,code);
+  const tabs=[];
+  for(const p of phones){
+   await p.locator("[data-na-join-external]").waitFor({timeout:20000});
+   const url=new URL(await p.locator("[data-na-join-external]").getAttribute("href"));
+   assert.equal(url.searchParams.get("heatParent"),code);
+   const opening=p.context().waitForEvent("page");await p.locator("[data-na-join-external]").click();const tab=await opening;
+   tab.on("pageerror",e=>errors.push(game+" controller "+e.message));
+   await tab.locator("[data-na-native-join]").click({timeout:20000});tabs.push(tab);
+  }
+  await tv.waitForFunction(()=>document.querySelectorAll(".opl-player-name").length===2);
+  assert.deepEqual((await tv.locator(".opl-player-name").allTextContents()).sort(),[...names].sort());
+  assert.equal(await third.locator("[data-na-join-external]").count(),0,"waiting player cannot see heat invitation");
+  assert.equal(await host.locator(".opl-player-name").count(),3);
+  for(const tab of tabs)await tab.close();
+  await tv.close();
+  await post({action:"reset",revision:tournament.revision});
+  for(const p of phones)await p.locator("[data-na-join-external]").waitFor({state:"hidden",timeout:15000});
+  assert.deepEqual(await Promise.all(phones.map(identity)),ids);
+  assert.equal((await host.locator(".opl-room-code").innerText()).trim(),code);
+  console.log("PASS native "+game+" invitation, two real browser controllers, waiting player excluded, same parent room");
+ }
+ await thirdContext.close();
  assert.deepEqual(errors,[]);
 }finally{await mobile.close();await desktop.close()}
