@@ -278,3 +278,43 @@ patch(craterRoot+"controller/CraterBrigadeController.ts",'title: "Chaos Squad"',
 patch(craterRoot+"controller/CraterBrigadeController.ts",'yourTurn: "Your turn"','yourTurn: "내 차례"');
 patch(craterRoot+"controller/CraterBrigadeController.ts",'watching: "Watching"','watching: "관전 중"');
 patch(craterRoot+"controller/CraterBrigadeController.ts",'helper: "Left stick moves & swings, right stick aims. Aim at a ledge or ceiling and press HOOK to grapple."','helper: "왼쪽 스틱으로 이동, 오른쪽 스틱으로 조준. 갈고리로 이동할 수 있습니다."');
+
+// P48-A: preserve the primary host room across navigation. A menu is not a new room.
+patch(landing,'      window.location.assign(`/host?room=${encodeURIComponent(result.data.room.code)}`);',`      if(!heatMode)try{sessionStorage.setItem("nangman.primary-room",result.data.room.code)}catch{}
+      window.location.assign(\`/host?room=\${encodeURIComponent(result.data.room.code)}\`);`);
+patch(landing,'  const createButton = app.querySelector<HTMLButtonElement>(".hosted-create");',`  const createButton = app.querySelector<HTMLButtonElement>(".hosted-create");
+  if(!heatMode&&createButton){
+   const resume=document.createElement("button");resume.type="button";resume.className="hosted-create";resume.id="na-resume-host";resume.hidden=true;
+   let lastRoom="";
+   const refresh=()=>{try{lastRoom=sessionStorage.getItem("nangman.primary-room")??""}catch{}resume.hidden=!/^[A-Z0-9]{4}$/.test(lastRoom);resume.textContent="기존 게임방 "+lastRoom+" 메뉴로 돌아가기";createButton.textContent=resume.hidden?"새 게임방 만들기":"새 게임방 만들기 (새 QR)"};
+   resume.onclick=()=>{if(/^[A-Z0-9]{4}$/.test(lastRoom))location.assign("/host?room="+lastRoom+"&menu=1")};
+   createButton.before(resume);
+   window.addEventListener("pageshow",refresh);
+   createButton.addEventListener("click",e=>{if(!resume.hidden&&!confirm("기존 참가자는 기존 방에 남습니다. 새 QR이 필요한 새 방을 만들까요?")){e.preventDefault();e.stopImmediatePropagation()}},true);
+   refresh();
+  }`);
+patch(shell,'  const unsubscribe = client.subscribe((state) => {',`  // The host shell is mounted even while a game owns the screen.
+  const stayMenu=document.createElement("button");stayMenu.type="button";stayMenu.id="na-stay-menu";stayMenu.textContent="게임 메뉴로 돌아가기";stayMenu.hidden=true;
+  stayMenu.style.cssText="position:fixed;left:12px;bottom:12px;z-index:10001;padding:9px 14px;border:1px solid #f5ce81;border-radius:9px;background:#203d32;color:#fff5dc;font:700 14px system-ui;cursor:pointer";
+  document.body.append(stayMenu);
+  let guarded=false,menuPending=false,menuRequested=new URLSearchParams(location.search).get("menu")==="1";
+  const goMenu=()=>{const r=client.getState().room;if(!r||!r.selectedGameId&&!r.currentRound)return;menuPending=true;client.returnToGameSelection()};
+  stayMenu.onclick=()=>{const r=client.getState().room;if(r&&hasActiveRound(r)&&!confirm("현재 경기만 중단하고 기존 게임방 메뉴로 돌아갈까요?"))return;goMenu()};
+  const backToMenu=()=>{if(!guarded)return;guarded=false;goMenu()};
+  window.addEventListener("popstate",backToMenu);
+  const unsubscribe = client.subscribe((state) => {
+    const r=state.room,selected=!!(r?.selectedGameId||r?.currentRound);
+    stayMenu.hidden=!state.connected||!selected;
+    if(r&&state.connected&&menuRequested){menuRequested=false;const u=new URL(location.href);u.searchParams.delete("menu");history.replaceState(history.state,"",u);goMenu()}
+    if(!selected)menuPending=false;
+    if(state.connected&&selected&&!guarded&&!menuPending&&location.pathname==="/host"){
+      // One same-URL history entry makes browser Back a game-menu action.
+      history.pushState({...history.state,nangmanGameMenu:true},"",location.href);guarded=true;
+    }
+    `);
+patch(shell,'    window.removeEventListener("keydown", handleKeyDown);','    window.removeEventListener("keydown", handleKeyDown);\n    window.removeEventListener("popstate",backToMenu);stayMenu.remove();');
+// A small native game may run in the original lobby if all entrants fit.
+// Keep the ordinary 16-game catalog; the selected small game is exposed during setup.
+patch(nativePath,'id!=="air-hockey"&&id!=="drift-racer"&&id!=="flatterfluff"&&id!=="chaos-kommando"','id!=="air-hockey"&&id!=="drift-racer"&&(id!=="flatterfluff"&&id!=="chaos-kommando"||room.players.size<=6)');
+patch(broadcaster,'filter(game=>allowsGame(room,game.id))','filter(game=>allowsGame(room,game.id)&&(smallMode(room)||game.id!=="flatterfluff"&&game.id!=="chaos-kommando"||game.id===room.selectedGameId))');
+patch(broadcaster,'import {allowsGame,collectHeat}','import {allowsGame,collectHeat,smallMode}');

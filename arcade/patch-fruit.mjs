@@ -35,7 +35,7 @@ patch(page,'<script src="/socket.io/socket.io.js"></script>',`<style>
 @media(prefers-reduced-motion:reduce){#flash.on{animation:none!important;opacity:0!important}}
 </style>
 <div id="fruit-clock" aria-live="polite"></div>
-<section id="fruit-dock"><strong>과일 자르기 · 최대 4인</strong><span id="fruit-status">경기방 연결 중…</span><img id="fruit-qr" alt="참가 QR" hidden><a id="fruit-join" hidden>참가 링크</a><small>휴대폰 모션 센서를 허용하고 손목을 가볍게 움직이세요. 안전거리를 유지하세요.</small><label for="fruit-duration">경기 시간</label><select id="fruit-duration" style="font:700 16px system-ui;padding:9px;border-radius:8px"><option value="30">30초 · 빠른 경기</option><option value="60" selected>60초 · 기본</option><option value="90">90초 · 긴 경기</option></select><button id="fruit-start" disabled>60초 경기 시작</button><a href="/">낭만오락실로 돌아가기</a><a href="/nangman-admin">관리자 로그인</a></section>
+<section id="fruit-dock"><strong>과일 자르기 · 최대 4인</strong><span id="fruit-status">경기방 연결 중…</span><img id="fruit-qr" alt="참가 QR" hidden><a id="fruit-join" hidden>참가 링크</a><small>휴대폰 모션 센서를 허용하고 손목을 가볍게 움직이세요. 안전거리를 유지하세요.</small><label for="fruit-duration">경기 시간</label><select id="fruit-duration" style="font:700 16px system-ui;padding:9px;border-radius:8px"><option value="30">30초 · 빠른 경기</option><option value="60" selected>60초 · 기본</option><option value="90">90초 · 긴 경기</option></select><button id="fruit-start" disabled>60초 경기 시작</button><a id="fruit-menu" href="/">낭만오락실로 돌아가기</a><a href="/nangman-admin">관리자 로그인</a></section>
 <script src="/socket.io/socket.io.js"></script>`);
 patch(game,"from '/vendor/three/three.module.js'","from '/fruit/vendor/three/three.module.js'");
 patch(game,"const MORTAL = new URLSearchParams(location.search).has('mortal');","const MORTAL = false; // a fair timed score challenge, not a shared life pool");
@@ -50,6 +50,8 @@ patch(game,"    case ' ': e.preventDefault(); beginPlay(); break;","    case ' '
 patch(game,"startGame();\n// Hold the first fruit until the launch splash has fully faded: its throw\n// whoosh under the loading banner read as a stray leftover menu sound.\ngame.state.nextSpawn = performance.now() + 1800;",`// Explicit host start, private QR room and bounded configurable timed challenge.
 let roundDeadline=0,starting=false,roundSlots=[],countdown=0,interrupted=false,submitting=false,committed=false;
 const bound=new URLSearchParams(location.search).has('parent');
+const returnParams=new URLSearchParams(location.search),returnRoom=returnParams.get('parent')||returnParams.get('returnRoom');
+if(returnRoom&&/^[A-Z0-9]{4}$/.test(returnRoom))$('fruit-menu').href='/host?room='+returnRoom+'&menu=1';
 const dock=$('fruit-dock'),startButton=$('fruit-start'),status=$('fruit-status'),clock=$('fruit-clock'),durationSelect=$('fruit-duration');
 function selectedDuration(){const n=Number(durationSelect.value);return [30,60,90].includes(n)?n:60}
 function updateFruitDock(){

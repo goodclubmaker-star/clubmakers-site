@@ -162,6 +162,16 @@ try{
    await host.locator(".opl-player-name").filter({hasText:"QA-"+label}).waitFor({timeout:15000});
    phonePages.push({page,label});
  }
+ // P48-A: both native small games select inside the existing room, no new QR.
+ for(const id of ["flatterfluff","chaos-kommando"]){
+   await host.locator('[data-na-special="'+id+'"] [data-na-direct]').click();
+   await host.locator(".na-setup-player-range").waitFor({state:"visible"});
+   assert.equal((await host.locator(".opl-room-code").innerText()).trim(),code);
+   assert.equal(await host.locator(".opl-player-name").count(),2);
+   await host.locator("#na-stay-menu").click();
+   await host.locator('[data-na-special="'+id+'"]').waitFor({state:"visible"});
+ }
+ console.log("PASS native target and terrain game selection in unchanged main lobby");
  // P22: real same-browser tabs with shared device ID and separate room sessions.
  const heatHost=await hostContext.newPage();observe(heatHost,"native-heat-host");
  await heatHost.goto(base+"/?small=air-hockey");

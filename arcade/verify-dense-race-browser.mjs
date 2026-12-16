@@ -87,6 +87,13 @@ try{
   }
   assert.ok((await ack(admin,"round:abort",{roomCode})).ok);
  }
+ // Browser Back must stop the current game without changing the QR or player identities.
+ await host.waitForFunction(()=>history.state?.nangmanGameMenu===true);
+ await host.goBack();await host.locator(".opl-tile").first().waitFor();
+ assert.equal((await host.locator(".opl-room-code").innerText()).trim(),roomCode);
+ assert.equal(await host.locator(".opl-player-name").count(),15);
+ assert.equal(new URL(host.url()).searchParams.get("room"),roomCode);
+ console.log("PASS browser Back returns to same room and retains all 15 participants");
  // Use the same fifteen connected players for the four-player ranked heat.
  admin.emit("game:select",{roomCode,gameId:null});
  await host.locator(".opl-tile").first().waitFor();
