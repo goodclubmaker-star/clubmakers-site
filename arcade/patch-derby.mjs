@@ -114,4 +114,4 @@ patch(flow,"  private baseballEvent(e: BaseballEvent) {",`  private hrAccentTime
   private baseballEvent(e: BaseballEvent) {`);
 patch(flow,"          hud?.setDistance(b.distance, true);","          this.showHrAccent('HOME RUN! · '+Math.round(b.distance)+' m');\n          hud?.setDistance(b.distance, true);");
 patch(flow,"    const params=new URLSearchParams(location.search);\n    if(params.has('parent')){","    this.clearHrAccent();\n    const params=new URLSearchParams(location.search);\n    if(params.has('parent')){");
-patch(flow,"      case 'over': {\n        crowd?.sfx.cheer(1);\n        hud?.hideTurn();","      case 'over': {\n        this.clearHrAccent();\n        crowd?.sfx.cheer(1);\n        hud?.hideTurn();");
+patch(flow,"            this.go(this.baseballResults(e.ranking));","            this.clearHrAccent();\n            this.go(this.baseballResults(e.ranking));");

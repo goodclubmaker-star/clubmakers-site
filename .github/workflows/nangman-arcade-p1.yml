@@ -205,6 +205,14 @@ jobs:
           export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
           echo "::add-mask::$NANGMAN_ADMIN_SECRET"
           QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-dense-race-browser.mjs
+      - name: Verify 15-player agenda, TV countdown, medals and final export in real browser
+        if: ${{ !cancelled() && steps.browser_dependencies.outcome == 'success' }}
+        run: |
+          cp arcade/verify-event-browser.mjs "$RUNNER_TEMP/nangman-browser/"
+          cd "$RUNNER_TEMP/nangman-browser"
+          export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
+          echo "::add-mask::$NANGMAN_ADMIN_SECRET"
+          QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-event-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

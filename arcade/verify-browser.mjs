@@ -117,6 +117,10 @@ try{
  assert.equal(await host.locator('#na-tournament select[name="size"]').inputValue(),"4");
  const specials=host.locator("[data-na-special-games]");
  assert.equal(await specials.locator("[data-na-special]").count(),5);
+ assert.equal(await specials.locator(".na-special-art svg").count(),5);
+ assert.equal(await specials.locator(".na-special-control").count(),5);
+ assert.equal(await specials.locator(".na-special-time").count(),5);
+ assert.equal(await specials.locator(".na-special-desc").count(),5);
  for(const [id,name,href] of [["flatterfluff","움직이는 표적 맞히기","/?small=flatterfluff"],["chaos-kommando","지형 파괴 대전","/?small=chaos-kommando"],["fruit","과일 자르기","/fruit/games/fruit-ninja/index.html"],["derby","3D 홈런 더비","/derby/index.html"],["boxing","3D 복싱","/boxing/index.html?mode=versus"]]){
   const card=specials.locator('[data-na-special="'+id+'"]');
   assert.equal(await card.locator("a").getAttribute("href"),href);
