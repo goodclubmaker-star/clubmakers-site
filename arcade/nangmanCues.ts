@@ -16,7 +16,8 @@ export function createCueTracker(){
    if(finished)return null;finished=true;
    return s.gameId!=="drift-racer"&&!changed&&["playing","countdown","round_intro"].includes(previous)?"finish":null;
   }
-  if(quiet.has(s.gameId)||s.gameId==="nangman-fire")return null;
+  // Ten-second precision needs a public start signal, but no periodic timing hints during play.
+  if(quiet.has(s.gameId)&&s.gameId!=="nangman-ten"||s.gameId==="nangman-fire")return null;
   // Preserve existing third-party effects: enhance our games and the original tap race only.
   if(!s.gameId.startsWith("nangman-")&&s.gameId!=="tap-race")return null;
   if(phase==="round_intro"&&previous!=="round_intro")return "ready";
@@ -102,7 +103,7 @@ export function createRoundBannerTracker(){
   const changed=key!==s.key;
   if(changed){key=s.key;previous="";count=4;finished=false}
   const prev=previous;previous=s.phase;
-  const safe=!quiet.has(s.gameId)&&(s.gameId.startsWith("nangman-")||s.gameId==="tap-race")&&s.gameId!=="nangman-fire";
+  const safe=(!quiet.has(s.gameId)||s.gameId==="nangman-ten")&&(s.gameId.startsWith("nangman-")||s.gameId==="tap-race")&&s.gameId!=="nangman-fire";
   if(!safe)return null;
   if(s.phase==="round_intro"&&prev!=="round_intro")return "intro";
   if(s.phase==="countdown"&&s.remainingMs!==null){
@@ -119,7 +120,7 @@ export function createRoundBannerTracker(){
 }
 // Musical stingers use the game's own key and rhythmic character, not a single generic jingle.
 const cueStyles:Record<string,[number,number,OscillatorType]> = {
- "tap-race":[57,.085,"triangle"],"nangman-mole":[64,.07,"sine"],"nangman-numbers":[67,.10,"triangle"],
+ "nangman-ten":[65,.095,"sine"],"tap-race":[57,.085,"triangle"],"nangman-mole":[64,.07,"sine"],"nangman-numbers":[67,.10,"triangle"],
  "nangman-odd":[57,.14,"sine"],"nangman-stack":[48,.115,"triangle"],"nangman-lemon":[67,.09,"sine"],
  "nangman-lines":[53,.08,"triangle"],"nangman-rps":[62,.105,"triangle"],"nangman-parity":[64,.13,"sine"],
  "nangman-direction":[59,.075,"triangle"],"nangman-color":[72,.12,"sine"],"air-hockey":[62,.095,"triangle"]

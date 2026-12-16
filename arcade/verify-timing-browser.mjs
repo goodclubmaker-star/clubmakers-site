@@ -36,7 +36,10 @@ async function scenario(id){
   assert.ok(await phones[0].getByRole("button",{name:"너무 빨랐어요",exact:true}).isDisabled());
   await signal(phones[1],"go").tap({timeout:10000});
  }else{
+  await host.locator("[data-timing-phase=ready]").waitFor({timeout:20000});
   await signal(phones[0],"go").waitFor({timeout:20000});
+  assert.match(await signal(phones[0],"go").innerText(),/START/);
+  await host.locator("[data-timing-phase=playing]").waitFor();
   await Promise.all(phones.map(page=>signal(page,"go").waitFor()));
   await sleep(10000);
   await Promise.all(phones.map(page=>signal(page,"go").tap()));

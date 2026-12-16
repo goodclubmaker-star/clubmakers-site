@@ -110,7 +110,11 @@ try {
    }
    assert.equal((await ack(viewers[cap],"room:join",{roomCode:code,playerName:"Extra",deviceId:randomUUID()})).ok,false);
    const deniedHeat=event(driver,"room:error");driver.emit("game:select",{roomCode:code,gameId:"tap-race"});await deniedHeat;
-   const deniedMain=event(host,"room:error");host.emit("game:select",{roomCode,gameId:id});await deniedMain;
+   if(id==="flatterfluff"||id==="chaos-kommando"){
+    const selected=event(host,"room:state",p=>p.room.selectedGameId===id);host.emit("game:select",{roomCode,gameId:id});const main=await selected;
+    assert.equal(main.room.code,roomCode);assert.equal(main.room.players.length,0);assert.ok(main.room.availableGames.some(g=>g.id===id&&g.maxPlayers===6));
+    const menu=event(host,"room:state",p=>p.room.selectedGameId===null);host.emit("game:select",{roomCode,gameId:null});assert.equal((await menu).room.availableGames.length,16);
+   }else{const deniedMain=event(host,"room:error");host.emit("game:select",{roomCode,gameId:id});await deniedMain}
    const attached=await ack(driver,"room:create",{roomCode:code,hostName:"Reattach",language:"en"});
    assert.equal(attached.data.room.selectedGameId,id);
    assert.equal(attached.data.room.players.length,cap);

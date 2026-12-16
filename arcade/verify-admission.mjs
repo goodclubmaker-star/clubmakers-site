@@ -40,6 +40,32 @@ try {
       host.on("room:state",handler);
     });
   }
+  // Every completed game must return to the same room, preserving server-committed scores,
+  // identities, QR and all 15 controller sockets. No new room or rejoin is allowed.
+  const initialIds=joins.map(j=>j.data.player.id).sort(),joinUrl=room.data.room.joinUrl;
+  const checked=new Set();
+  async function verifyMenu(id,completed){
+    assert.equal(completed.currentRound?.phase,"finished",id);
+    const expected=completed.players.map(p=>[p.id,p.score]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    const predicate=r=>r.code===roomCode&&r.selectedGameId===null&&!r.currentRound;
+    const waitPhone=s=>new Promise((resolve,reject)=>{
+      const t=setTimeout(()=>{s.off("room:state",h);reject(Error(id+" controller did not return to menu"))},10000);
+      function h(p){if(predicate(p.room)){clearTimeout(t);s.off("room:state",h);resolve(p.room)}}s.on("room:state",h)
+    });
+    const pending=Promise.all([state(predicate,10000),...clients.map(waitPhone)]);
+    host.emit("game:select",{roomCode,gameId:null});
+    for(const r of await pending){
+      assert.equal(r.joinUrl,joinUrl,id+" QR");
+      assert.deepEqual(r.players.map(p=>p.id).sort(),initialIds,id+" roster");
+      assert.deepEqual(r.players.map(p=>[p.id,p.score]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),expected,id+" scores");
+      assert.ok(r.players.every(p=>p.connected),id+" connections");
+    }
+    checked.add(id);console.log("PASS same room / QR / all 15 controllers / committed scores after",id);
+  }
+  for(const id of ["flatterfluff","chaos-kommando"]){
+    const denied=new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error("oversized native selection was not rejected "+id)),8000);host.once("room:error",()=>{clearTimeout(t);resolve()})});
+    host.emit("game:select",{roomCode,gameId:id});await denied;
+  }
   const selected=state(r=>r.selectedGameId==="tap-race");
   host.emit("game:select",{roomCode,gameId:"tap-race"});
   await selected;
@@ -55,6 +81,7 @@ try {
   const result=await raceDone;
   assert.equal(result.players.length,15);
   assert.ok(result.players.some(p=>p.score>0),"race must award score");
+  await verifyMenu("tap-race",result);
   console.log("PASS all 15 players in completed Tap Race with score");
   const trails=state(r=>r.selectedGameId==="light-trails");
   host.emit("game:select",{roomCode,gameId:"light-trails"});await trails;
@@ -65,7 +92,7 @@ try {
   clients.forEach((s,i)=>s.emit("game:input",{roomCode,playerId:joins[i].data.player.id,input:{type:"turn",direction:i%2?"left":"right",active:true}}));
   await sleep(300);
   clients.forEach((s,i)=>s.emit("game:input",{roomCode,playerId:joins[i].data.player.id,input:{type:"turn",direction:i%2?"left":"right",active:false}}));
-  assert.equal((await trailsDone).players.length,15);
+  const trailsResult=await trailsDone;assert.equal(trailsResult.players.length,15);await verifyMenu("light-trails",trailsResult);
   console.log("PASS all 15 players in completed Light Trails");
   const drawing=state(r=>r.selectedGameId==="zeichnen-und-erraten");
   host.emit("game:select",{roomCode,gameId:"zeichnen-und-erraten"});await drawing;
@@ -99,7 +126,7 @@ try {
   input(guessers[0],{type:"guess:submit",guess:word});
   const revealed=await reveal;
   assert.equal(revealed.winnerPlayerId,joins[guessers[0]].data.player.id);
-  assert.equal((await done).players.length,15);
+  const drawingResult=await done;assert.equal(drawingResult.players.length,15);await verifyMenu("zeichnen-und-erraten",drawingResult);
   console.log("PASS 15-player Korean drawing round, private prompt, shared strokes and correct guess");
   function watchGame(id,pred,ms=30000){
     return new Promise((resolve,reject)=>{
@@ -152,7 +179,7 @@ try {
       console.log("PASS STOP input confirmed on participant stream; observed gap ms",Math.round(cueSeenAt-earlySentAt));
     }
     assert.equal(final.entries.filter(e=>e.status==="done").length,id==="nangman-reaction"?14:15);
-    await done;
+    await verifyMenu(id,await done);
     console.log("PASS 15-player full timing round",id);
   }
   for(const id of ["nangman-rps","nangman-parity","nangman-direction","nangman-color"]){
@@ -173,7 +200,7 @@ try {
       assert.equal(reveal.entries.filter(e=>e.choice!==undefined).length,15);
       if(turn<3)q=watchGame(id,g=>g.phase==="playing"&&g.state.turn===turn+1&&g.state.stage==="question");
     }
-    await done;console.log("PASS 15-player three-question round",id);
+    await verifyMenu(id,await done);console.log("PASS 15-player three-question round",id);
   }
   for(const id of ["nangman-numbers","nangman-odd","nangman-mole"]){
     const selected=state(r=>r.selectedGameId===id);
@@ -200,7 +227,7 @@ try {
       }
     }
     const completed=await done;assert.equal(completed.players.length,15);
-    console.log("PASS 15-player grid round",id);
+    await verifyMenu(id,completed);console.log("PASS 15-player grid round",id);
   }
   for(const id of ["nangman-stack","nangman-lemon","nangman-fire","nangman-lines"]){
     const selected=state(r=>r.selectedGameId===id);
@@ -227,7 +254,9 @@ try {
       for(const cell of cells){for(let i=0;i<15;i++)input(i,{type:"action",step:1,action:"fill",cell});await sleep(100)}
     }
     const completed=await done;assert.equal(completed.players.length,15);
-    console.log("PASS 15-player arcade action round",id);
+    await verifyMenu(id,completed);console.log("PASS 15-player arcade action round",id);
   }
+  assert.deepEqual([...checked].sort(),room.data.room.availableGames.map(g=>g.id).sort());
+  console.log("PASS all 16 catalog games: full rounds and unchanged QR, roster, score and controller sockets on every menu return");
   console.log("PASS cross-origin rejection, admin login, 15 independent socket participants and synchronized readiness");
 } finally { for(const s of sockets)s.close(); }

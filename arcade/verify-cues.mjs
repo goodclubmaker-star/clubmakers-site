@@ -11,10 +11,19 @@ assert.equal(a("countdown",2999),"tick");assert.equal(a("countdown",2500),null);
 assert.equal(a("countdown",1999,false),null);assert.equal(a("countdown",1999),"tick");
 assert.equal(a("countdown",999),"tick");assert.equal(a("playing"),"start");assert.equal(a("playing"),null);
 assert.equal(a("locked"),"finish");assert.equal(a("result"),null);assert.equal(a("finished"),null);
-for(const id of ["nangman-reaction","nangman-ten","nangman-memory"]){
+for(const id of ["nangman-reaction","nangman-memory"]){
  const c=createCueTracker(),f=(phase,remainingMs)=>c({key:id,gameId:id,phase,remainingMs,active:true});
  assert.equal(f("round_intro"),null);assert.equal(f("countdown",2000),null);assert.equal(f("playing"),null);assert.equal(f("playing"),null);assert.equal(f("locked"),"finish");
 }
+const tenCue=createCueTracker(),tenBanner=createRoundBannerTracker();
+for(const [phase,remaining,expectedCue,expectedBanner] of [
+ ["round_intro",null,"ready","intro"],["countdown",2999,"tick","three"],["countdown",1999,"tick","two"],["countdown",999,"tick","one"],
+ ["playing",null,"start","go"],["playing",10000,null,null],["playing",8000,null,null],["locked",null,"finish","finish"],["finished",null,null,null]
+]){
+ const input={key:"ten-public",gameId:"nangman-ten",phase,remainingMs:remaining,active:true};
+ assert.equal(tenCue(input),expectedCue);assert.equal(tenBanner(input),expectedBanner);
+}
+for(const cue of ["ready","start","finish"])assert.ok(gameCueNotes(cue,"nangman-ten")?.length>=4);
 const late=createCueTracker();assert.equal(late({key:"late",gameId:"nangman-fire",phase:"finished",remainingMs:null,active:true}),null);
 console.log("PASS phase cues, one countdown per second, single finish, no reaction/memory timing hints, no late replay");
 
@@ -75,7 +84,7 @@ assert.equal(frame("finished"),null);
 assert.equal(frame("playing",null,true,"round2"),null);
 assert.equal(frame("playing",null,false,"round2"),null);
 assert.equal(frame("playing",null,true,"round2"),null);
-for(const id of ["nangman-reaction","nangman-ten","nangman-fire","drift-racer","air-hockey","light-trails"]){
+for(const id of ["nangman-reaction","nangman-fire","drift-racer","air-hockey","light-trails"]){
  const b=createRoundBannerTracker();
  for(const phase of ["round_intro","countdown","playing","locked","finished"])assert.equal(b({key:id,gameId:id,phase,remainingMs:900,active:true}),null);
 }
