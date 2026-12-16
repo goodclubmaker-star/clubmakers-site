@@ -58,7 +58,7 @@ function updateFruitDock(){
  startButton.disabled=!link.socket.connected||!link.controllers||(linked&&link.controllers!==expected)||starting||submitting||committed||game.state.phase==='playing';
  durationSelect.disabled=starting||game.state.phase==='playing';
  startButton.textContent=selectedDuration()+'초 경기 시작';
- status.textContent=committed?'종합 순위 반영 완료':submitting?'결과 확인 중…':link.socket.connected?'참가 '+link.controllers+' / '+expected+'명':'경기방 연결 끊김 · 페이지를 다시 열어 새 QR을 발급하세요.';
+ status.textContent=committed?'종합 순위 반영 완료':submitting?'결과 확인 중…':link.socket.connected?'참가 '+link.controllers+' / '+expected+'명':'경기방 연결 끊김 · 기존 게임 메뉴에서 다시 열어 주세요.';
 }
 function finishRound(aborted){
  clearInterval(countdown);countdown=0;starting=false;roundDeadline=0;roundStartedAt=0;delete clock.dataset.deadlineMs;delete clock.dataset.startedAtMs;delete clock.dataset.durationMs;interrupted=aborted;
@@ -81,7 +81,7 @@ function requestRound(){
   countdown=setInterval(()=>{n--;clock.textContent=n>0?String(n):'GO!';if(n===0){clearInterval(countdown);countdown=0;starting=false;interrupted=false;for(const inp of inputs.values())inp.pointer.live=false;startGame();roundStartedAt=performance.now();roundDeadline=roundStartedAt+duration*1000;clock.dataset.startedAtMs=String(roundStartedAt);clock.dataset.deadlineMs=String(roundDeadline);clock.dataset.durationMs=String(duration*1000);clock.textContent=duration+'초'}},1000);
  });
 }
-link.socket.on('pairing',p=>{const join=$('fruit-join');join.href=p.url;join.textContent='참가 링크 열기';join.hidden=false;if(p.qr){$('fruit-qr').src=p.qr;$('fruit-qr').hidden=false}updateFruitDock()});
+link.socket.on('pairing',p=>{const join=$('fruit-join');join.href=p.url;join.textContent=linked?'기존 참가자용 연결 확인':'참가 링크 열기';join.hidden=false;if(p.qr){$('fruit-qr').src=p.qr;$('fruit-qr').hidden=false}updateFruitDock()});
 link.socket.on('connect_error',()=>{status.textContent='관리자 로그인 후 과일 자르기 페이지를 다시 열어 주세요.'});
 link.socket.on('disconnect',()=>{if(starting||game.state.phase==='playing')finishRound(true);updateFruitDock()});
 link.socket.on('round-interrupted',()=>finishRound(true));

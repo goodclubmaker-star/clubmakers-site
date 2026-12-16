@@ -99,7 +99,7 @@ socket.on('phone',(n:number)=>{paired=n;if(n<total&&(starting||started)){abort()
 socket.on('input',(p:{code:string;down:boolean;slot:number})=>{if(started&&!ended&&!document.hidden&&Number.isInteger(p.slot))inputs[p.slot]?.remoteKey(p.code,p.down)});
 socket.on('release',(p:{slot:number})=>{inputs[p.slot]?.releaseRemote()});
 socket.on('disconnect',()=>{abort();status.textContent='연결 종료 · 기존 게임 메뉴에서 다시 열어 주세요.'});
-socket.on('connect_error',()=>{status.textContent='관리자 로그인 후 다시 접속하세요.'});
+socket.on('connect_error',()=>{status.textContent='경기방 연결 실패 · 기존 메뉴로 돌아가 참가 상태를 확인하세요.'});
 start.onclick=()=>{
  if(paired!==total||started||starting||ended)return;
  if(!syncTiming())return;

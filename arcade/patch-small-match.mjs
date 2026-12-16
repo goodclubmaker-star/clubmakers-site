@@ -54,7 +54,7 @@ patch(tournament,' parent.append(details);',` parent.append(details);
 patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 확정하지 않고 원본 게임을 다시 실행하세요."));',`    if(active){
      const id=data.game==="3D 에어하키"?"air-hockey":data.game==="3D 드리프트 레이서"?"drift-racer":null;
      if(id){
-      const link=document.createElement("a");link.href="/?small="+id;link.target="_blank";link.rel="noopener noreferrer";
+      const link=document.createElement("a");link.href="/?small="+id;link.target="_self";
       link.textContent="현재 조 전용 경기방 열기";link.style.cssText="display:block;color:#f5ce81;padding:12px 0;font-weight:800";
       card.append(link,el("small","이번 조 "+match.players.map(p=>p.name).join(", ")+"만 새 QR로 입장. 원래 대기실은 기존 탭에서 유지합니다. 결과는 대진표에 직접 입력하세요."));
      }
@@ -242,7 +242,7 @@ patch(controllerApp,'      {state.room && (!state.connected || !state.room.hostC
         {!state.connected&&state.hasStoredSession?<button type="button" data-na-phone-retry onClick={()=>controllerClient.resumeSession()} style={{minHeight:44,padding:"8px 14px",marginTop:6,borderRadius:8}}>다시 연결</button>:null}
       </div>}`);
 patch(controllerApp,'onReset={() => controllerClient.clearStoredSession({ rotateDeviceId: true, disconnect: true })}','onReset={() => {if(window.confirm("기존 방의 재접속 정보를 지울까요? 진행자가 새 QR을 안내한 경우에만 초기화하세요."))controllerClient.clearStoredSession({ rotateDeviceId: true, disconnect: true })}}');
-patch(deviceSession,'  if(roomScope)roomScope=session.roomCode;','  if(roomScope){roomScope=session.roomCode;const url=new URL(location.href);const params=new URLSearchParams(url.hash.split("?")[1]??"");params.set("room",roomScope);url.hash="join?"+params.toString();history.replaceState(history.state,"",url)}');
+patch(deviceSession,'  if(roomScope)roomScope=session.roomCode;','  if(/^[A-Z0-9]{4}$/.test(session.roomCode)){roomScope=session.roomCode;const url=new URL(location.href);const params=new URLSearchParams(url.hash.split("?")[1]??"");params.set("room",roomScope);url.hash="join?"+params.toString();history.replaceState(history.state,"",url)}');
 
 // P39: Flatterfluff experimental six-player room, with the original game engine unchanged.
 // Keep bound automatic brackets limited to the existing two verified games for now.
@@ -285,7 +285,8 @@ patch(craterRoot+"controller/CraterBrigadeController.ts",'helper: "Left stick mo
 
 // P48-A: preserve the primary host room across navigation. A menu is not a new room.
 patch(landing,'      window.location.assign(`/host?room=${encodeURIComponent(result.data.room.code)}`);',`      if(!heatMode)try{sessionStorage.setItem("nangman.primary-room",result.data.room.code)}catch{}
-      window.location.assign(\`/host?room=\${encodeURIComponent(result.data.room.code)}\`);`);
+      const parent=heatMode?heatParams.get("parent"):null;
+      window.location.assign(\`/host?room=\${encodeURIComponent(result.data.room.code)}\`+(parent&&/^[A-Z0-9]{4}$/.test(parent)?"&heatParent="+parent:""));`);
 patch(landing,'  const createButton = app.querySelector<HTMLButtonElement>(".hosted-create");',`  const createButton = app.querySelector<HTMLButtonElement>(".hosted-create");
   if(!heatMode&&createButton){
    const resume=document.createElement("button");resume.type="button";resume.id="na-resume-host";resume.style.cssText="min-width:230px;padding:18px;border:1px solid #b9ac84;border-radius:12px;background:#254b38;color:#fff5dc;font:700 16px system-ui;cursor:pointer";resume.hidden=true;
@@ -301,14 +302,17 @@ patch(shell,'  const unsubscribe = client.subscribe((state) => {',`  // The host
   const stayMenu=document.createElement("button");stayMenu.type="button";stayMenu.id="na-stay-menu";stayMenu.textContent="게임 메뉴로 돌아가기";stayMenu.hidden=true;
   stayMenu.style.cssText="position:fixed;left:12px;bottom:12px;z-index:10001;padding:9px 14px;border:1px solid #f5ce81;border-radius:9px;background:#203d32;color:#fff5dc;font:700 14px system-ui;cursor:pointer";
   document.body.append(stayMenu);
+  const parentRoom=new URLSearchParams(location.search).get("heatParent")??"";
+  const returnParent=/^[A-Z0-9]{4}$/.test(parentRoom)?()=>location.assign("/host?room="+parentRoom+"&menu=1"):null;
+  if(returnParent)stayMenu.textContent="기존 대기실로 돌아가기";
   let guarded=false,menuPending=false,menuRequested=new URLSearchParams(location.search).get("menu")==="1";
   const goMenu=()=>{const r=client.getState().room;if(!r||!r.selectedGameId&&!r.currentRound)return;menuPending=true;client.returnToGameSelection()};
-  stayMenu.onclick=()=>{const r=client.getState().room;if(r&&hasActiveRound(r)&&!confirm("현재 경기만 중단하고 기존 게임방 메뉴로 돌아갈까요?"))return;goMenu()};
-  const backToMenu=()=>{if(!guarded)return;guarded=false;goMenu()};
+  stayMenu.onclick=()=>{const r=client.getState().room;if(r&&hasActiveRound(r)&&!confirm("현재 경기만 중단하고 기존 게임방 메뉴로 돌아갈까요?"))return;if(returnParent){returnParent();return}goMenu()};
+  const backToMenu=()=>{if(!guarded)return;guarded=false;if(returnParent){returnParent();return}goMenu()};
   window.addEventListener("popstate",backToMenu);
   const unsubscribe = client.subscribe((state) => {
     const r=state.room,selected=!!(r?.selectedGameId||r?.currentRound);
-    stayMenu.hidden=!state.connected||!selected;
+    stayMenu.hidden=!state.connected||(!selected&&!returnParent);
     if(r&&state.connected&&menuRequested){menuRequested=false;const u=new URL(location.href);u.searchParams.delete("menu");history.replaceState(history.state,"",u);goMenu()}
     if(!selected)menuPending=false;
     if(state.connected&&selected&&!guarded&&!menuPending&&location.pathname==="/host"){

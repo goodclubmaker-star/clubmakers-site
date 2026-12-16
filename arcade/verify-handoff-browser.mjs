@@ -20,14 +20,18 @@ try{
  const identity=p=>p.evaluate(code=>JSON.parse(localStorage.getItem("open-party-lab.reconnect-session:"+code)).playerId,code);
  const ids=await Promise.all(phones.map(identity));
  for(const game of ["boxing","fruit","derby"]){
-  const opening=ctx.waitForEvent("page");await host.locator('[data-na-special="'+game+'"] [data-na-direct]').click();const tv=await opening;
-  tv.on("pageerror",e=>errors.push(game+" "+e.message));
-  await tv.waitForLoadState("domcontentloaded");assert.equal(new URL(tv.url()).searchParams.get("practiceParent"),code);
+  const count=ctx.pages().length;
+  await host.locator('[data-na-special="'+game+'"] [data-na-direct]').click();const tv=host;
+  await tv.waitForURL(u=>u.searchParams.get("practiceParent")===code,{timeout:20000});
+  assert.equal(ctx.pages().length,count);assert.notEqual(new URL(tv.url()).pathname,"/nangman-admin");
   for(const p of phones){await p.locator("[data-na-join-external]").waitFor({timeout:30000});await p.locator("[data-na-invitation]").filter({hasText:"QR 재촬영 없이"}).waitFor();await p.locator("[data-na-join-external]").click();await p.locator("#na-return-lobby").waitFor({timeout:30000});assert.equal(new URL(p.url()).searchParams.get("parent"),code)}
   if(game==="boxing"){await tv.locator("#box-start").waitFor();await tv.waitForFunction(()=>!document.querySelector("#box-start").disabled);assert.match(await tv.locator("#box-status").innerText(),/참가 완료/);await tv.locator("#box-start").click();await tv.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.phase==="round");await phones[0].locator('[data-key="KeyJ"]').tap();await tv.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.lastPunch0==="jab",null,{timeout:15000}).catch(async()=>{await tv.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.lastPunch1==="jab",null,{timeout:5000})})}
   if(game==="fruit"){await tv.waitForFunction(()=>window.__openwii?.link?.controllers===2,null,{timeout:30000});await tv.waitForFunction(()=>!document.querySelector("#fruit-start").disabled);await tv.locator("#fruit-duration").selectOption("30");await tv.locator("#fruit-start").click();await tv.waitForFunction(()=>window.__openwii?.game?.state?.phase==="playing",null,{timeout:15000})}
   if(game==="derby"){for(const p of phones)await p.locator(".join-btn").first().click();await tv.waitForFunction(()=>Array.from(document.querySelectorAll(".seat .nm")).some(x=>x.textContent==="Invite QA 0")&&Array.from(document.querySelectorAll(".seat .nm")).some(x=>x.textContent==="Invite QA 1"),null,{timeout:30000})}
-  await tv.close();for(const p of phones){await p.locator("#na-return-lobby").click();await p.waitForURL(/controller\/#join/);await p.locator("form input").first().waitFor({state:"hidden",timeout:15000})}
+  const back=game==="boxing"?"#box-menu":game==="fruit"?"#fruit-menu":"#nangman-derby-menu";
+  await tv.locator(back).click();await tv.waitForURL(u=>u.pathname==="/host"&&u.searchParams.get("room")===code);
+  await host.locator('[data-na-special="'+game+'"]').waitFor({timeout:20000});
+  for(const p of phones){await p.locator("#na-return-lobby").click();await p.waitForURL(/controller\/#join/);await p.locator("form input").first().waitFor({state:"hidden",timeout:15000})}
   assert.deepEqual(await Promise.all(phones.map(identity)),ids);
   for(const p of phones)assert.ok(await p.evaluate(code=>!!JSON.parse(localStorage.getItem("open-party-lab.reconnect-session:"+code)).reconnectToken,code));
   await host.waitForFunction(()=>document.querySelectorAll(".opl-player-name").length===2);
@@ -47,7 +51,7 @@ try{
   const tournament=(await post({action:"create",revision:0,game:title,size:2,players:ids.map((id,i)=>({id,name:names[i]}))})).tournament;
   const match=tournament.stages[0].matches[0];
   const params=new URLSearchParams({small:game,parent:code,revision:String(tournament.revision),match:match.id,instance:tournament.instance});
-  const tv=await ctx.newPage();tv.on("pageerror",e=>errors.push(game+" "+e.message));await tv.goto(base+"/?"+params);
+  const tv=host;await tv.goto(base+"/?"+params);
   await tv.locator(".hosted-create").click();
   await tv.waitForFunction(()=>/^[A-Z0-9]{4}$/.test(document.querySelector(".opl-room-code")?.textContent?.trim()??""),null,{timeout:20000});
   const heat=(await tv.locator(".opl-room-code").innerText()).trim();assert.notEqual(heat,code);
@@ -70,9 +74,11 @@ try{
   for(const name of names)assert.equal(labels.filter(label=>label.startsWith(name)).length,1);
   assert.equal(heatSessions.every(s=>s.roomCode===heat),true);
   assert.equal(await third.locator("[data-na-join-external]").count(),0,"waiting player cannot see heat invitation");
-  assert.equal(await host.locator(".opl-player-name").count(),3);
   for(const tab of tabs)await tab.close();
-  await tv.close();
+  await tv.locator("#na-stay-menu").click();
+  await host.waitForURL(u=>u.pathname==="/host"&&u.searchParams.get("room")===code);
+  await host.locator('[data-na-special="fruit"]').waitFor({timeout:20000});
+  assert.equal(await host.locator(".opl-player-name").count(),3);
   await post({action:"reset",revision:tournament.revision});
   for(const p of phones)await p.locator("[data-na-join-external]").waitFor({state:"hidden",timeout:15000});
   assert.deepEqual(await Promise.all(phones.map(identity)),ids);
