@@ -64,8 +64,9 @@ export function installDerbyRelay(server:HttpServer,controllerOrigin:string,look
      const m=parse(raw);if(!m||typeof m!=="object")return;
      if(m.type==="ping"&&finite(m.t)){send(ws,{type:"pong",t:m.t,st:Date.now()});return}
      if(m.type==="arcade-start"&&room.access){
-      if(room.locked||!room.access.valid()||room.pads.size!==room.access.ids.length||![5,10,15].includes(m.pitches))return;
-      room.locked=true;room.pitches=m.pitches;room.interrupted=false;return;
+      const ok=!room.locked&&room.access.valid()&&room.pads.size===room.access.ids.length&&[5,10,15].includes(m.pitches);
+      if(ok){room.locked=true;room.pitches=m.pitches;room.interrupted=false}
+      send(ws,{type:"arcade-start-ack",requestId:m.requestId,ok});return;
      }
      if(m.type==="arcade-result"&&room.heat){
       let ok=false;

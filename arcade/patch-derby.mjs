@@ -96,18 +96,44 @@ patch(tournament,'     card.append(el("small","재경기는 결과를 확정하�
 
  // P44-D2C: local authenticated heat adapter, retain original baseball physics and ranking.
 patch(root+"src/tv/core/link.ts",'${location.host}/derby/ws?${q}','${location.host}/derby/ws?${q}${location.search? "&"+new URLSearchParams(location.search).toString():""}');
-patch(root+"src/tv/core/link.ts","      let m: ServerToTV;",`      try{const a=JSON.parse(ev.data);if(a.type==='arcade-result-ack'){const n=document.getElementById('nangman-derby-result');if(n)n.textContent=a.ok?'종합 순위 반영 완료':'자동 반영 안 됨 · 동점/중단 확인 후 수동 확정 또는 새 경기방';return}}catch{}
+patch(root+"src/tv/core/link.ts","      let m: ServerToTV;",`      try{const a=JSON.parse(ev.data);if(a.type==='arcade-start-ack')return;if(a.type==='arcade-result-ack'){const n=document.getElementById('nangman-derby-result');if(n)n.textContent=a.ok?'종합 순위 반영 완료':'자동 반영 안 됨 · 동점/중단 확인 후 수동 확정 또는 새 경기방';return}}catch{}
       let m: ServerToTV;`);
 patch(root+"src/pad/link.ts","      this.transport = 'ws';\n      this.setStatus('online');",`      const parent=new URLSearchParams(location.search).get('parent');
       if(parent){try{const s=JSON.parse(localStorage.getItem('open-party-lab.reconnect-session:'+parent)||localStorage.getItem('open-party-lab.reconnect-session')||'null');ws.send(JSON.stringify({type:'arcade-auth',deviceId:localStorage.getItem('open-party-lab.device-id'),reconnectToken:s?.roomCode===parent?s.reconnectToken:null}))}catch{ws.close();return}}
       this.transport = 'ws';
       this.setStatus('online');`);
+patch(flow,"  beginBaseball(cfg: { world: string; cpu: number; pitching: number; pitches: number }) {",`  private hrStartPending=false;
+  private hrRequest=0;
+  private requestHrStart(ws:WebSocket,pitches:number):Promise<boolean>{
+    const requestId=++this.hrRequest;
+    return new Promise(resolve=>{
+      let done=false;
+      const finish=(ok:boolean)=>{if(done)return;done=true;clearTimeout(timer);ws.removeEventListener('message',receive);ws.removeEventListener('close',closed);resolve(ok)};
+      const receive=(e:MessageEvent)=>{try{const a=JSON.parse(e.data);if(a.type==='arcade-start-ack'&&a.requestId===requestId)finish(a.ok===true)}catch{}};
+      const closed=()=>finish(false);
+      const timer=window.setTimeout(()=>finish(false),3000);
+      ws.addEventListener('message',receive);ws.addEventListener('close',closed);
+      try{ws.send(JSON.stringify({type:'arcade-start',pitches,requestId}))}catch{finish(false)}
+    })
+  }
+  beginBaseball(cfg: { world: string; cpu: number; pitching: number; pitches: number },approved=false) {`);
 patch(flow,"    this.hrCfg = cfg;\n    this.go(null);",`    const params=new URLSearchParams(location.search);
     if(params.has('parent')||params.has('practiceParent')){
       const n=Number(params.get('expected')),seats=this.app.input.activeSeats;
       if(this.app.link.ws?.readyState!==WebSocket.OPEN||n<(params.has("parent")?2:1)||n>4||seats.length!==n||seats.some(st=>!st.pid)){window.alert('이번 조 참가자 전원이 기존 기기로 입장해야 합니다.');return}
       cfg={...cfg,cpu:-1};
-      this.app.link.ws.send(JSON.stringify({type:'arcade-start',pitches:cfg.pitches}));
+      if(!approved){
+        if(this.hrStartPending)return;
+        const ws=this.app.link.ws,screen=this.screen;
+        this.hrStartPending=true;
+        void this.requestHrStart(ws,cfg.pitches).then(ok=>{
+          this.hrStartPending=false;
+          if(this.screen!==screen||document.hidden)return;
+          if(!ok||this.app.link.ws!==ws){window.alert('경기를 시작할 수 없습니다. 참가 상태를 확인하고, 필요하면 기존 메뉴에서 이 경기를 다시 열어 주세요.');return}
+          this.beginBaseball(cfg,true)
+        });
+        return;
+      }
     }
     this.hrCfg = cfg;
     this.go(null);`);
