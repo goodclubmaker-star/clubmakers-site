@@ -13,7 +13,7 @@ if(a<0||b<=a)throw Error("Derby HTTP fallback anchor");
 s=s.slice(0,a)+"  private startHTTP() { this.setStatus('offline'); this.transport='none'; }\n\n"+s.slice(b);writeFileSync(link,s);
 const join=root+"src/tv/ui/join.ts";
 patch(join,"if (this.link.cloud) {","if (this.link.cloud || u.startsWith(location.origin+'/derby/')) {");
-patch(join,"this.url.replaceChildren('No camera? Go to ', h('b', null, `${location.host}/c`), ' · code ', h('b', null, this.link.room ?? ''));","this.url.replaceChildren('QR로 최대 4명 참가 · 안전거리를 유지하세요.');");
+patch(join,"this.url.replaceChildren('No camera? Go to ', h('b', null, `${location.host}/c`), ' · code ', h('b', null, this.link.room ?? ''));","this.url.replaceChildren(new URLSearchParams(location.search).has('parent')||new URLSearchParams(location.search).has('practiceParent')?'기존 휴대폰의 경기 참가 버튼을 누르세요.':'QR로 최대 4명 참가 · 안전거리를 유지하세요.');");
 const flow=root+"src/tv/flow.ts";
 patch(flow,"const sports = Flow.SPORTS;","const sports = Flow.SPORTS.filter((sp):boolean=>sp.id==='baseball');");
 patch(flow,"name: 'Home Run Derby', tag: 'Swing for the fences'","name: '홈런 더비', tag: '타이밍과 스윙으로 담장을 넘기세요'");
@@ -136,3 +136,5 @@ patch(flow,"            this.go(this.baseballResults(e.ranking));","            
 
 // Always return to the exact source lobby from a standalone baseball page.
 patch(root+"index.html",'</body>',`<script type="module">const p=new URLSearchParams(location.search),code=p.get("parent")||p.get("returnRoom");if(code&&/^[A-Z0-9]{4}$/.test(code)){document.getElementById("nangman-derby-menu").href="/host?room="+code+"&menu=1"}</script></body>`);
+
+patch(root+"controller.html",'</body>',`<script type="module">const parent=new URLSearchParams(location.search).get("parent");if(parent&&/^[A-Z0-9]{4}$/.test(parent)){const a=document.createElement("a");a.id="na-return-lobby";a.href="/controller/#join?room="+parent+"&lang=en";a.textContent="기존 대기실로 돌아가기";a.style.cssText="position:fixed;bottom:10px;left:10px;z-index:10000;padding:12px 15px;border-radius:10px;background:#254b38;color:#fff5dc;border:1px solid #f5ce81;font:700 14px system-ui;text-decoration:none";document.body.append(a)}</script></body>`);

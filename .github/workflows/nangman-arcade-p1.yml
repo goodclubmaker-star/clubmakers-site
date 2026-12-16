@@ -213,6 +213,14 @@ jobs:
           export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
           echo "::add-mask::$NANGMAN_ADMIN_SECRET"
           QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-event-browser.mjs
+      - name: Verify existing phone lobby invitations for boxing fruit and derby without QR
+        if: ${{ !cancelled() && steps.browser_dependencies.outcome == 'success' }}
+        run: |
+          cp arcade/verify-handoff-browser.mjs "$RUNNER_TEMP/nangman-browser/"
+          cd "$RUNNER_TEMP/nangman-browser"
+          export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
+          echo "::add-mask::$NANGMAN_ADMIN_SECRET"
+          node verify-handoff-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

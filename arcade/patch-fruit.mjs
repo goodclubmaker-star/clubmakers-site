@@ -104,3 +104,5 @@ patch(game,"    if (e.critical) {","    if(e.critical||e.combo>=3)showFruitAccen
 patch(game,"    bombFlash();","    bombFlash();\n    showFruitAccent('폭탄 · 감점');");
 patch(game,"function finishRound(aborted){","function finishRound(aborted){\n clearFruitAccent();");
 patch(game," const duration=selectedDuration();"," clearFruitAccent();\n const duration=selectedDuration();");
+
+patch(dest+"/controller.html",'</body>',`<script type="module">const parent=new URLSearchParams(location.search).get("parent");if(parent&&/^[A-Z0-9]{4}$/.test(parent)){const a=document.createElement("a");a.id="na-return-lobby";a.href="/controller/#join?room="+parent+"&lang=en";a.textContent="기존 대기실로 돌아가기";a.style.cssText="position:fixed;bottom:10px;left:10px;z-index:10000;padding:12px 15px;border-radius:10px;background:#254b38;color:#fff5dc;border:1px solid #f5ce81;font:700 14px system-ui;text-decoration:none";document.body.append(a)}</script></body>`);
