@@ -284,7 +284,7 @@ patch(landing,'      window.location.assign(`/host?room=${encodeURIComponent(res
       window.location.assign(\`/host?room=\${encodeURIComponent(result.data.room.code)}\`);`);
 patch(landing,'  const createButton = app.querySelector<HTMLButtonElement>(".hosted-create");',`  const createButton = app.querySelector<HTMLButtonElement>(".hosted-create");
   if(!heatMode&&createButton){
-   const resume=document.createElement("button");resume.type="button";resume.className="hosted-create";resume.id="na-resume-host";resume.hidden=true;
+   const resume=document.createElement("button");resume.type="button";resume.id="na-resume-host";resume.style.cssText="min-width:230px;padding:18px;border:1px solid #b9ac84;border-radius:12px;background:#254b38;color:#fff5dc;font:700 16px system-ui;cursor:pointer";resume.hidden=true;
    let lastRoom="";
    const refresh=()=>{try{lastRoom=sessionStorage.getItem("nangman.primary-room")??""}catch{}resume.hidden=!/^[A-Z0-9]{4}$/.test(lastRoom);resume.textContent="기존 게임방 "+lastRoom+" 메뉴로 돌아가기";createButton.textContent=resume.hidden?"새 게임방 만들기":"새 게임방 만들기 (새 QR)"};
    resume.onclick=()=>{if(/^[A-Z0-9]{4}$/.test(lastRoom))location.assign("/host?room="+lastRoom+"&menu=1")};
@@ -318,3 +318,5 @@ patch(shell,'    window.removeEventListener("keydown", handleKeyDown);','    win
 patch(nativePath,'id!=="air-hockey"&&id!=="drift-racer"&&id!=="flatterfluff"&&id!=="chaos-kommando"','id!=="air-hockey"&&id!=="drift-racer"&&(id!=="flatterfluff"&&id!=="chaos-kommando"||room.players.size<=6)');
 patch(broadcaster,'filter(game=>allowsGame(room,game.id))','filter(game=>allowsGame(room,game.id)&&(smallMode(room)||game.id!=="flatterfluff"&&game.id!=="chaos-kommando"||game.id===room.selectedGameId))');
 patch(broadcaster,'import {allowsGame,collectHeat}','import {allowsGame,collectHeat,smallMode}');
+
+patch(nativePath,'return bindings.get(room)?.devices.size??(smallMode(room)==="air-hockey"?2:smallMode(room)==="drift-racer"?4:smallMode(room)==="flatterfluff"||smallMode(room)==="chaos-kommando"?6:15)','return bindings.get(room)?.devices.size??(smallMode(room)==="air-hockey"?2:smallMode(room)==="drift-racer"?4:smallMode(room)==="flatterfluff"||smallMode(room)==="chaos-kommando"||(!smallMode(room)&&(room.selectedGameId==="flatterfluff"||room.selectedGameId==="chaos-kommando"))?6:15)');

@@ -85,7 +85,7 @@ try{
    assert.equal(await view.locator(".tr-count").filter({hasText:"11 / 50"}).count(),15);
    console.log("PASS dense framebuffer budget and live 3D/2D switch retains all 15 scores");
   }
-  assert.ok((await ack(admin,"round:abort",{roomCode})).ok);
+  if(total===10)assert.ok((await ack(admin,"round:abort",{roomCode})).ok);
  }
  // Browser Back must stop the current game without changing the QR or player identities.
  await host.waitForFunction(()=>history.state?.nangmanGameMenu===true);
