@@ -61,7 +61,14 @@ try{
    await tab.locator("[data-na-native-join]").click({timeout:20000});tabs.push(tab);
   }
   await tv.waitForFunction(()=>document.querySelectorAll(".opl-player-name").length===2);
-  assert.deepEqual((await tv.locator(".opl-player-name").allTextContents()).sort(),[...names].sort());
+  // Drift renders the selected vehicle inside its name element. Check exact names
+  // against the authenticated heat session, and verify each visible row starts with its name.
+  const heatSessions=await Promise.all(tabs.map(tab=>tab.evaluate(code=>JSON.parse(localStorage.getItem("open-party-lab.reconnect-session:"+code)),heat)));
+  assert.deepEqual(heatSessions.map(s=>s.playerName).sort(),[...names].sort());
+  assert.equal(new Set(heatSessions.map(s=>s.playerId)).size,2);
+  const labels=await tv.locator(".opl-player-name").allTextContents();
+  for(const name of names)assert.equal(labels.filter(label=>label.startsWith(name)).length,1);
+  assert.equal(heatSessions.every(s=>s.roomCode===heat),true);
   assert.equal(await third.locator("[data-na-join-external]").count(),0,"waiting player cannot see heat invitation");
   assert.equal(await host.locator(".opl-player-name").count(),3);
   for(const tab of tabs)await tab.close();

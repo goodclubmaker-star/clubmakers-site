@@ -26,8 +26,12 @@ try{
  await host.screenshot({path:artifacts+"/fruit-lobby-qr.png"});
  await host.locator("#fruit-start").click();await host.waitForFunction(()=>window.__openwii.game.state.phase==="playing",null,{timeout:15000});
  await host.waitForFunction(()=>{const s=document.querySelector("#fruit-clock")?.textContent??"";return /^\d+초$/.test(s)},null,{timeout:5000});
- const remaining=Number((await host.locator("#fruit-clock").textContent()).replace("초",""));
- assert.ok(remaining>=25&&remaining<=30,"selected 30-second round must drive actual clock");
+ // Inspect the actual monotonic deadline, not the time lost to headless GPU scheduling.
+ const timing=await host.locator("#fruit-clock").evaluate(n=>({duration:Number(n.dataset.durationMs),start:Number(n.dataset.startedAtMs),deadline:Number(n.dataset.deadlineMs),now:performance.now(),remaining:Number(n.textContent.replace("초",""))}));
+ assert.equal(timing.duration,30000);assert.equal(timing.deadline-timing.start,30000);
+ assert.ok(timing.start<=timing.now&&timing.now<timing.deadline,JSON.stringify(timing));
+ assert.ok(timing.remaining>=Math.max(0,Math.ceil((timing.deadline-timing.now)/1000))&&timing.remaining<=30,JSON.stringify(timing));
+ console.log("PASS actual 30-second monotonic deadline; observed remaining",timing.remaining);
  assert.equal(await duration.isDisabled(),true);
  await host.waitForFunction(()=>window.__openwii.game.fruits.length>0,null,{timeout:15000});
  await host.screenshot({path:artifacts+"/fruit-original-three-scene.png"});

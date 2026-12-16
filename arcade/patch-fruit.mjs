@@ -48,7 +48,7 @@ patch(game,"  game.update(now, dt);","  if (roundDeadline && now>=roundDeadline 
 patch(game,"  audio.unlock();\n  const p0 = inputFor(0).pointer;","  audio.unlock();\n  const p0 = inputFor(0).pointer;");
 patch(game,"    case ' ': e.preventDefault(); beginPlay(); break;","    case ' ': e.preventDefault(); beginPlay(); break;");
 patch(game,"startGame();\n// Hold the first fruit until the launch splash has fully faded: its throw\n// whoosh under the loading banner read as a stray leftover menu sound.\ngame.state.nextSpawn = performance.now() + 1800;",`// Explicit host start, private QR room and bounded configurable timed challenge.
-let roundDeadline=0,starting=false,roundSlots=[],countdown=0,interrupted=false,submitting=false,committed=false;
+let roundDeadline=0,roundStartedAt=0,starting=false,roundSlots=[],countdown=0,interrupted=false,submitting=false,committed=false;
 const bound=new URLSearchParams(location.search).has('parent'),expected=Number(new URLSearchParams(location.search).get('expected'))||4,linked=bound||new URLSearchParams(location.search).has('practiceParent');
 const returnParams=new URLSearchParams(location.search),returnRoom=returnParams.get('parent')||returnParams.get('returnRoom');
 if(returnRoom&&/^[A-Z0-9]{4}$/.test(returnRoom))$('fruit-menu').href='/host?room='+returnRoom+'&menu=1';
@@ -61,7 +61,7 @@ function updateFruitDock(){
  status.textContent=committed?'종합 순위 반영 완료':submitting?'결과 확인 중…':link.socket.connected?'참가 '+link.controllers+' / '+expected+'명':'경기방 연결 끊김 · 페이지를 다시 열어 새 QR을 발급하세요.';
 }
 function finishRound(aborted){
- clearInterval(countdown);countdown=0;starting=false;roundDeadline=0;interrupted=aborted;
+ clearInterval(countdown);countdown=0;starting=false;roundDeadline=0;roundStartedAt=0;delete clock.dataset.deadlineMs;delete clock.dataset.startedAtMs;delete clock.dataset.durationMs;interrupted=aborted;
  if(game.state.phase==='playing')game.end(performance.now());
  const rows=roundSlots.map(slot=>({slot,score:game.getPlayer(slot).score})).sort((a,b)=>b.score-a.score);
  showOverlay('<h1>'+ (aborted?'경기 중단':'경기 종료') +'</h1><div id="final">'+rows.map((p,i)=>'<div>'+ (i+1)+'. P'+(p.slot+1)+' <b>'+p.score+'</b></div>').join('')+'</div><p id="fruit-result-note">'+(bound?(aborted?'중단 · 재경기 필요':'결과 확인 중…'):'시험 경기 · 종합 순위에 자동 반영하지 않습니다.')+'</p>');
@@ -78,7 +78,7 @@ function requestRound(){
   if(err||!ok||!starting){starting=false;updateFruitDock();return}
   roundSlots=link.slots.filter(s=>s.occupied).map(s=>s.slot);
   dock.hidden=true;hideOverlay();let n=3;clock.textContent='3';
-  countdown=setInterval(()=>{n--;clock.textContent=n>0?String(n):'GO!';if(n===0){clearInterval(countdown);countdown=0;starting=false;interrupted=false;for(const inp of inputs.values())inp.pointer.live=false;startGame();roundDeadline=performance.now()+duration*1000}},1000);
+  countdown=setInterval(()=>{n--;clock.textContent=n>0?String(n):'GO!';if(n===0){clearInterval(countdown);countdown=0;starting=false;interrupted=false;for(const inp of inputs.values())inp.pointer.live=false;startGame();roundStartedAt=performance.now();roundDeadline=roundStartedAt+duration*1000;clock.dataset.startedAtMs=String(roundStartedAt);clock.dataset.deadlineMs=String(roundDeadline);clock.dataset.durationMs=String(duration*1000);clock.textContent=duration+'초'}},1000);
  });
 }
 link.socket.on('pairing',p=>{const join=$('fruit-join');join.href=p.url;join.textContent='참가 링크 열기';join.hidden=false;if(p.qr){$('fruit-qr').src=p.qr;$('fruit-qr').hidden=false}updateFruitDock()});
