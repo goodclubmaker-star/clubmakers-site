@@ -119,3 +119,19 @@ html[data-na-christmas=on] #na-ceremony article[data-winner]{border-color:#f6d78
 .na-special-grid a{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8be81;background:#3c4d40;border-radius:7px;color:#fff5dc;text-decoration:none;font:700 13px system-ui;padding:8px 10px;min-height:38px;box-sizing:border-box}
 .na-special-grid a:focus-visible{outline:2px solid #f5ce81;outline-offset:2px}
 @media(max-width:800px){.na-special-grid a{min-height:44px}.na-special-grid article>div>*{flex:1}}
+
+/* P46-D: matching illustrated cards, retain existing QR and tournament actions. */
+.na-special-grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+.na-special-grid article{padding:0 12px 12px;overflow:hidden;gap:7px;align-content:start;grid-template-rows:auto auto auto auto auto auto 1fr;background:linear-gradient(155deg,#294b3c,#1a332b);box-shadow:0 5px 16px #0003}
+.na-special-grid article strong{font-size:17px;line-height:1.35}
+.na-special-art{position:relative;aspect-ratio:16/9;margin:0 -12px 2px;overflow:hidden;background:#203f38}
+.na-special-art svg{width:100%;height:100%;display:block}
+.na-special-number,.na-special-qr{position:absolute;top:8px;padding:5px 7px;border-radius:6px;font:800 11px system-ui;background:#101d25df;color:#fff2cc}
+.na-special-number{left:8px}.na-special-qr{right:8px}
+.na-special-desc{margin:0;line-height:1.5;color:#e2e7d5;font-size:13px;min-height:2.8em;overflow-wrap:anywhere}
+.na-special-control{color:#f5ce81!important;font-weight:800}
+.na-special-time{color:#d5dfcd}
+.na-special-grid article>div{align-self:end;margin-top:4px;display:grid;grid-template-columns:1fr 1fr}
+.na-special-grid article>div a,.na-special-grid article>div button{min-height:44px;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+.na-special-grid article>div a{background:#f5ce81;color:#152c23;border-color:#f5ce81}
+@media(max-width:800px){.na-special-grid{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}.na-special-grid article>div{grid-template-columns:1fr}.na-special-grid article strong{font-size:15px}}

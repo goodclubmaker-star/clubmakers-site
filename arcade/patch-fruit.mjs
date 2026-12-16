@@ -101,4 +101,4 @@ function handleEvent(e) {`);
 patch(game,"    if (e.critical) {","    if(e.critical||e.combo>=3)showFruitAccent('P'+(e.slot+1)+' · '+(e.critical?'정확한 절단!':'COMBO ×'+e.combo));\n    if (e.critical) {");
 patch(game,"    bombFlash();","    bombFlash();\n    showFruitAccent('폭탄 · 감점');");
 patch(game,"function finishRound(aborted){","function finishRound(aborted){\n clearFruitAccent();");
-patch(game,"  const duration=selectedDuration();","  clearFruitAccent();\n  const duration=selectedDuration();");
+patch(game," const duration=selectedDuration();"," clearFruitAccent();\n const duration=selectedDuration();");
