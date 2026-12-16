@@ -55,9 +55,9 @@ const oldLinks=manualGames.slice(0,4).map((g,i)=>'<a href="'+g[3]+'" target="_bl
 const specialArt={"flatterfluff":["#183f56","조준 · 터치","60초 기본","움직이는 표적에 조준하고 맞히세요.","<g fill=\"none\" stroke=\"#8ccbc8\" stroke-width=\"3\"><circle cx=\"125\" cy=\"65\" r=\"46\"/><circle cx=\"125\" cy=\"65\" r=\"32\"/><circle cx=\"125\" cy=\"65\" r=\"18\"/><path d=\"M125 9V26M125 104V121M69 65H86M164 65H181\"/></g><circle cx=\"125\" cy=\"65\" r=\"7\" fill=\"#f5ce81\"/><path d=\"M26 90L58 76M38 104L72 90M166 32L209 15\" stroke=\"#b8e3d4\" stroke-width=\"5\" stroke-linecap=\"round\"/>"],"chaos-kommando":["#4b4634","조준 · 발사","턴당 20초 기본","각도와 힘을 조절해 지형 너머 상대를 맞히세요.","<path d=\"M0 110L45 79 88 104 139 69 183 102 240 83V135H0Z\" fill=\"#769a65\"/><path d=\"M0 121L45 96 88 117 139 89 183 117 240 100V135H0Z\" fill=\"#526e51\"/><g fill=\"#f4d18a\" stroke=\"#332e29\" stroke-width=\"3\"><rect x=\"30\" y=\"81\" width=\"33\" height=\"13\" rx=\"5\"/><path d=\"M43 83L69 54 75 59 53 86Z\"/></g><path d=\"M76 53Q137 -3 194 63\" fill=\"none\" stroke=\"#ffe3a1\" stroke-width=\"3\" stroke-dasharray=\"6 6\"/><path d=\"M194 43L202 58 219 53 211 69 226 81 207 83 204 100 192 87 177 96 182 77 166 68 185 63Z\" fill=\"#f39e64\"/>"],"fruit":["#563d58","손목 모션","30·60·90초","휴대폰 손목 동작으로 과일을 자르세요.","<circle cx=\"71\" cy=\"56\" r=\"25\" fill=\"#f3a45a\"/><circle cx=\"166\" cy=\"80\" r=\"32\" fill=\"#8cbe78\"/><circle cx=\"166\" cy=\"80\" r=\"24\" fill=\"#ee8e82\"/><path d=\"M153 71L150 78M178 82L174 88M164 95L162 99\" stroke=\"#493d46\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M14 114Q117 111 225 16\" fill=\"none\" stroke=\"#fff2c7\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M14 114Q117 111 225 16\" fill=\"none\" stroke=\"#a9dfea\" stroke-width=\"3\"/>"],"derby":["#254f60","스윙 모션","5·10·15구","타이밍에 맞춰 스윙하고 홈런에 도전하세요.","<path d=\"M0 135V95Q120 29 240 95V135Z\" fill=\"#6b9b73\"/><path d=\"M120 64L174 107 120 132 66 107Z\" fill=\"#b88b65\" stroke=\"#f4deb1\" stroke-width=\"2\"/><path d=\"M62 113L162 25\" stroke=\"#f4d18a\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"183\" cy=\"22\" r=\"12\" fill=\"#fff7df\"/><path d=\"M176 14Q190 21 180 32\" stroke=\"#b75a5b\" fill=\"none\" stroke-width=\"2\"/><path d=\"M194 42L216 15M203 52L233 27\" stroke=\"#f8d98f\" stroke-width=\"4\" stroke-linecap=\"round\"/>"],"boxing":["#593b45","터치 · 짧은 모션","30·45·60초 × 1~3R","잽·스트레이트·훅·어퍼컷과 방어를 조합하세요.","<path d=\"M15 36H225M15 94H225M29 22V113M211 22V113\" stroke=\"#e4c9a8\" stroke-width=\"5\"/><g stroke=\"#382b37\" stroke-width=\"4\"><path d=\"M31 54Q30 35 54 32L82 37 95 50 92 81 76 91 50 85 43 98 22 88Z\" fill=\"#da7773\"/><path d=\"M209 54Q210 35 186 32L158 37 145 50 148 81 164 91 190 85 197 98 218 88Z\" fill=\"#75b6d1\"/></g><path d=\"M120 36L126 53 144 57 130 68 133 85 120 75 107 85 110 68 96 57 114 53Z\" fill=\"#f5ce81\"/>"]};
 const cards=manualGames.map(([id,name,meta,url,size],index)=>{
  const [color,input,time,desc,art]=specialArt[id];
- return '<article data-na-special="'+id+'"><figure class="na-special-art"><svg viewBox="0 0 240 135" aria-hidden="true" focusable="false"><rect width="240" height="135" fill="'+color+'"/><circle cx="210" cy="12" r="74" fill="#fff" opacity=".05"/>'+art+'</svg><span class="na-special-number">'+String(index+1).padStart(2,"0")+'</span><span class="na-special-qr">'+(id==="flatterfluff"||id==="chaos-kommando"?"기존 방":"별도 QR")+'</span></figure><strong>'+name+'</strong><p class="na-special-desc">'+desc+'</p><small class="na-special-control">'+input+'</small><small>'+meta+'</small><small class="na-special-time">경기 설정 · '+time+'</small><div><a href="'+url+'" data-na-direct="'+id+'" target="_blank" rel="noopener noreferrer">바로 경기</a><button type="button" data-na-heat="'+id+'">대진표 · '+size+'인 조</button></div></article>';
+ return '<article data-na-special="'+id+'"><figure class="na-special-art"><svg viewBox="0 0 240 135" aria-hidden="true" focusable="false"><rect width="240" height="135" fill="'+color+'"/><circle cx="210" cy="12" r="74" fill="#fff" opacity=".05"/>'+art+'</svg><span class="na-special-number">'+String(index+1).padStart(2,"0")+'</span><span class="na-special-qr">'+(id==="flatterfluff"||id==="chaos-kommando"?"기존 방":"휴대폰 참가")+'</span></figure><strong>'+name+'</strong><p class="na-special-desc">'+desc+'</p><small class="na-special-control">'+input+'</small><small>'+meta+'</small><small class="na-special-time">경기 설정 · '+time+'</small><div><a href="'+url+'" data-na-direct="'+id+'" target="_blank" rel="noopener noreferrer">바로 경기</a><button type="button" data-na-heat="'+id+'">대진표 · '+size+'인 조</button></div></article>';
 }).join("");
-patch(shellPath,oldLinks+'</div>','</div><section class="na-special-games" data-na-special-games><header><strong>체감형 · 소규모 경기</strong><small>표적·지형은 기존 방에서 최대 6인 · 대진표 경기 자동 순위 · 동점은 진행자 확정</small></header><div class="na-special-grid">'+cards+'</div></section>');
+patch(shellPath,oldLinks+'</div>','</div><section class="na-special-games" data-na-special-games><header><strong>체감형 · 소규모 경기</strong><small>표적·지형은 기존 방에서 최대 6인 · 홈런·복싱·과일은 휴대폰 참가 버튼 · 대진표 자동 순위</small></header><div class="na-special-grid">'+cards+'</div></section>');
 patch(shellPath,'  root.addEventListener("click", (event) => {',`  root.addEventListener("click", (event) => {
     const direct=(event.target as HTMLElement).closest<HTMLAnchorElement>("[data-na-direct]");
     const room=client.getState().room;
@@ -68,7 +68,13 @@ patch(shellPath,'  root.addEventListener("click", (event) => {',`  root.addEvent
         if(room.players.length>6){direct.closest("article")?.querySelector<HTMLButtonElement>("[data-na-heat]")?.click();alert("최대 6인 게임입니다. 대진표로 조별 진행하세요.");return}
         client.selectGame(game);return;
       }
-      const url=new URL(direct.href);url.searchParams.set("returnRoom",room.code);direct.href=url.href;
+      const url=new URL(direct.href);url.searchParams.set("returnRoom",room.code);
+      if(["fruit","boxing","derby"].includes(game)){
+        const n=room.players.filter(p=>p.connected).length,cap=game==="boxing"?2:4;
+        if(n>cap){event.preventDefault();direct.closest("article")?.querySelector<HTMLButtonElement>("[data-na-heat]")?.click();alert("현재 "+n+"명 · 최대 "+cap+"명씩 대진표로 진행하세요.");return}
+        if(n>0){url.searchParams.set("practiceParent",room.code);url.searchParams.set("expected",String(n));if(game==="boxing")url.searchParams.set("mode",n===1?"ai":"versus")}
+      }
+      direct.href=url.href;
     }`);
 const tournament="apps/host/src/app/nangmanTournament.ts";
 const preset='<button type="button" data-native-preset="drift-racer">드리프트 레이서 · 4인</button>';
@@ -84,7 +90,7 @@ patch(tournament,'     card.append(el("small","재경기는 결과를 확정하�
      const external=externalGames.find(g=>g[1]===data.game);
      if(external){
       const a=document.createElement("a");const auto=external[0]==="flatterfluff"||external[0]==="chaos-kommando",fruit=external[0]==="fruit"||external[0]==="derby"||external[0]==="boxing";const params=new URLSearchParams({small:String(external[0]),parent:roomCode,revision:String(data.revision),match:match.id,instance:data.instance,expected:String(match.players.length)});a.href=auto?"/?"+params.toString():fruit?String(external[3])+(String(external[3]).includes("?")?"&":"?")+params.toString():String(external[3]);a.target="_blank";a.rel="noopener noreferrer";a.textContent="현재 조 경기 열기";a.dataset.manualHeat=String(external[0]);a.style.cssText="display:block;color:#f5ce81;padding:12px 0;font-weight:800";
-      card.append(a,el("small","이번 조: "+match.players.map(p=>p.name).join(", ")+(auto?" · 기존 참가 기기의 새 탭으로 입장하면 종료 결과가 자동 반영됩니다. 동점/중단은 재경기 또는 수동 확정하세요. 지형 파괴는 우승자 우선, 나머지는 게임 점수 순입니다.":fruit?" · 기존 참가 기기로 입장하세요. 진행자 화면의 점수가 자동 반영되며 동점/중단은 재경기 또는 수동 확정합니다.":" · 새 QR로 해당 참가자만 입장. 화면의 결과를 확인한 뒤 대진표에서 직접 순위를 확정하세요. 자동 점수 전송은 지원하지 않습니다.")));
+      card.append(a,el("small","이번 조: "+match.players.map(p=>p.name).join(", ")+(auto?" · 기존 참가 기기의 새 탭으로 입장하면 종료 결과가 자동 반영됩니다. 동점/중단은 재경기 또는 수동 확정하세요. 지형 파괴는 우승자 우선, 나머지는 게임 점수 순입니다.":fruit?" · 기존 휴대폰 화면의 참가 버튼을 누르세요. 진행자 화면의 점수가 자동 반영되며 동점/중단은 재경기 또는 수동 확정합니다.":" · 새 QR로 해당 참가자만 입장. 화면의 결과를 확인한 뒤 대진표에서 직접 순위를 확정하세요. 자동 점수 전송은 지원하지 않습니다.")));
      }
      card.append(el("small","재경기는 결과를 확정하지 않고 원본 게임을 다시 실행하세요."));`);
 
@@ -97,9 +103,9 @@ patch(root+"src/pad/link.ts","      this.transport = 'ws';\n      this.setStatus
       this.transport = 'ws';
       this.setStatus('online');`);
 patch(flow,"    this.hrCfg = cfg;\n    this.go(null);",`    const params=new URLSearchParams(location.search);
-    if(params.has('parent')){
+    if(params.has('parent')||params.has('practiceParent')){
       const n=Number(params.get('expected')),seats=this.app.input.activeSeats;
-      if(this.app.link.ws?.readyState!==WebSocket.OPEN||n<2||n>4||seats.length!==n||seats.some(st=>!st.pid)){window.alert('이번 조 참가자 전원이 기존 기기로 입장해야 합니다.');return}
+      if(this.app.link.ws?.readyState!==WebSocket.OPEN||n<(params.has("parent")?2:1)||n>4||seats.length!==n||seats.some(st=>!st.pid)){window.alert('이번 조 참가자 전원이 기존 기기로 입장해야 합니다.');return}
       cfg={...cfg,cpu:-1};
       this.app.link.ws.send(JSON.stringify({type:'arcade-start',pitches:cfg.pitches}));
     }

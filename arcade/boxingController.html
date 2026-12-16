@@ -48,6 +48,6 @@ for(const b of buttons){
 }
 socket.on('joined',p=>{document.querySelector('h1').textContent='3D 복싱 · '+(p.slot===0?'빨강':'파랑');status.textContent='참가 완료 · TV에서 경기 시작'});
 socket.on('playing',()=>{ready(true);status.textContent='경기 중'});
-for(const ev of ['ended','closed','disconnect','connect_error'])socket.on(ev,()=>{release();ready(false);status.textContent='경기 종료 또는 연결 실패 · 새 QR로 접속하세요.'});
+for(const ev of ['ended','closed','disconnect','connect_error'])socket.on(ev,()=>{release();ready(false);status.textContent='경기 종료 또는 연결 실패 · 기존 대기실로 돌아가세요.'});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});window.addEventListener('blur',release);window.addEventListener('pagehide',release);document.addEventListener('visibilitychange',()=>{if(document.hidden){motion.reset();disarmMotion();syncMotion()}});
 </script></html>

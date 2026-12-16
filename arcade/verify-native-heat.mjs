@@ -195,3 +195,16 @@ console.log("PASS P45-C coherent TV projection, current/next heat, revision chan
  let finalStatusCode,finalBody;await handleTournament(finalReq,{writeHead(s){finalStatusCode=s},end(v){finalBody=JSON.parse(v)}},"QA47");
  assert.equal(finalStatusCode,200);assert.deepEqual(finalBody.final,finalEvent);
  console.log("PASS P45-E finalized ceremony, event-only export, no pre-final or other-room results");
+
+// P48-C invitation authentication and replacement/cleanup.
+const {prepareExternalPractice,publishExternalInvitation,readExternalInvitation}=await import("./apps/server/dist/network/socket/nangmanAdmin.js");
+const handoffParent={code:"QX48",players:new Map([["one",{id:"one",name:"One",connected:true,deviceId:"device-one",reconnectToken:"private-one"}],["two",{id:"two",name:"Two",connected:true,deviceId:"device-two",reconnectToken:"private-two"}]])};
+const handoffLookup=code=>code===handoffParent.code?handoffParent:undefined;
+assert.equal(prepareExternalPractice(handoffParent,"boxing","1",handoffLookup),undefined);
+const access=prepareExternalPractice(handoffParent,"boxing","2",handoffLookup);assert.ok(access);
+let open=true;const clear=publishExternalInvitation(access,"/boxing/controller.html?parent=QX48#test",()=>open);
+assert.equal(readExternalInvitation("QX48","device-one","private-two"),null);
+assert.equal(readExternalInvitation("QX48","other","private-one"),null);
+assert.equal(readExternalInvitation("QX48","device-one","private-one").game,"boxing");
+open=false;assert.equal(readExternalInvitation("QX48","device-one","private-one"),null);open=true;clear();assert.equal(readExternalInvitation("QX48","device-two","private-two"),null);
+console.log("PASS authenticated existing-lobby game invitation, foreign device/token denial and cleanup");

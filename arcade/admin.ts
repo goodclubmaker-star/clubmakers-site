@@ -124,6 +124,7 @@ function tournamentJson(res:ServerResponse,status:number,value:unknown){
 }
 export async function handleTournament(req:IncomingMessage,res:ServerResponse,code:string):Promise<void>{
   const fail=(status:number,error:string)=>tournamentJson(res,status,{error});
+  if(new URL(req.url??"/",browserOrigin).searchParams.get("handoff")==="1"){await handleExternalInvitation(req,res,code);return}
   if(!isAdmin(req.headers.cookie)||!allowBrowserOrigin(req.headers.origin)){fail(403,"관리자 로그인이 필요합니다.");return}
   if(!/^[A-Z0-9]{4}$/.test(code)){fail(400,"게임방 코드를 확인하세요.");return}
   pruneTournaments(Date.now());pruneAgendas(Date.now());
@@ -254,6 +255,38 @@ export function externalPlayerSlot(h:ExternalHeat,device:unknown,token:unknown):
 export function commitExternalHeat(h:ExternalHeat,ranking:number[]):boolean{
  if(!externalHeatCurrent(h)||ranking.length!==h.match.players.length||new Set(ranking).size!==ranking.length||!ranking.every(i=>Number.isInteger(i)&&i>=0&&i<h.match.players.length))return false;
  applyRanking(h.tournament,h.stage,h.match,ranking.map(i=>h.match.players[i].id));return true;
+}
+
+// P48-C: authenticated invitations scoped to existing lobby identities.
+export type ExternalAccess={parent:RoomRecord;ids:string[];game:ExternalGame;valid:()=>boolean};
+export function prepareExternalPractice(parent:RoomRecord|undefined,game:ExternalGame,expected:unknown,lookup:(code:string)=>RoomRecord|undefined):ExternalAccess|undefined{
+ if(!parent||typeof expected!=="string"||!/^([1-4])$/.test(expected))return;
+ const ids=[...parent.players.values()].filter(p=>p.connected&&p.deviceId&&p.reconnectToken).map(p=>p.id);
+ if(ids.length!==Number(expected)||ids.length>(game==="boxing"?2:4)||parent.currentRound&&["round_intro","countdown","playing"].includes(parent.currentRound.phase))return;
+ return {parent,ids,game,valid:()=>lookup(parent.code)===parent&&ids.every(id=>parent.players.has(id))};
+}
+export function accessForHeat(h:ExternalHeat,lookup:(code:string)=>RoomRecord|undefined):ExternalAccess{
+ return {parent:h.parent,ids:h.match.players.map(p=>p.id),game:h.game,valid:()=>lookup(h.parent.code)===h.parent&&externalHeatCurrent(h)};
+}
+export function accessSlot(access:ExternalAccess,device:unknown,token:unknown){
+ if(!access.valid()||typeof device!=="string"||typeof token!=="string"||!token||token.length>512)return -1;
+ return access.ids.findIndex(id=>{const p=access.parent.players.get(id);return !!p&&p.deviceId===device&&same(p.reconnectToken,token)});
+}
+type Invitation={access:ExternalAccess;url:string;open:()=>boolean};
+const invitations=new Map<string,Invitation>();
+export function publishExternalInvitation(access:ExternalAccess,url:string,open:()=>boolean){
+ const entry={access,url,open},code=access.parent.code;invitations.set(code,entry);
+ return ()=>{if(invitations.get(code)===entry)invitations.delete(code)};
+}
+export function readExternalInvitation(code:string,device:unknown,token:unknown){
+ const entry=invitations.get(code);if(!entry)return null;
+ if(!entry.access.valid()||!entry.open()){if(!entry.access.valid())invitations.delete(code);return null}
+ return accessSlot(entry.access,device,token)>=0?{url:entry.url,game:entry.access.game}:null;
+}
+async function handleExternalInvitation(req:IncomingMessage,res:ServerResponse,code:string){
+ if(req.method!=="POST"||req.headers.origin!==browserOrigin||!String(req.headers["content-type"]).startsWith("application/json")||!/^[A-Z0-9]{4}$/.test(code)){tournamentJson(res,403,{invitation:null});return}
+ let body="";for await(const chunk of req){body+=String(chunk);if(Buffer.byteLength(body)>2048){tournamentJson(res,413,{invitation:null});return}}
+ try{const input=JSON.parse(body);tournamentJson(res,200,{invitation:readExternalInvitation(code,input?.deviceId,input?.reconnectToken)})}catch{tournamentJson(res,400,{invitation:null})}
 }
 
 // P27: event history remains independent of the original engine's scoreboard.

@@ -3,11 +3,11 @@ import {randomBytes} from "node:crypto";
 import {createRequire} from "node:module";
 import type {Server as HttpServer,IncomingMessage} from "node:http";
 import type {Duplex} from "node:stream";
-import {isAdmin,allowAdmission,prepareExternalHeat,externalHeatCurrent,externalPlayerSlot,commitExternalHeat,type ExternalHeat} from "./nangmanAdmin.js";
+import {isAdmin,allowAdmission,prepareExternalHeat,externalHeatCurrent,commitExternalHeat,prepareExternalPractice,accessForHeat,accessSlot,publishExternalInvitation,type ExternalAccess,type ExternalHeat} from "./nangmanAdmin.js";
 import type {RoomRecord} from "../../rooms/roomStore.js";
 type Peer={readyState:number;bufferedAmount:number;send(s:string):void;close(code?:number):void;terminate():void;ping():void;on(event:string,fn:(...args:any[])=>void):void};
 type Pad={pid:string;name:string;ws:Peer;slot?:number};
-type Room={key:string;tv:Peer;pads:Map<string,Pad>;locked:boolean;heat?:ExternalHeat;interrupted:boolean;pitches:number;timer:ReturnType<typeof setTimeout>};
+type Room={key:string;tv:Peer;pads:Map<string,Pad>;locked:boolean;heat?:ExternalHeat;access?:ExternalAccess;unpublish?:()=>void;interrupted:boolean;pitches:number;timer:ReturnType<typeof setTimeout>};
 const require=createRequire(import.meta.url);
 const {WebSocketServer}=require("ws") as {WebSocketServer:new (options:Record<string,unknown>)=>{handleUpgrade(req:IncomingMessage,socket:Duplex,head:Buffer,cb:(ws:Peer)=>void):void}};
 const finite=(v:unknown):v is number=>typeof v==="number"&&Number.isFinite(v);
@@ -32,7 +32,7 @@ export function installDerbyRelay(server:HttpServer,controllerOrigin:string,look
  const live=new Map<Peer,boolean>();
  const send=(ws:Peer,msg:unknown)=>{if(ws.readyState===1&&ws.bufferedAmount<65536)try{ws.send(JSON.stringify(msg))}catch{}};
  const close=(r:Room)=>{
-  if(rooms.get(r.key)!==r)return;rooms.delete(r.key);clearTimeout(r.timer);
+  if(rooms.get(r.key)!==r)return;rooms.delete(r.key);r.unpublish?.();clearTimeout(r.timer);
   for(const p of r.pads.values()){send(p.ws,{type:"bye",reason:"host-ended"});p.ws.close(1000)}r.pads.clear();r.tv.close(1000);
  };
  const beat=setInterval(()=>{for(const [ws,ok] of live){if(!ok){ws.terminate();live.delete(ws)}else{live.set(ws,false);try{ws.ping()}catch{ws.terminate()}}}},15000);beat.unref();
@@ -44,8 +44,9 @@ export function installDerbyRelay(server:HttpServer,controllerOrigin:string,look
   if(req.headers.origin!==origin||!allowAdmission(req.socket.remoteAddress??"unknown"))return deny();
   const r=rooms.get(key),parent=url.searchParams.get("parent");
   const heat=role==="tv"&&parent?prepareExternalHeat(lookup(parent),Object.fromEntries(url.searchParams),"derby"):undefined;
+  const practice=url.searchParams.get("practiceParent"),access=heat?accessForHeat(heat,lookup):role==="tv"&&practice?prepareExternalPractice(lookup(practice),"derby",url.searchParams.get("expected"),lookup):undefined;
   const current=(h:ExternalHeat)=>lookup(h.parent.code)===h.parent&&externalHeatCurrent(h);
-  if(role==="tv"){if(!isAdmin(req.headers.cookie)||rooms.size>=4||parent&&!heat)return deny()}
+  if(role==="tv"){if(!isAdmin(req.headers.cookie)||rooms.size>=4||parent&&!heat||practice&&!access)return deny()}
   else if(role==="pad"){if(!r||r.locked||r.pads.size>=4||!/^[-a-zA-Z0-9]{6,40}$/.test(pid)||r.pads.has(pid))return deny()}
   else return deny();
   wss.handleUpgrade(req,socket,head,(ws)=>{
@@ -54,15 +55,16 @@ export function installDerbyRelay(server:HttpServer,controllerOrigin:string,look
    const parse=(raw:unknown)=>{try{return JSON.parse(String(raw))}catch{return null}};
    if(role==="tv"){
     const key=randomBytes(24).toString("hex");
-    const room:Room={key,tv:ws,pads:new Map(),locked:false,heat,interrupted:false,pitches:0,timer:setTimeout(()=>close(room),2*60*60*1000)};room.timer.unref();rooms.set(key,room);
-    const joinUrl=origin+"/derby/controller.html"+(heat?"?parent="+heat.parent.code:"")+"#"+key;
+    const room:Room={key,tv:ws,pads:new Map(),locked:false,heat,access,interrupted:false,pitches:0,timer:setTimeout(()=>close(room),2*60*60*1000)};room.timer.unref();rooms.set(key,room);
+    const joinUrl=origin+"/derby/controller.html"+(access?"?parent="+access.parent.code:"")+"#"+key;
+    if(access)room.unpublish=publishExternalInvitation(access,joinUrl,()=>rooms.get(key)===room&&!room.locked);
     send(ws,{type:"hello",joinUrl,padUrl:joinUrl,caUrl:null,ips:[],dev:false,pads:[]});
     ws.on("message",(raw:unknown,binary:boolean)=>{
      if(binary||!take()||rooms.get(key)!==room||!isAdmin(req.headers.cookie))return;
      const m=parse(raw);if(!m||typeof m!=="object")return;
      if(m.type==="ping"&&finite(m.t)){send(ws,{type:"pong",t:m.t,st:Date.now()});return}
-     if(m.type==="arcade-start"&&room.heat){
-      if(room.locked||!current(room.heat)||room.pads.size!==room.heat.match.players.length||![5,10,15].includes(m.pitches))return;
+     if(m.type==="arcade-start"&&room.access){
+      if(room.locked||!room.access.valid()||room.pads.size!==room.access.ids.length||![5,10,15].includes(m.pitches))return;
       room.locked=true;room.pitches=m.pitches;room.interrupted=false;return;
      }
      if(m.type==="arcade-result"&&room.heat){
@@ -81,7 +83,7 @@ export function installDerbyRelay(server:HttpServer,controllerOrigin:string,look
      }
      if(m.type!=="to-pad"||!m.msg||typeof m.msg!=="object")return;
      const p=m.msg;if(!["welcome","full","mode","fx","score"].includes(p.type))return;
-     if(p.type==="mode"&&p.mode==="bat"&&!room.heat)room.locked=true;
+     if(p.type==="mode"&&p.mode==="bat"&&!room.access)room.locked=true;
      if(m.pid==="*"){for(const pad of room.pads.values())send(pad.ws,p)}else if(typeof m.pid==="string"){const pad=room.pads.get(m.pid);if(pad)send(pad.ws,p)}
     });
     ws.on("close",()=>close(room));
@@ -90,25 +92,25 @@ export function installDerbyRelay(server:HttpServer,controllerOrigin:string,look
     let pad:Pad|undefined;
     const admit=(slot?:number)=>{
      if(rooms.get(key)!==r||r.locked||r.pads.has(pid)||r.pads.size>=4)return false;
-     const member=slot===undefined?undefined:r.heat?.parent.players.get(r.heat.match.players[slot].id);
+     const member=slot===undefined?undefined:r.access?.parent.players.get(r.access.ids[slot]);
      pad={pid,name:member?name(member.name):name(url.searchParams.get("name")),ws,slot};r.pads.set(pid,pad);
      send(r.tv,{type:"pad-join",pid,name:pad.name,transport:"ws"});send(ws,{type:"link",transport:"ws",st:Date.now()});return true;
     };
-    if(!r.heat&&!admit()){ws.close(1008);return}
+    if(!r.access&&!admit()){ws.close(1008);return}
     const authTimer=setTimeout(()=>{if(!pad)ws.close(1008)},3000);authTimer.unref();
     ws.on("message",(raw:unknown,binary:boolean)=>{
      if(binary||!take()||rooms.get(key)!==r)return;
      const m=parse(raw);if(!m||typeof m!=="object")return;
      if(!pad){
-      const h=r.heat;if(!h||m.type!=="arcade-auth"||!current(h)){ws.close(1008);return}
-      const slot=externalPlayerSlot(h,m.deviceId,m.reconnectToken);
+      const h=r.access;if(!h||m.type!=="arcade-auth"||!h.valid()){ws.close(1008);return}
+      const slot=accessSlot(h,m.deviceId,m.reconnectToken);
       if(slot<0||[...r.pads.values()].some(p=>p.slot===slot)||!admit(slot)){ws.close(1008);return}
       clearTimeout(authTimer);return;
      }
      if(r.pads.get(pid)!==pad)return;
      if(m.type==="ping"&&finite(m.t)){send(ws,{type:"pong",t:m.t,st:Date.now()});return}
      const msg=sanitizeDerbyPad(m);if(!msg)return;
-     if(msg.type==="hello"||msg.type==="prefs"){if(r.heat)msg.name=pad.name;else pad.name=String(msg.name)}
+     if(msg.type==="hello"||msg.type==="prefs"){if(r.access)msg.name=pad.name;else pad.name=String(msg.name)}
      send(r.tv,{type:"pad",pid,rt:Date.now(),msg});
     });
     ws.on("close",()=>{clearTimeout(authTimer);if(!pad||r.pads.get(pid)!==pad)return;r.pads.delete(pid);if(r.locked)r.interrupted=true;send(r.tv,{type:"pad-leave",pid})});

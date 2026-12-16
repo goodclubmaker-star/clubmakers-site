@@ -37,10 +37,10 @@ if(returnRoom&&/^[A-Z0-9]{4}$/.test(returnRoom))dock.querySelector<HTMLAnchorEle
 document.body.append(dock);
 const status=dock.querySelector<HTMLElement>('#box-status')!,start=dock.querySelector<HTMLButtonElement>('#box-start')!,image=dock.querySelector<HTMLImageElement>('#box-qr')!,join=dock.querySelector<HTMLAnchorElement>('#box-join')!,mute=dock.querySelector<HTMLButtonElement>('#box-mute')!,mode=dock.querySelector<HTMLAnchorElement>('#box-mode')!;
 const duration=dock.querySelector<HTMLSelectElement>('#box-duration')!,rounds=dock.querySelector<HTMLSelectElement>('#box-rounds')!;
-if(bound)mode.style.display='none';
+if(bound||params.has("practiceParent"))mode.style.display='none';
 const syncTiming=()=>link.configureArcadeTiming(Number(duration.value)*1000,Number(rounds.value));
 duration.onchange=rounds.onchange=()=>{syncTiming()};syncTiming();
-const socket=io('/nangman-boxing',{transports:['websocket'],reconnection:false,auth:{role:'host',mode:versus?'versus':'ai',heat:bound?Object.fromEntries(params):undefined}});
+const socket=io('/nangman-boxing',{transports:['websocket'],reconnection:false,auth:{role:'host',mode:versus?'versus':'ai',heat:bound?Object.fromEntries(params):undefined,practiceParent:params.get("practiceParent")??undefined}});
 let paired=0,starting=false,started=false,ended=false,phase='lobby';
 const releaseAll=()=>inputs.forEach(input=>{input.canPunch=false;input.releaseRemote()});
 releaseAll();
@@ -94,11 +94,11 @@ function abort(){
  if((starting||started)&&!ended&&phase!=='ended'){ended=true;starting=false;link.abortTrial();socket.emit('end');status.textContent='경기 중단 · 페이지를 다시 열어 주세요.';mode.hidden=false}
  start.disabled=true;
 }
-socket.on('pairing',(p:{url:string;qr:string|null})=>{join.href=p.url;join.hidden=false;if(p.qr){image.src=p.qr;image.hidden=false}status.textContent='QR로 휴대폰 '+total+'대 연결'});
+socket.on('pairing',(p:{url:string;qr:string|null})=>{join.href=p.url;join.hidden=false;if(p.qr){image.src=p.qr;image.hidden=false}status.textContent=(bound||params.has('practiceParent')?'기존 휴대폰의 참가 버튼을 누르세요 · ':'QR로 휴대폰 ')+total+'대 연결'});
 socket.on('phone',(n:number)=>{paired=n;if(n<total&&(starting||started)){abort();return}if(ended)return;start.disabled=n!==total||starting||started;status.textContent=n===total?'참가 완료 · 경기 시작':'참가 '+n+' / '+total+'명'});
 socket.on('input',(p:{code:string;down:boolean;slot:number})=>{if(started&&!ended&&!document.hidden&&Number.isInteger(p.slot))inputs[p.slot]?.remoteKey(p.code,p.down)});
 socket.on('release',(p:{slot:number})=>{inputs[p.slot]?.releaseRemote()});
-socket.on('disconnect',()=>{abort();status.textContent='연결 종료 · 새 QR을 발급하세요.'});
+socket.on('disconnect',()=>{abort();status.textContent='연결 종료 · 기존 게임 메뉴에서 다시 열어 주세요.'});
 socket.on('connect_error',()=>{status.textContent='관리자 로그인 후 다시 접속하세요.'});
 start.onclick=()=>{
  if(paired!==total||started||starting||ended)return;
