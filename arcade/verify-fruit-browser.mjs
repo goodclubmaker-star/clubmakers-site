@@ -33,6 +33,16 @@ try{
  assert.ok(timing.remaining>=Math.max(0,Math.ceil((timing.deadline-timing.now)/1000))&&timing.remaining<=30,JSON.stringify(timing));
  console.log("PASS actual 30-second monotonic deadline; observed remaining",timing.remaining);
  assert.equal(await duration.isDisabled(),true);
+ // Real phone page touch input must reach the correct original engine slot.
+ await phone.locator("#fruit-touch-toggle").click();
+ const pad=phone.locator("#fruit-touch-pad");await pad.waitFor();
+ const rect=await pad.boundingBox();assert.ok(rect);
+ await phone.mouse.move(rect.x+rect.width*.2,rect.y+rect.height*.4);await phone.mouse.down();
+ await phone.mouse.move(rect.x+rect.width*.75,rect.y+rect.height*.6,{steps:8});
+ await host.waitForFunction(()=>{const p=window.__openwii.inputs.get(0)?.pointer;return p?.live&&p.pos.x>.65&&p.pos.y>.5},null,{timeout:10000});
+ await phone.mouse.up();
+ await host.waitForFunction(()=>!window.__openwii.inputs.get(0)?.pointer.live,null,{timeout:5000});
+ console.log("PASS actual WebKit touch drag moves original fruit blade and release stops it");
  await host.waitForFunction(()=>window.__openwii.game.fruits.length>0,null,{timeout:15000});
  await host.screenshot({path:artifacts+"/fruit-original-three-scene.png"});
  await phone.close();

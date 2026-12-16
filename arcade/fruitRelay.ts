@@ -12,6 +12,11 @@ const bounded=(v:unknown,min:number,max:number)=>finite(v)?Math.max(min,Math.min
 export function sanitizeFruitSample(value:unknown){
  if(!value||typeof value!=="object")return null;
  const s=value as Record<string,unknown>;
+ if(s.touch&&typeof s.touch==="object"){
+  const p=s.touch as Record<string,unknown>;
+  if(!finite(p.x)||!finite(p.y)||typeof p.active!=="boolean")return null;
+  return {touch:{x:bounded(p.x,0,1),y:bounded(p.y,0,1),active:p.active},t:bounded(s.t,0,1e12)};
+ }
  const q=s.quat;
  const quat=Array.isArray(q)&&q.length===4&&q.every(finite)&&Math.hypot(...q)>.5&&Math.hypot(...q)<1.5?q.map(n=>n/Math.hypot(...q)):undefined;
  if(!quat&&(!finite(s.alpha)||!finite(s.beta)||!finite(s.gamma)))return null;

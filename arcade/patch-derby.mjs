@@ -166,3 +166,7 @@ patch(flow,"            this.go(this.baseballResults(e.ranking));","            
 patch(root+"index.html",'</body>',`<script type="module">const p=new URLSearchParams(location.search),code=p.get("parent")||p.get("practiceParent")||p.get("returnRoom");if(code&&/^[A-Z0-9]{4}$/.test(code)){document.getElementById("nangman-derby-menu").href="/host?room="+code+"&menu=1"}</script></body>`);
 
 patch(root+"controller.html",'</body>',`<script type="module">const parent=new URLSearchParams(location.search).get("parent");if(parent&&/^[A-Z0-9]{4}$/.test(parent)){const a=document.createElement("a");a.id="na-return-lobby";a.href="/controller/#join?room="+parent+"&lang=en";a.textContent="기존 대기실로 돌아가기";a.style.cssText="position:fixed;bottom:10px;left:10px;z-index:10000;padding:12px 15px;border-radius:10px;background:#254b38;color:#fff5dc;border:1px solid #f5ce81;font:700 14px system-ui;text-decoration:none";document.body.append(a)}</script></body>`);
+
+patch(root+"src/pad/main.ts","'Join game'","'경기 참가 · 센서 허용'");
+patch(root+"src/pad/main.ts","'SWIPE TO SWING'","'터치 스윙'");
+patch(root+"src/pad/main.ts","'no motion sensor: swipe across here'","'센서 대신 화면을 빠르게 쓸어 스윙하세요'");
