@@ -91,3 +91,14 @@ showOverlay('<h1>과일 자르기</h1><p>QR로 최대 4명 입장 · 경기 시�
 // Replace the full-screen white bomb flash with a short bounded warm accent.
 patch(page,'@keyframes white-out { 0% { opacity: 1; } 100% { opacity: 0; } }','@keyframes white-out { 0% { opacity: .16; } 100% { opacity: 0; } }');
 console.log("P41 original fruit game staged; private scoped relay and host timed trial");
+
+// P46-C: bounded score-event callouts, original fruit physics and sounds unchanged.
+patch(game,"function handleEvent(e) {",`let fruitAccentTimer=0,fruitAccentAt=-Infinity;
+const fruitAccent=document.createElement('div');fruitAccent.id='fruit-accent';fruitAccent.hidden=true;fruitAccent.setAttribute('aria-hidden','true');fruitAccent.style.cssText="position:fixed;left:50%;top:22%;transform:translateX(-50%);max-width:85vw;box-sizing:border-box;text-align:center;z-index:9000;pointer-events:none;padding:12px 28px;border:2px solid #f5ce81;border-radius:12px;background:#101b28e8;color:#ffe3a1;font:900 clamp(22px,4vw,56px)/1.2 system-ui;text-shadow:0 2px 4px #000;box-shadow:0 6px 24px #0006;overflow-wrap:anywhere;top:24%;z-index:18";document.body.append(fruitAccent);
+function clearFruitAccent(){clearTimeout(fruitAccentTimer);fruitAccent.hidden=true;fruitAccentAt=-Infinity}
+function showFruitAccent(label){if(document.hidden||game.state.phase!=='playing'||performance.now()-fruitAccentAt<500)return;fruitAccentAt=performance.now();fruitAccent.textContent=label;fruitAccent.hidden=false;clearTimeout(fruitAccentTimer);fruitAccentTimer=setTimeout(()=>fruitAccent.hidden=true,750)}
+function handleEvent(e) {`);
+patch(game,"    if (e.critical) {","    if(e.critical||e.combo>=3)showFruitAccent('P'+(e.slot+1)+' · '+(e.critical?'정확한 절단!':'COMBO ×'+e.combo));\n    if (e.critical) {");
+patch(game,"    bombFlash();","    bombFlash();\n    showFruitAccent('폭탄 · 감점');");
+patch(game,"function finishRound(aborted){","function finishRound(aborted){\n clearFruitAccent();");
+patch(game,"  const duration=selectedDuration();","  clearFruitAccent();\n  const duration=selectedDuration();");

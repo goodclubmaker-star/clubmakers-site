@@ -42,9 +42,22 @@ const socket=io('/nangman-boxing',{transports:['websocket'],reconnection:false,a
 let paired=0,starting=false,started=false,ended=false,phase='lobby';
 const releaseAll=()=>inputs.forEach(input=>{input.canPunch=false;input.releaseRemote()});
 releaseAll();
+// Presentation only: use actual Match outcomes, not input gestures.
+const impact=document.createElement('div');impact.id='box-impact';impact.hidden=true;impact.setAttribute('aria-hidden','true');impact.style.cssText="position:fixed;left:50%;top:22%;transform:translateX(-50%);max-width:85vw;box-sizing:border-box;text-align:center;z-index:9000;pointer-events:none;padding:12px 28px;border:2px solid #f5ce81;border-radius:12px;background:#101b28e8;color:#ffe3a1;font:900 clamp(22px,4vw,56px)/1.2 system-ui;text-shadow:0 2px 4px #000;box-shadow:0 6px 24px #0006;overflow-wrap:anywhere;top:19%";document.body.append(impact);
+let impactTimer=0,lastImpact=-Infinity,impactPriority=0;
+function clearImpact(){clearTimeout(impactTimer);impact.hidden=true;impactPriority=0;lastImpact=-Infinity}
+function showImpact(label:string,priority:number){
+ if(document.hidden||!started||ended)return;
+ const now=performance.now();if(now-lastImpact<450&&priority<=impactPriority)return;
+ lastImpact=now;impactPriority=priority;clearTimeout(impactTimer);impact.textContent=label;impact.hidden=false;
+ impactTimer=window.setTimeout(()=>{impact.hidden=true;impactPriority=0},priority>=3?1100:650);
+}
 const punches=[0,0],onEvent=link.handlers.event;
 link.handlers.event=ev=>{
  onEvent(ev);
+ if(ev.e==='land'&&ev.outcome==='hit'&&ev.damage>0)showImpact((ev.attacker===0?'빨강':'파랑')+' · '+(ev.stagger?'강타!':'유효 타격'),ev.stagger?2:1);
+ if(ev.e==='knockdown')showImpact('DOWN! · '+(ev.slot===0?'빨강':'파랑'),3);
+ if(ev.e==='roundStart')showImpact('ROUND '+ev.round,3);
  if(ev.e==='throw'){dock.dataset['punchCount'+ev.slot]=String(++punches[ev.slot]);dock.dataset['lastPunch'+ev.slot]=ev.punch.type;if(ev.slot===0){dock.dataset.punchCount=String(punches[0]);dock.dataset.lastPunch=ev.punch.type}}
 };
 const state=link.handlers.state;
@@ -52,7 +65,7 @@ link.handlers.state=(s,r)=>{
  state(s,r);phase=s.phase;dock.dataset.phase=s.phase;dock.dataset.clockMs=String(s.clockMs);dock.dataset.round=String(s.round);
  inputs.forEach((input,i)=>{const f=s.fighters[i];input.gassed=f.gassed;input.canPunch=started&&!ended&&s.phase==='round'&&!s.paused&&f.status==='up'&&!f.exhausted});
  if(s.phase==='ended'&&!ended){
-  ended=true;releaseAll();const result=s.result;
+  ended=true;clearImpact();releaseAll();const result=s.result;
   const label=result?.winner===0?(versus?'빨강 승리!':'승리!'):result?.winner===1?(versus?'파랑 승리!':'AI 승리'):'무승부';
   status.textContent=label;mode.hidden=false;
   if(bound&&result&&result.winner!==null&&['ko','tko','decision'].includes(result.kind)){
@@ -75,7 +88,7 @@ inputs.forEach((input,i)=>{
  void input.startRemote();
 });
 function abort(){
- releaseAll();
+ clearImpact();releaseAll();
  if((starting||started)&&!ended&&phase!=='ended'){ended=true;starting=false;link.abortTrial();socket.emit('end');status.textContent='경기 중단 · 페이지를 다시 열어 주세요.';mode.hidden=false}
  start.disabled=true;
 }
