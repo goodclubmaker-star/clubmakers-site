@@ -258,7 +258,7 @@ export function commitExternalHeat(h:ExternalHeat,ranking:number[]):boolean{
 }
 
 // P48-C: authenticated invitations scoped to existing lobby identities.
-export type ExternalAccess={parent:RoomRecord;ids:string[];game:ExternalGame;valid:()=>boolean};
+export type ExternalAccess={parent:RoomRecord;ids:string[];game:ExternalGame|NativeHeatGame;valid:()=>boolean};
 export function prepareExternalPractice(parent:RoomRecord|undefined,game:ExternalGame,expected:unknown,lookup:(code:string)=>RoomRecord|undefined):ExternalAccess|undefined{
  if(!parent||typeof expected!=="string"||!/^([1-4])$/.test(expected))return;
  const ids=[...parent.players.values()].filter(p=>p.connected&&p.deviceId&&p.reconnectToken).map(p=>p.id);

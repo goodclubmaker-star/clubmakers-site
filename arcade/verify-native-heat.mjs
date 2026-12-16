@@ -208,3 +208,8 @@ assert.equal(readExternalInvitation("QX48","other","private-one"),null);
 assert.equal(readExternalInvitation("QX48","device-one","private-one").game,"boxing");
 open=false;assert.equal(readExternalInvitation("QX48","device-one","private-one"),null);open=true;clear();assert.equal(readExternalInvitation("QX48","device-two","private-two"),null);
 console.log("PASS authenticated existing-lobby game invitation, foreign device/token denial and cleanup");
+
+const nativeClear=publishExternalInvitation({...access,game:"air-hockey"},"/controller/?heatParent=QX48#join?room=QX49",()=>true);
+assert.equal(readExternalInvitation("QX48","device-one","private-one").game,"air-hockey");
+assert.equal(readExternalInvitation("QX48","device-two","private-one"),null);nativeClear();
+console.log("PASS native heat invitation uses existing parent credentials");
