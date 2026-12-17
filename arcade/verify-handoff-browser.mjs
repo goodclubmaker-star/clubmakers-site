@@ -24,10 +24,15 @@ try{
   await host.locator('[data-na-special="'+game+'"] [data-na-direct]').click();const tv=host;
   await tv.waitForURL(u=>u.searchParams.get("practiceParent")===code,{timeout:20000});
   assert.equal(ctx.pages().length,count);assert.notEqual(new URL(tv.url()).pathname,"/nangman-admin");
+  const qr=game==="boxing"?"#box-qr":game==="fruit"?"#fruit-qr":".join .qr";
+  if(game==="derby")await tv.locator(".join .qr").first().waitFor({state:"attached",timeout:20000});
+  else await tv.locator(qr).waitFor({state:"attached",timeout:20000});
+  assert.equal(await tv.locator(qr).first().isVisible(),false,game+" must not display a second QR for existing participants");
   for(const p of phones){await p.locator("[data-na-join-external]").waitFor({timeout:30000});await p.locator("[data-na-invitation]").filter({hasText:"QR 재촬영 없이"}).waitFor();await p.locator("[data-na-join-external]").click();await p.locator("#na-return-lobby").waitFor({timeout:30000});assert.equal(new URL(p.url()).searchParams.get("parent"),code)}
   if(game==="boxing"){await tv.locator("#box-start").waitFor();await tv.waitForFunction(()=>!document.querySelector("#box-start").disabled);assert.match(await tv.locator("#box-status").innerText(),/참가 완료/);await tv.locator("#box-start").click();await tv.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.phase==="round");await phones[0].locator('[data-key="KeyJ"]').tap();await tv.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.lastPunch0==="jab",null,{timeout:15000}).catch(async()=>{await tv.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.lastPunch1==="jab",null,{timeout:5000})})}
   if(game==="fruit"){await tv.waitForFunction(()=>window.__openwii?.link?.controllers===2,null,{timeout:30000});await tv.waitForFunction(()=>!document.querySelector("#fruit-start").disabled);await tv.locator("#fruit-duration").selectOption("30");await tv.locator("#fruit-start").click();await tv.waitForFunction(()=>window.__openwii?.game?.state?.phase==="playing",null,{timeout:15000})}
   if(game==="derby"){for(const p of phones)await p.locator(".join-btn").first().click();await tv.waitForFunction(()=>Array.from(document.querySelectorAll(".seat .nm")).some(x=>x.textContent==="Invite QA 0")&&Array.from(document.querySelectorAll(".seat .nm")).some(x=>x.textContent==="Invite QA 1"),null,{timeout:30000})}
+  assert.equal(await tv.locator(qr).first().isVisible(),false,game+" must keep the second QR hidden after pairing");
   const back=game==="boxing"?"#box-menu":game==="fruit"?"#fruit-menu":"#nangman-derby-menu";
   await tv.locator(back).click();await tv.waitForURL(u=>u.pathname==="/host"&&u.searchParams.get("room")===code);
   await host.locator('[data-na-special="'+game+'"]').waitFor({timeout:20000});

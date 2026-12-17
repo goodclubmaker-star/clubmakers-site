@@ -12,6 +12,8 @@ let s=readFileSync(link,"utf8");const a=s.indexOf("  private startHTTP() {"),b=s
 if(a<0||b<=a)throw Error("Derby HTTP fallback anchor");
 s=s.slice(0,a)+"  private startHTTP() { this.setStatus('offline'); this.transport='none'; }\n\n"+s.slice(b);writeFileSync(link,s);
 const join=root+"src/tv/ui/join.ts";
+patch(join,"h('div', { class: 'qr' }, this.qr, ...corners),","h('div', { class: 'qr', style: new URLSearchParams(location.search).has('parent')||new URLSearchParams(location.search).has('practiceParent')?'display:none':'' }, this.qr, ...corners),");
+patch(join,"h('h3', null, 'Scan to play')","h('h3', null, new URLSearchParams(location.search).has('parent')||new URLSearchParams(location.search).has('practiceParent')?'기존 참가자 연결':'QR로 참가')");
 patch(join,"if (this.link.cloud) {","if (this.link.cloud || u.startsWith(location.origin+'/derby/')) {");
 patch(join,"this.url.replaceChildren('No camera? Go to ', h('b', null, `${location.host}/c`), ' · code ', h('b', null, this.link.room ?? ''));","this.url.replaceChildren(new URLSearchParams(location.search).has('parent')||new URLSearchParams(location.search).has('practiceParent')?'기존 휴대폰의 경기 참가 버튼을 누르세요.':'QR로 최대 4명 참가 · 안전거리를 유지하세요.');");
 const flow=root+"src/tv/flow.ts";
@@ -61,6 +63,7 @@ patch(shellPath,oldLinks+'</div>','</div><section class="na-special-games" data-
 patch(shellPath,'  root.addEventListener("click", (event) => {',`  root.addEventListener("click", (event) => {
     const direct=(event.target as HTMLElement).closest<HTMLAnchorElement>("[data-na-direct]");
     const room=client.getState().room;
+    if(direct&&(!room||!client.getState().connected)){event.preventDefault();alert("기존 대기실 연결을 먼저 확인하세요. 이미 참가했다면 새 QR을 스캔하지 말고 연결 복구를 기다리세요.");return;}
     if(direct&&room){
       const game=direct.dataset.naDirect??"";
       if(game==="flatterfluff"||game==="chaos-kommando"){
@@ -170,3 +173,5 @@ patch(root+"controller.html",'</body>',`<script type="module">const parent=new U
 patch(root+"src/pad/main.ts","'Join game'","'경기 참가 · 센서 허용'");
 patch(root+"src/pad/main.ts","'SWIPE TO SWING'","'터치 스윙'");
 patch(root+"src/pad/main.ts","'no motion sensor: swipe across here'","'센서 대신 화면을 빠르게 쓸어 스윙하세요'");
+// P50-A: public release marker for comparing the deployed server with tested CI.
+patch(http,'writeJson(response, 200, { status: "ok", port: env.port });','writeJson(response, 200, { status: "ok", port: env.port, release: "P50-A", revision: /^[0-9a-f]{7,40}$/.test(process.env.RENDER_GIT_COMMIT??"") ? process.env.RENDER_GIT_COMMIT?.slice(0,12) : null });');

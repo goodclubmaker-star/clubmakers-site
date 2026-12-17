@@ -94,7 +94,7 @@ function abort(){
  if((starting||started)&&!ended&&phase!=='ended'){ended=true;starting=false;link.abortTrial();socket.emit('end');status.textContent='경기 중단 · 페이지를 다시 열어 주세요.';mode.hidden=false}
  start.disabled=true;
 }
-socket.on('pairing',(p:{url:string;qr:string|null})=>{join.href=p.url;join.hidden=false;if(p.qr){image.src=p.qr;image.hidden=false}status.textContent=(bound||params.has('practiceParent')?'기존 휴대폰의 참가 버튼을 누르세요 · ':'QR로 휴대폰 ')+total+'대 연결'});
+socket.on('pairing',(p:{url:string;qr:string|null})=>{join.href=p.url;join.hidden=bound||params.has('practiceParent');if(p.qr&&!join.hidden){image.src=p.qr;image.hidden=false}status.textContent=(bound||params.has('practiceParent')?'기존 휴대폰의 참가 버튼을 누르세요 · ':'QR로 휴대폰 ')+total+'대 연결'});
 socket.on('phone',(n:number)=>{paired=n;if(n<total&&(starting||started)){abort();return}if(ended)return;start.disabled=n!==total||starting||started;status.textContent=n===total?'참가 완료 · 경기 시작':'참가 '+n+' / '+total+'명'});
 socket.on('input',(p:{code:string;down:boolean;slot:number})=>{if(started&&!ended&&!document.hidden&&Number.isInteger(p.slot))inputs[p.slot]?.remoteKey(p.code,p.down)});
 socket.on('release',(p:{slot:number})=>{inputs[p.slot]?.releaseRemote()});
