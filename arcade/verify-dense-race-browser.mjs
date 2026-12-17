@@ -1,4 +1,4 @@
-// Actual hosted TV view with 10 then 15 independently connected socket players.
+// Actual hosted TV view with 10, 12, then 15 independently connected socket players.
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
@@ -29,7 +29,7 @@ try{
  await host.goto(base+"/host?room="+roomCode);
  await host.locator(".opl-room-code").waitFor();
  const players=[];
- for(const total of [10,15]){
+ for(const total of [10,12,15]){
   while(players.length<total){
    const s=await connect();
    const join=await ack(s,"room:join",{roomCode,playerName:"참가자 "+(players.length+1),deviceId:randomUUID()});
@@ -85,7 +85,7 @@ try{
    assert.equal(await view.locator(".tr-count").filter({hasText:"11 / 50"}).count(),15);
    console.log("PASS dense framebuffer budget and live 3D/2D switch retains all 15 scores");
   }
-  if(total===10)assert.ok((await ack(admin,"round:abort",{roomCode})).ok);
+  if(total<15)assert.ok((await ack(admin,"round:abort",{roomCode})).ok);
  }
  // Browser Back must stop the current game without changing the QR or player identities.
  await host.waitForFunction(()=>history.state?.nangmanGameMenu===true);
