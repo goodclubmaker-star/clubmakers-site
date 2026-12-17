@@ -24,7 +24,27 @@ try{
  await duration.selectOption("90");assert.equal(await host.locator("#fruit-start").textContent(),"90초 경기 시작");
  await duration.selectOption("30");assert.equal(await host.locator("#fruit-start").textContent(),"30초 경기 시작");
  await host.screenshot({path:artifacts+"/fruit-lobby-qr.png"});
+ // Reuse real engine geometry over repeated bombs and cut halves instead of allocating per spawn.
+ const resources=await host.evaluate(()=>{
+  const {game,meshes,syncScene,pruneMeshes}=window.__openwii;
+  const bombGeo=new Set(),bombMat=new Set(),halfGeo=new Set();
+  for(let i=0;i<24;i++){
+   const now=performance.now();game.spawn(true,now);syncScene(now);
+   meshes.get(game.fruits.at(-1).id).traverse(o=>{if(o.geometry)bombGeo.add(o.geometry);if(o.material)bombMat.add(o.material)});
+   game.fruits.length=0;pruneMeshes();
+   game.spawn(false,now);game.slice(game.fruits.at(-1),0,now);game.fruits.length=0;syncScene(now);
+   for(const half of game.halves)meshes.get(half.id).traverse(o=>{if(o.geometry)halfGeo.add(o.geometry)});
+   game.halves.length=0;game.particles.length=0;pruneMeshes();
+  }
+  return {bombGeo:bombGeo.size,bombMat:bombMat.size,halfGeo:halfGeo.size,leftover:meshes.size};
+ });
+ assert.deepEqual(resources,{bombGeo:3,bombMat:3,halfGeo:2,leftover:0});
+ console.log("PASS 24 bomb and cut-fruit cycles share geometry/materials and remove transient meshes");
+ await host.evaluate(()=>window.__openwii.renderer.setPixelRatio(.5));
  await host.locator("#fruit-start").click();await host.waitForFunction(()=>window.__openwii.game.state.phase==="playing",null,{timeout:15000});
+ assert.equal(await host.evaluate(()=>window.__openwii.renderer.getPixelRatio()),await host.evaluate(()=>Math.min(devicePixelRatio||1,2)));
+ assert.equal(await host.locator("#game").getAttribute("data-na-graphics-reset"),"1");
+ console.log("PASS fruit original render scale restored on actual round start");
  await host.waitForFunction(()=>{const s=document.querySelector("#fruit-clock")?.textContent??"";return /^\d+초$/.test(s)},null,{timeout:5000});
  // Inspect the actual monotonic deadline, not the time lost to headless GPU scheduling.
  const timing=await host.locator("#fruit-clock").evaluate(n=>({duration:Number(n.dataset.durationMs),start:Number(n.dataset.startedAtMs),deadline:Number(n.dataset.deadlineMs),now:performance.now(),remaining:Number(n.textContent.replace("초",""))}));

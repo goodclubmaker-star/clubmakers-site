@@ -79,6 +79,17 @@ try{
   for(const name of names)assert.equal(labels.filter(label=>label.startsWith(name)).length,1);
   assert.equal(heatSessions.every(s=>s.roomCode===heat),true);
   assert.equal(await third.locator("[data-na-join-external]").count(),0,"waiting player cannot see heat invitation");
+  if(game==="air-hockey"||game==="drift-racer"){
+   for(const tab of tabs)await tab.getByRole("button",{name:"준비 완료",exact:true}).click({timeout:15000});
+   await tv.waitForFunction(()=>document.querySelectorAll(".opl-badge-ready").length===2);
+   await tv.locator('[data-action="start-round"]').click({timeout:15000});
+   const gfx=tv.locator('canvas[data-na-graphics-game="'+game+'"]');
+   await gfx.waitFor({state:"visible",timeout:30000});
+   assert.ok(Number(await gfx.getAttribute("data-na-graphics-reset"))>=1);
+   assert.equal(Number(await gfx.getAttribute("data-na-render-scale")),await tv.evaluate(cap=>Math.min(devicePixelRatio||1,cap),game==="air-hockey"?1.5:2));
+   console.log("PASS "+game+" real renderer restores baseline on native round start");
+   tv.once("dialog",d=>d.accept());
+  }
   for(const tab of tabs)await tab.close();
   await tv.locator("#na-stay-menu").click();
   await host.waitForURL(u=>u.pathname==="/host"&&u.searchParams.get("room")===code);

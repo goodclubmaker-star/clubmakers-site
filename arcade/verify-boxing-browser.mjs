@@ -17,6 +17,11 @@ try{
  await phone.waitForFunction(()=>!document.querySelector('[data-key="KeyJ"]').disabled);
  await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.phase==="round");
  assert.equal(await host.locator("#box-duration").isDisabled(),true);assert.equal(await host.locator("#box-rounds").isDisabled(),true);
+ const gfx=host.locator('canvas[data-na-graphics-game="boxing"]');
+ await gfx.waitFor({timeout:10000});
+ assert.equal(await gfx.getAttribute("data-na-graphics-reset"),"1");
+ assert.equal(Number(await gfx.getAttribute("data-na-render-scale")),await host.evaluate(()=>Math.min(devicePixelRatio||1,1.75)));
+ console.log("PASS boxing original render scale restored exactly once before first round");
  const clock=await host.locator("#box-status").evaluate(n=>Number(n.parentElement.dataset.clockMs));assert.ok(clock>25000&&clock<=30000);
  await phone.locator('[data-key="KeyJ"]').tap();
  await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.lastPunch==="jab",{},{timeout:10000});
