@@ -138,7 +138,8 @@ jobs:
           docker rm -f nangman-checkpoint
           start
           node verify-checkpoint.mjs restore
-      - name: Measure 15-player load on Standard-like CPU and memory limits
+      - name: Measure 15-player load and rehearse 10-to-12 players on Standard-like limits
+        if: ${{ !cancelled() && steps.browser_dependencies.outcome == 'success' }}
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/arcade-qa-artifacts"
@@ -197,7 +198,7 @@ jobs:
           export NANGMAN_ADMIN_SECRET=$(docker exec nangman-ci printenv NANGMAN_ADMIN_SECRET)
           echo "::add-mask::$NANGMAN_ADMIN_SECRET"
           QA_ARTIFACTS="$GITHUB_WORKSPACE/arcade-qa-artifacts" node verify-action-browser.mjs
-      - name: Verify 10 and 15-player ladder display and ranked tournament
+      - name: Verify 10, 12 and 15-player ladder display and ranked tournament
         if: ${{ !cancelled() && steps.browser_dependencies.outcome == 'success' }}
         run: |
           cp arcade/verify-dense-race-browser.mjs "$RUNNER_TEMP/nangman-browser/"
