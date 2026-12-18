@@ -52,7 +52,7 @@ patch(hold,'      <svg aria-hidden="true" width="40" height="30"','      <svg ar
 patch(hold,'        minHeight: "clamp(102px, 29svh, 236px)",','        minHeight: "clamp(108px, 24svh, 218px)",');
 patch(hold,'    setActive(true);\n    onHoldChange(true);','    setActive(true);\n    onHoldChange(true);\n    if(typeof navigator.vibrate==="function"){try{navigator.vibrate(16)}catch{}}');
 patch(choice,'            aria-label={choice.ariaLabel}','            aria-label={choice.ariaLabel}\n            data-na-control="choice"');
-patch(choice,'              minHeight: model.gridColumns ? 58 : undefined,','              minHeight: model.gridColumns ? 58 : 60,');
+patch(choice,'              minHeight: model.gridColumns ? 58 : undefined,','              minHeight: model.gridColumns === 5 ? 44 : model.gridColumns ? 58 : 60,');
 patch(tap,'      <BigButton','      <div className="na-progress-readout" aria-hidden="true"><strong>{progressPercent}%</strong><span>{model.progress.current} / {model.progress.max}</span></div>\n      <BigButton');
 // A visible recenter button releases held steering first; no command is emitted by calibration itself.
 patch(motionFile,' const cleanup=useRef<()=>void>(()=>{});',' const cleanup=useRef<()=>void>(()=>{});\n const recenter=useRef<()=>void>(()=>{});');

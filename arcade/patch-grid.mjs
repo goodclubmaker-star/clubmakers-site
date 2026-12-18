@@ -6,6 +6,6 @@ patch(root+"models.ts","export interface ChoiceLayoutModel {\n","export interfac
 patch(root+"ChoiceLayout.tsx",'<div style={{ display: "grid", gap: 10 }}>','<div style={{ display: "grid", gap: 10, gridTemplateColumns: model.gridColumns ? "repeat("+model.gridColumns+", minmax(0, 1fr))" : undefined }}>');
 patch(root+"ChoiceLayout.tsx","            onClick={choice.onSelect}","            aria-label={choice.ariaLabel}\n            onClick={choice.onSelect}");
 patch(root+"ChoiceLayout.tsx",'              background: "color-mix(in srgb, var(--surface) 68%, transparent)",','              background: choice.backgroundColor ?? "color-mix(in srgb, var(--surface) 68%, transparent)",');
-patch(root+"ChoiceLayout.tsx",'              textAlign: "left",','              textAlign: model.gridColumns ? "center" : "left",\n              minHeight: model.gridColumns === 5 ? 44 : model.gridColumns ? 58 : undefined,\n              touchAction: "manipulation",');
+patch(root+"ChoiceLayout.tsx",'              textAlign: "left",','              textAlign: model.gridColumns ? "center" : "left",\n              minHeight: model.gridColumns ? 58 : undefined,\n              touchAction: "manipulation",');
 patch(root+"ChoiceLayout.tsx",'              padding: "12px 14px",','              padding: model.gridColumns ? "8px 2px" : "12px 14px",');
 patch(root+"ChoiceLayout.tsx",'              opacity: model.disabled || choice.disabled ? 0.55 : 1','              opacity: model.gridColumns ? (choice.disabled ? 0.25 : 1) : model.disabled || choice.disabled ? 0.55 : 1');
