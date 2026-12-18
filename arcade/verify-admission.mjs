@@ -256,7 +256,37 @@ try {
     const completed=await done;assert.equal(completed.players.length,15);
     await verifyMenu(id,completed);console.log("PASS 15-player arcade action round",id);
   }
+  {
+    const id="nangman-bingo",selected=state(r=>r.selectedGameId===id);
+    host.emit("game:select",{roomCode,gameId:id});const roster=await selected;
+    const before=new Map(roster.players.map(p=>[p.id,p.score]));
+    clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
+    await sleep(300);
+    const privateBoards=clients.map(s=>new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>{s.off("game:state",h);reject(Error("bingo card timeout"))},25000);
+      function h(p){if(p.game?.gameId===id&&p.game.phase==="playing"){clearTimeout(timeout);s.off("game:state",h);resolve(p.game.state)}}
+      s.on("game:state",h);
+    }));
+    const playing=watchGame(id,g=>g.phase==="playing"),final=watchGame(id,g=>g.phase==="locked"||g.phase==="result",200000);
+    const done=state(r=>r.selectedGameId===id&&r.currentRound?.phase==="finished",200000);
+    host.emit("round:start",{roomCode});
+    const publicView=await playing,boards=await Promise.all(privateBoards);
+    assert.equal(publicView.card,undefined);assert.equal(publicView.deck,undefined);
+    assert.ok(publicView.entries.every(e=>e.card===undefined));
+    assert.ok(boards.every(b=>b.card?.length===25&&b.card[12]===0&&b.deck===undefined&&b.entries.every(e=>e.card===undefined)));
+    assert.equal(new Set(boards.map(b=>b.card.join(","))).size,15);
+    input(0,{type:"tap"}); // cannot forge a draw or win
+    const end=await final;
+    assert.ok(end.winners.length>0);assert.equal(new Set(end.called).size,end.called.length);
+    const called=new Set(end.called),lines=[...Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>r*5+c)),...Array.from({length:5},(_,c)=>Array.from({length:5},(_,r)=>r*5+c)),[0,6,12,18,24],[4,8,12,16,20]];
+    const expected=boards.flatMap((b,i)=>lines.some(l=>l.every(j=>b.card[j]===0||called.has(b.card[j])))?[joins[i].data.player.id]:[]);
+    assert.deepEqual([...end.winners].sort(),expected.sort());
+    const completed=await done;
+    for(const p of completed.players)assert.equal(p.score,before.get(p.id)+(expected.includes(p.id)?1:0));
+    await verifyMenu(id,completed);
+    console.log("PASS 15 private bingo boards, "+end.called.length+" unique draws, same-draw winners and exact score");
+  }
   assert.deepEqual([...checked].sort(),room.data.room.availableGames.map(g=>g.id).sort());
-  console.log("PASS all 16 catalog games: full rounds and unchanged QR, roster, score and controller sockets on every menu return");
+  console.log("PASS all 17 catalog games: full rounds and unchanged QR, roster, score and controller sockets on every menu return");
   console.log("PASS cross-origin rejection, admin login, 15 independent socket participants and synchronized readiness");
 } finally { for(const s of sockets)s.close(); }

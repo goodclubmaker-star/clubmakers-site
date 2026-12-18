@@ -91,7 +91,7 @@ try {
   console.log("PASS event history survives tournament reset, distinct committed records and medal counts");
 
   // P17: native room isolation, no capacity inflation or game changes across rooms.
-  assert.equal(created.data.room.availableGames.length,16);
+  assert.equal(created.data.room.availableGames.length,17);
   assert.ok(created.data.room.availableGames.every(g=>g.id!=="air-hockey"&&g.id!=="drift-racer"&&g.id!=="flatterfluff"&&g.id!=="chaos-kommando"));
   for(const [id,cap] of [["air-hockey",2],["drift-racer",4],["flatterfluff",6],["chaos-kommando",6]]){
    const driver=await connect(cookie);
@@ -113,7 +113,7 @@ try {
    if(id==="flatterfluff"||id==="chaos-kommando"){
     const selected=event(host,"room:state",p=>p.room.selectedGameId===id);host.emit("game:select",{roomCode,gameId:id});const main=await selected;
     assert.equal(main.room.code,roomCode);assert.equal(main.room.players.length,0);assert.ok(main.room.availableGames.some(g=>g.id===id&&g.maxPlayers===6));
-    const menu=event(host,"room:state",p=>p.room.selectedGameId===null);host.emit("game:select",{roomCode,gameId:null});assert.equal((await menu).room.availableGames.length,16);
+    const menu=event(host,"room:state",p=>p.room.selectedGameId===null);host.emit("game:select",{roomCode,gameId:null});assert.equal((await menu).room.availableGames.length,17);
    }else{const deniedMain=event(host,"room:error");host.emit("game:select",{roomCode,gameId:id});await deniedMain}
    const attached=await ack(driver,"room:create",{roomCode:code,hostName:"Reattach",language:"en"});
    assert.equal(attached.data.room.selectedGameId,id);
@@ -170,7 +170,7 @@ try {
   }
   const original=await ack(host,"room:create",{roomCode,hostName:"Host",language:"en"});
   assert.equal(original.data.room.players.length,0);
-  assert.equal(original.data.room.availableGames.length,16);
+  assert.equal(original.data.room.availableGames.length,17);
   console.log("PASS original 16-game lobby isolated from capped native 2/4/6-person heat rooms");
   const deviceId=randomUUID();
   const a=await ack(p1,"room:join",{roomCode,playerName:"One",deviceId});

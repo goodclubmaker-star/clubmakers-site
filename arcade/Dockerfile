@@ -20,6 +20,7 @@ COPY arcade/install-choice.mjs arcade/patch-brand.mjs /tmp/nangman/
 COPY arcade/choice/ /tmp/nangman/choice/
 COPY arcade/install-grid.mjs arcade/patch-grid.mjs /tmp/nangman/
 COPY arcade/grid/ /tmp/nangman/grid/
+COPY arcade/bingo/ /tmp/nangman/bingo/
 COPY arcade/install-action.mjs arcade/patch-action.mjs /tmp/nangman/
 COPY arcade/action/ /tmp/nangman/action/
 COPY arcade/nangmanBrand.ts apps/host/src/app/nangmanBrand.ts

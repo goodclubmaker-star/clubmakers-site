@@ -174,7 +174,7 @@ patch(root+"src/pad/main.ts","'Join game'","'경기 참가 · 센서 허용'");
 patch(root+"src/pad/main.ts","'SWIPE TO SWING'","'터치 스윙'");
 patch(root+"src/pad/main.ts","'no motion sensor: swipe across here'","'센서 대신 화면을 빠르게 쓸어 스윙하세요'");
 // P50-A: public release marker for comparing the deployed server with tested CI.
-patch(http,'writeJson(response, 200, { status: "ok", port: env.port });','writeJson(response, 200, { status: "ok", port: env.port, release: "P52-A", revision: /^[0-9a-f]{7,40}$/.test(process.env.RENDER_GIT_COMMIT??"") ? process.env.RENDER_GIT_COMMIT?.slice(0,12) : null });');
+patch(http,'writeJson(response, 200, { status: "ok", port: env.port });','writeJson(response, 200, { status: "ok", port: env.port, release: "P54-A", revision: /^[0-9a-f]{7,40}$/.test(process.env.RENDER_GIT_COMMIT??"") ? process.env.RENDER_GIT_COMMIT?.slice(0,12) : null });');
 
 // P51-A: reset borrowed engine's dynamic quality at each real baseball match boundary.
 patch(root+"src/tv/render/quality.ts","  readonly maxLevel: number;","  readonly maxLevel: number;\n  private readonly matchStartLevel: number;");
