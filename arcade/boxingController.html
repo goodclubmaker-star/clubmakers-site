@@ -1,0 +1,54 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="referrer" content="no-referrer"><title>낭만오락실 복싱</title><style>body{margin:0;padding:16px;background:#11121b;color:#fff;font:16px system-ui;user-select:none}main{max-width:540px;margin:auto}h1{font-size:24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{border:1px solid #777;border-radius:14px;background:#a63838;color:white;font:bold 19px system-ui;min-height:74px;touch-action:none}button[data-hold]{background:#295c90}button:disabled{opacity:.35}button.active{background:#e8a43e;color:black}#status{margin:12px 0}fieldset{margin-top:14px;border:1px solid #777;border-radius:12px;padding:10px;display:grid;gap:9px}fieldset button{min-height:44px;font-size:16px;background:#285f57}fieldset select{font:16px system-ui;min-height:36px}#motion-state{font-size:14px;color:#c6e9de} </style><main><h1>3D 복싱</h1><div id="status">QR 확인 중…</div><div class="grid"><button data-key="KeyJ">왼 잽</button><button data-key="KeyK">오른 스트레이트</button><button data-key="KeyU">왼 훅</button><button data-key="KeyI">오른 훅</button><button data-key="KeyN">왼 어퍼컷</button><button data-key="KeyM">오른 어퍼컷</button><button data-key="Space" data-hold>가드 (길게)</button><button data-key="KeyS" data-hold>숙이기</button><button data-key="KeyA" data-hold>왼 회피</button><button data-key="KeyD" data-hold>오른 회피</button></div><p>다운되면 가드를 길게 누르세요. 스마트폰을 휘두르지 않아도 됩니다.</p><fieldset><legend>선택형 모션 조작</legend><button type="button" id="motion-enable">센서 사용</button><label>공격 종류 <select id="motion-punch"><option value="KeyJ">왼 잽</option><option value="KeyK">오른 스트레이트</option><option value="KeyU">왼 훅</option><option value="KeyI">오른 훅</option><option value="KeyN">왼 어퍼컷</option><option value="KeyM">오른 어퍼컷</option></select></label><label>감도 <select id="motion-sensitivity"><option value="gentle">높음 · 작은 움직임</option><option value="normal" selected>보통</option><option value="firm">낮음</option></select></label><button type="button" id="motion-arm" disabled>한 번 공격 준비</button><div id="motion-state" role="status">터치 조작이 기본입니다.</div><small>기기를 단단히 잡고 제자리에서 가볍게 움직이세요. 공격 종류를 고른 뒤 준비를 누르면 5초 안에 한 번만 공격합니다. 가드와 회피는 터치로 조작하세요.</small></fieldset></main><script src="/socket.io/socket.io.js"></script><script type="module">
+import {createMotionTrigger} from './boxingMotion.js';
+const socket=io('/nangman-boxing',{transports:['websocket'],reconnection:false,auth:{role:'phone',token:location.hash.slice(1),...(()=>{try{const parent=new URLSearchParams(location.search).get('parent');if(!parent)return {};const s=JSON.parse(localStorage.getItem('open-party-lab.reconnect-session:'+parent)||localStorage.getItem('open-party-lab.reconnect-session')||'null');return s?.roomCode===parent?{deviceId:localStorage.getItem('open-party-lab.device-id'),reconnectToken:s.reconnectToken}:{}}catch{return {}}})()}}),buttons=[...document.querySelectorAll('button[data-key]')],status=document.getElementById('status'),held=new Map();
+let active=false,motionEnabled=false,motionTimer=0,lastSensor=0;
+const motion=createMotionTrigger(),enable=document.getElementById('motion-enable'),arm=document.getElementById('motion-arm'),motionState=document.getElementById('motion-state'),sensitivity=document.getElementById('motion-sensitivity'),selectedPunch=document.getElementById('motion-punch');
+function syncMotion(){arm.disabled=!active||!motionEnabled||!motion.calibrated||held.size>0||motion.armed}
+function disarmMotion(){motion.disarm();clearTimeout(motionTimer);motionTimer=0;syncMotion()}
+function onMotion(e){
+ if(!motionEnabled||document.hidden)return;
+ lastSensor=performance.now();
+ const result=motion.sample(e.acceleration,lastSensor);
+ if(result.kind==='calibrating')motionState.textContent='기기를 가만히 유지하세요 '+result.count+'/16';
+ if(result.kind==='ready')motionState.textContent='보정 완료 · 공격 준비를 누르세요.';
+ if(result.kind==='unavailable'){motionState.textContent='가속도 센서 데이터 없음 · 터치 사용';disarmMotion()}
+ if(result.kind==='too-strong'){motionState.textContent='움직임이 너무 큽니다 · 가볍게 움직이세요.';disarmMotion()}
+ if(result.kind==='expired'){motionState.textContent='준비 시간 종료';disarmMotion()}
+ if(result.kind==='punch'){
+   disarmMotion();
+   if(!active||!socket.connected||held.size)return;
+   const code=selectedPunch.value;
+   send(code,true);send(code,false);
+   motionState.textContent='모션 공격 전송 · 다시 준비를 누르세요.';
+ }
+ syncMotion();
+}
+enable.onclick=async()=>{
+ if(motionEnabled){motionEnabled=false;window.removeEventListener('devicemotion',onMotion);motion.reset();disarmMotion();enable.textContent='센서 사용';motionState.textContent='터치 조작 사용 중';return}
+ enable.disabled=true;
+ try{
+   if(!window.DeviceMotionEvent)throw Error('unsupported');
+   if(typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted')throw Error('denied');
+   motion.reset();motionEnabled=true;lastSensor=performance.now();window.addEventListener('devicemotion',onMotion,{passive:true});enable.textContent='센서 끄기';motionState.textContent='기기를 가만히 유지하세요.';
+ }catch{motionState.textContent='센서 사용 불가 또는 권한 거부 · 터치로 플레이하세요.'}
+ finally{enable.disabled=false;syncMotion()}
+};
+sensitivity.onchange=()=>{motion.setSensitivity(sensitivity.value);disarmMotion();motionState.textContent='감도 변경 · 다시 준비하세요.'};
+selectedPunch.onchange=()=>{disarmMotion();motionState.textContent='공격 선택 · 다시 준비하세요.'};
+arm.onclick=()=>{if(!active||held.size||!motion.arm(performance.now())){motionState.textContent='센서 보정과 연결 상태를 확인하고 다시 시도하세요.';return}motionState.textContent='준비 완료 · 5초 안에 가볍게 움직이세요.';syncMotion();motionTimer=setTimeout(()=>{disarmMotion();motionState.textContent='준비 시간 종료';},5000)};
+setInterval(()=>{if(motionEnabled&&performance.now()-lastSensor>1000){disarmMotion();motion.reset();syncMotion();motionState.textContent='센서 신호 대기 · 터치 사용 가능';}},1000);
+function ready(v){active=v;buttons.forEach(b=>b.disabled=!v);if(!v)disarmMotion();syncMotion()}
+function send(code,down){if(active&&socket.connected)socket.emit('input',{code,down})}
+function release(){disarmMotion();for(const [id,b] of held){b.classList.remove('active');send(b.dataset.key,false)}held.clear();if(socket.connected)socket.emit('release')}
+ready(false);
+for(const b of buttons){
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!active||held.has(e.pointerId)||[...held.values()].includes(b))return;disarmMotion();b.setPointerCapture(e.pointerId);held.set(e.pointerId,b);b.classList.add('active');send(b.dataset.key,true);syncMotion()});
+ const up=e=>{const hit=held.get(e.pointerId);if(!hit)return;held.delete(e.pointerId);hit.classList.remove('active');send(hit.dataset.key,false);syncMotion()};
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,up);
+}
+socket.on('joined',p=>{document.querySelector('h1').textContent='3D 복싱 · '+(p.slot===0?'빨강':'파랑');status.textContent='참가 완료 · TV에서 경기 시작'});
+socket.on('playing',()=>{ready(true);status.textContent='경기 중'});
+for(const ev of ['ended','closed','disconnect','connect_error'])socket.on(ev,()=>{release();ready(false);status.textContent='경기 종료 또는 연결 실패 · 기존 대기실로 돌아가세요.'});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});window.addEventListener('blur',release);window.addEventListener('pagehide',release);document.addEventListener('visibilitychange',()=>{if(document.hidden){motion.reset();disarmMotion();syncMotion()}});
+const parent=new URLSearchParams(location.search).get("parent");if(parent&&/^[A-Z0-9]{4}$/.test(parent)){const a=document.createElement("a");a.id="na-return-lobby";a.href="/controller/#join?room="+parent+"&lang=en";a.textContent="기존 대기실로 돌아가기";a.style.cssText="position:fixed;bottom:10px;left:10px;z-index:10000;padding:12px 15px;border-radius:10px;background:#254b38;color:#fff5dc;border:1px solid #f5ce81;font:700 14px system-ui;text-decoration:none";document.body.append(a)}
+</script></html>

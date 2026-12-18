@@ -1,0 +1,49 @@
+name: Nangman Arcade upstream qualification (not deployment)
+on:
+  push:
+    branches: [gpt/nangman-arcade-p0-20261214]
+    paths: ['arcade/upstream-candidates.json', 'arcade/qualify-upstream.mjs', '.github/workflows/nangman-arcade-upstream.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: [schaetzorama, blickwinkel]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch pinned upstream engine and candidate
+        env:
+          CANDIDATE: ${{ matrix.candidate }}
+        run: |
+          git clone https://github.com/Hartwich/Open-Party-Lab.git "$RUNNER_TEMP/opl"
+          cd "$RUNNER_TEMP/opl"
+          git checkout --detach 94c4d32751bb61507cd78975209ec9e1ec07e5b1
+          npm ci
+          ref=$(node -e 'const c=require(process.argv[1]).find(x=>x.id===process.env.CANDIDATE);if(!c)process.exit(1);console.log(c.ref)' "$GITHUB_WORKSPACE/arcade/upstream-candidates.json")
+          mkdir -p local-games
+          git clone "https://github.com/Hartwich/$CANDIDATE.git" "local-games/$CANDIDATE"
+          git -C "local-games/$CANDIDATE" checkout --detach "$ref"
+          node "$GITHUB_WORKSPACE/arcade/qualify-upstream.mjs" "$CANDIDATE" "$GITHUB_WORKSPACE/arcade/upstream-candidates.json"
+      - name: Build unmodified upstream host, phone and server except 15 cap
+        run: cd "$RUNNER_TEMP/opl" && npm run build:hosted
+      - name: Qualify real 15-player join, round start and host abort
+        run: |
+          cd "$RUNNER_TEMP/opl"
+          NODE_ENV=production PORT=3000 HOST=127.0.0.1 PUBLIC_CONTROLLER_ORIGIN=http://127.0.0.1:3000/controller OPEN_PARTY_LAB_WEB_ROOT=artifacts/hosted/web node apps/server/dist/main.js >"$RUNNER_TEMP/opl-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/health && break; sleep 1; done
+          OPEN_PARTY_LAB_SMOKE_LANGUAGE=en node scripts/nangman-qualify-15.mjs
+      - name: Server logs
+        if: always()
+        run: cat "$RUNNER_TEMP/opl-server.log" 2>/dev/null || true

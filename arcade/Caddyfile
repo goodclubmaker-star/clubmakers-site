@@ -1,0 +1,8 @@
+{$NANGMAN_DOMAIN} {
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy same-origin
+    X-Frame-Options DENY
+  }
+  reverse_proxy arcade:3000
+}

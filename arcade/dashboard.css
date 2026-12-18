@@ -1,0 +1,137 @@
+/* Original winter arcade dashboard. */
+.opl-shell{grid-template-columns:minmax(0,1fr) minmax(205px,16vw);grid-template-rows:auto minmax(0,1fr);gap:12px;padding:14px;background:radial-gradient(ellipse at 10% 0%,#284c38,#112820 62%);color:#fff5dc}
+.opl-shell .opl-dock{grid-column:1/-1;grid-row:1;flex-direction:row;width:auto;min-width:0;padding:8px 12px;gap:10px;border:1px solid #b8a77c55;border-radius:14px;background:#172f27;color:#fff5dc}
+.opl-shell .opl-dock-rule{width:1px;height:28px;margin:0 2px;background:#b8a77c66}
+.opl-shell .opl-brand{background:#f5ce81;color:#172f27;font-weight:900;flex:none}
+.na-brand-title{font-size:clamp(16px,1.65vw,27px);white-space:nowrap;letter-spacing:-.06em}
+.opl-shell .opl-dock-button{color:#f2e8d3;background:#ffffff12;flex:none}
+.opl-shell .opl-dock-button:hover,.opl-shell .opl-dock-button[aria-pressed="true"]{background:#f5ce81;color:#172f27}
+.na-header-room{flex:none}
+.opl-shell .na-header-room .opl-room-card{display:grid;grid-template-columns:auto 96px;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:3px 8px;border:0;background:transparent;box-shadow:none}
+.na-header-room .opl-room-label{grid-column:1;grid-row:1;color:#dbd4bd;letter-spacing:.04em;margin:0}
+.na-header-room .opl-room-code{grid-column:1;grid-row:2;color:#f5ce81;font-size:25px;letter-spacing:3px;margin:0}
+.opl-shell .na-header-room .opl-qr{grid-column:2;grid-row:1/3;width:96px;height:96px;margin:0;border-radius:5px}
+.opl-shell .opl-main{grid-column:1;grid-row:2;padding:12px 4px 6px;min-height:0}
+.opl-shell .opl-kicker{color:#c7d5bd}
+.na-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:3px 0 12px}
+.opl-shell .opl-title{margin:0;font-family:inherit;font-weight:800;color:#fff5dc;font-size:clamp(24px,2.2vw,36px)}
+.na-count{color:#f5ce81;font-weight:700;font-size:12px;white-space:nowrap}
+.opl-shell .opl-catalog{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.opl-shell .opl-catalog[hidden]{display:none}
+.opl-shell .opl-tile{background:#223d32;border:1px solid #83948066;border-radius:10px;box-shadow:0 4px 0 #081810;color:#fff5dc;text-align:center}
+.opl-shell .opl-tile:hover:not(.is-open),.opl-shell .opl-tile:focus-visible{border-color:#f5ce81;box-shadow:0 0 0 2px #f5ce81;transform:none}
+.opl-shell .opl-tile-art{position:relative;height:clamp(62px,5.2vw,96px);border-radius:8px 8px 0 0;background:linear-gradient(145deg,color-mix(in srgb,var(--tile-accent) 55%,#f5e3aa),color-mix(in srgb,var(--tile-accent) 72%,#182e28));color:#fffbea}
+.na-tile-number{position:absolute;top:5px;left:6px;background:#10231f;color:#f5ce81;padding:2px 5px;border-radius:3px;font-size:11px;font-weight:800}
+.opl-shell .opl-tile-body{padding:8px 7px 10px}
+.opl-shell .opl-tile-eyebrow{display:none}
+.opl-shell .opl-tile-name{min-height:0;font-size:clamp(13px,1vw,18px);font-weight:800;color:#fff5dc}
+.na-tile-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.35;color:#c7d5bd;min-height:2.7em;margin:5px 0}
+.opl-shell .opl-tile-meta{justify-content:center;color:#f5ce81;font-size:11px}
+.opl-shell .opl-rail{grid-column:2;grid-row:2;position:static;min-width:0;width:auto;height:auto;padding:14px 10px;gap:10px;border:1px solid #b8a77c44;border-radius:12px;background:#172f27;color:#fff5dc;overflow:hidden}
+.na-ranking-title{font-size:17px;margin:0;color:#f5ce81}
+.opl-shell .opl-rail-label{color:#c7d5bd}
+.opl-shell .opl-roster{flex:1}
+.opl-shell .opl-player{padding:5px 3px;border-bottom:1px solid #ffffff0d}
+.opl-shell .opl-player-name{color:#fff5dc;font-size:13px}
+.na-player-score{font-size:12px;color:#f5ce81;white-space:nowrap;font-variant-numeric:tabular-nums}
+.opl-shell .opl-player.is-offline .opl-player-name{color:#a3b2a0}
+.opl-shell .opl-note{color:#c7d5bd}
+.opl-shell .opl-start:not(:disabled){background:#f5ce81;color:#152c23;font-weight:800}
+.opl-shell .opl-start:disabled{background:#30493e;color:#aebdae;border:1px solid #ffffff1a}
+@media(max-width:1450px){.opl-shell .opl-catalog{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:1100px){.opl-shell .opl-catalog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:800px){.opl-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(110px,28vh);gap:8px;padding:8px}.opl-shell .opl-dock{flex-wrap:wrap;gap:5px;padding:6px}.opl-shell .opl-dock-button{width:32px;height:32px}.opl-shell .opl-brand{width:32px;height:32px}.na-brand-title{font-size:15px}.opl-shell .na-header-room .opl-room-card{grid-template-columns:auto 48px;padding:0 4px}.opl-shell .na-header-room .opl-qr{width:48px;height:48px}.opl-shell .na-header-room .opl-room-code{font-size:18px}.opl-shell .opl-rail{grid-column:1;grid-row:3;gap:5px;padding:8px}.na-ranking-title{font-size:14px}.opl-shell .opl-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.opl-shell .opl-main{padding:4px}.na-count{font-size:10px}.opl-shell .opl-start{padding:8px}}
+
+.opl-shell .na-header-room .opl-room-card{grid-template-rows:auto auto auto}.opl-shell .na-header-room .opl-qr{grid-row:1/4}.na-share{grid-column:1;grid-row:3;font:700 11px system-ui;color:#f5ce81;background:#ffffff14;border:1px solid #f5ce8160;border-radius:6px;padding:6px 9px;cursor:pointer;white-space:nowrap}.na-share:hover,.na-share:focus-visible{background:#f5ce81;color:#172f27}
+
+/* P11 — illustrated game menu. Real descriptions and player limits remain server-backed. */
+.opl-shell .opl-catalog{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.opl-shell .opl-tile{border-radius:14px;background:linear-gradient(155deg,#2b483d,#1a322a);text-align:left}
+.opl-shell .opl-tile-art{height:auto;aspect-ratio:16/9;border-radius:13px 13px 0 0;isolation:isolate}
+.na-game-art{display:block;width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+.na-tile-number,.na-tile-category{position:absolute;top:7px;z-index:1;background:#10231fdf;color:#fff5dc;font-size:10px;font-weight:800;padding:4px 6px;border-radius:5px;line-height:1.15}
+.na-tile-number{left:7px;color:#f5ce81}
+.na-tile-category{right:7px}
+.opl-shell .opl-tile-body{padding:10px 11px 12px;width:100%;box-sizing:border-box}
+.opl-shell .opl-tile-name{font-size:clamp(15px,1.1vw,19px);font-weight:900;letter-spacing:-.035em}
+.opl-shell .na-tile-description{min-height:2.8em;color:#d3e1d5}
+.na-tile-input{display:inline-block;margin:1px 0 4px;padding:4px 7px;border:1px solid #83a79775;border-radius:5px;color:#dbeee4;font-size:11px;font-weight:700;line-height:1.2}
+.opl-shell .opl-tile-meta{justify-content:flex-start}
+.opl-shell .opl-tile:focus-visible{outline:2px solid #f5ce81;outline-offset:-3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.na-game-art{transition:transform .22s ease}.opl-tile:hover .na-game-art{transform:scale(1.045)}}
+@media(max-width:1450px){.opl-shell .opl-catalog{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1100px){.opl-shell .opl-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.opl-shell .opl-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.opl-shell .opl-tile-body{padding:8px}.na-tile-category{max-width:70%;font-size:9px}.na-tile-input{font-size:10px}}
+@media(max-width:350px){.opl-shell .opl-catalog{grid-template-columns:1fr}}
+
+/* P23: catalog navigation; no hidden tiles occupy grid cells. */
+.opl-shell .opl-tile[hidden],.na-catalog-tools[hidden],.na-catalog-tools [hidden]{display:none!important}
+.na-catalog-tools{padding:10px 12px;margin:0 0 14px;border:1px solid #b8a77c44;border-radius:12px;background:#172f27}
+.na-filter-row,.na-heat-shortcuts,.na-catalog-status{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.na-catalog-tools button,.na-catalog-tools input{font:700 13px system-ui,sans-serif;border:1px solid #a3baa85c;border-radius:7px;background:#29463a;color:#fff5dc;padding:9px 12px;min-height:38px;box-sizing:border-box}
+.na-catalog-tools button{cursor:pointer}
+.na-catalog-tools button[aria-pressed=true]{background:#f5ce81;border-color:#f5ce81;color:#152c23}
+.na-catalog-tools button:focus-visible,.na-catalog-tools input:focus-visible{outline:2px solid #f5ce81;outline-offset:2px}
+.na-catalog-tools input{flex:1;min-width:160px;background:#10241d}
+.na-catalog-tools input::placeholder{color:#acbcae}
+.na-catalog-status{justify-content:space-between;color:#c7d5bd;font-size:12px;margin-top:8px}
+.na-heat-shortcuts{border-top:1px solid #ffffff16;padding-top:10px;margin-top:8px}
+.na-heat-shortcuts strong{color:#f5ce81;font-size:13px}
+.na-heat-shortcuts span{color:#b7c9be;font-size:12px}
+.na-heat-shortcuts button{background:#3a474f;border-color:#b1bac580}
+.na-setup-control{font-size:13px;color:#c7e5d7;font-weight:700;margin:7px 0}
+@media(max-width:800px){.na-catalog-tools{padding:8px;margin-bottom:9px}.na-filter-row{gap:5px}.na-catalog-tools button,.na-catalog-tools input{font-size:12px;padding:7px 9px;min-height:44px}.na-catalog-tools input{flex-basis:100%}.na-heat-shortcuts span{width:100%}}
+
+/* Keep the game-selection toolbar usable while a native tournament is configured. */
+#na-remote.na-remote-dock.na-catalog-heat{left:auto;right:12px;max-height:min(70vh,720px)}
+@media(max-width:800px){#na-remote.na-remote-dock.na-catalog-heat{max-height:58dvh}}
+
+/* P26: optional festive accents, confined to the lobby and ceremony. */
+.na-christmas-toggle{flex:none;min-height:40px;padding:8px 12px;border:1px solid #b8a77c88;border-radius:9px;background:#29463a;color:#fff5dc;font:800 13px system-ui;cursor:pointer;white-space:nowrap}
+.na-christmas-toggle[aria-pressed=true]{background:#8a383c;color:#fff4dc;border-color:#e6b46d}
+.na-christmas-toggle:focus-visible{outline:2px solid #f5ce81;outline-offset:2px}
+.na-christmas-sign{font:800 11px system-ui;letter-spacing:.09em;color:#f5ce81;white-space:nowrap}
+.na-christmas-sign[hidden],.na-christmas-snow[hidden]{display:none!important}
+.na-christmas-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:.43}
+.na-christmas-snow i{position:absolute;left:var(--x);top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff9e8;animation:na-snow var(--d) var(--delay) linear infinite}
+@keyframes na-snow{to{transform:translate(25px,110vh)}}
+html[data-na-christmas=on] .opl-shell{background:radial-gradient(ellipse at 15% 0%,#365846,#102f25 65%,#182b24)}
+html[data-na-christmas=on] .opl-shell .opl-dock{border-color:#d1af6f;box-shadow:inset 0 -3px 0 #853e43}
+html[data-na-christmas=on] .opl-shell .opl-tile{border-color:#c1a76c77}
+html[data-na-christmas=on] .opl-shell .na-tile-number{background:#743438}
+html[data-na-christmas=on] #na-round-banner{background:linear-gradient(120deg,#183e30,#743438)!important}
+html[data-na-christmas=on] #na-ceremony{background:radial-gradient(ellipse at 50% 5%,#66443b,#1e4536 55%,#112b22)!important}
+html[data-na-christmas=on] #na-ceremony .na-ceremony-content::before{content:"✦  MERRY CHRISTMAS  ✦";display:block;color:#f5ce81;font:800 clamp(13px,2vw,22px) system-ui;letter-spacing:.18em;margin:0 0 14px}
+html[data-na-christmas=on] #na-ceremony article[data-winner]{border-color:#f6d78f;background:linear-gradient(155deg,#854541,#364b32)}
+@media(prefers-reduced-motion:reduce){.na-christmas-snow{display:none!important}}
+@media(max-width:1200px){.na-christmas-sign{display:none}}
+@media(max-width:800px){.na-christmas-toggle{font-size:11px;min-height:34px;padding:6px 8px}}
+
+/* P44: clearly distinguish separate QR games from the main room catalog. */
+.na-special-games{margin-top:12px;border-top:1px solid #ffffff20;padding-top:12px}
+.na-special-games header{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.na-special-games header strong{color:#f5ce81;font-size:14px}
+.na-special-games small{font-size:12px;color:#c1d1c7}
+.na-special-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px}
+.na-special-grid article{display:grid;gap:6px;background:#234235;border:1px solid #a2bba85c;border-radius:10px;padding:10px;min-width:0}
+.na-special-grid article strong{font-size:14px;color:#fff5dc}
+.na-special-grid article>div{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.na-special-grid a{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8be81;background:#3c4d40;border-radius:7px;color:#fff5dc;text-decoration:none;font:700 13px system-ui;padding:8px 10px;min-height:38px;box-sizing:border-box}
+.na-special-grid a:focus-visible{outline:2px solid #f5ce81;outline-offset:2px}
+@media(max-width:800px){.na-special-grid a{min-height:44px}.na-special-grid article>div>*{flex:1}}
+
+/* P46-D: matching illustrated cards, retain existing QR and tournament actions. */
+.na-special-grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+.na-special-grid article{padding:0 12px 12px;overflow:hidden;gap:7px;align-content:start;grid-template-rows:auto auto auto auto auto auto 1fr;background:linear-gradient(155deg,#294b3c,#1a332b);box-shadow:0 5px 16px #0003}
+.na-special-grid article strong{font-size:17px;line-height:1.35}
+.na-special-art{position:relative;aspect-ratio:16/9;margin:0 -12px 2px;overflow:hidden;background:#203f38}
+.na-special-art svg{width:100%;height:100%;display:block}
+.na-special-number,.na-special-qr{position:absolute;top:8px;padding:5px 7px;border-radius:6px;font:800 11px system-ui;background:#101d25df;color:#fff2cc}
+.na-special-number{left:8px}.na-special-qr{right:8px}
+.na-special-desc{margin:0;line-height:1.5;color:#e2e7d5;font-size:13px;min-height:2.8em;overflow-wrap:anywhere}
+.na-special-control{color:#f5ce81!important;font-weight:800}
+.na-special-time{color:#d5dfcd}
+.na-special-grid article>div{align-self:end;margin-top:4px;display:grid;grid-template-columns:1fr 1fr}
+.na-special-grid article>div a,.na-special-grid article>div button{min-height:44px;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+.na-special-grid article>div a{background:#f5ce81;color:#152c23;border-color:#f5ce81}
+@media(max-width:800px){.na-special-grid{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}.na-special-grid article>div{grid-template-columns:1fr}.na-special-grid article strong{font-size:15px}}

@@ -1,0 +1,23 @@
+services:
+  arcade:
+    build:
+      context: ..
+      dockerfile: arcade/Dockerfile
+    restart: unless-stopped
+    environment:
+      PUBLIC_CONTROLLER_ORIGIN: "https://${NANGMAN_DOMAIN:?Set public domain}/controller"
+      NANGMAN_ADMIN_SECRET: "${NANGMAN_ADMIN_SECRET:?Set random admin secret}"
+    expose: ["3000"]
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      NANGMAN_DOMAIN: "${NANGMAN_DOMAIN:?Set public domain}"
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  caddy-data:
+  caddy-config:

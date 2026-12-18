@@ -1,0 +1,17 @@
+# Isolated, temporary arcade test. Does not deploy or modify the main website.
+services:
+  - type: web
+    name: nangman-arcade-test
+    runtime: docker
+    branch: gpt/nangman-arcade-p0-20261214
+    region: singapore
+    plan: free
+    dockerfilePath: ./arcade/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NANGMAN_RENDER_TEST
+        value: "1"
+      - key: NANGMAN_ADMIN_SECRET
+        generateValue: true

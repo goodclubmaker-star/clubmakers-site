@@ -1,0 +1,13 @@
+*
+!Dockerfile
+!start.sh
+!admin.ts
+!patch-security.mjs
+!patch-korean.mjs
+!patch-capacity.mjs
+!patch-dashboard.mjs
+!dashboard.css
+!patch-drawing.mjs
+!install-timing.mjs
+!timing/
+!timing/**
