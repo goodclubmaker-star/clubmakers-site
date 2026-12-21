@@ -16,6 +16,7 @@ try{
  await host.locator("#box-start").click();
  await phone.waitForFunction(()=>!document.querySelector('[data-key="KeyJ"]').disabled);
  await host.waitForFunction(()=>document.querySelector("#box-status")?.parentElement?.dataset.phase==="round");
+ assert.equal(await host.locator("#box-status + details").getAttribute("open"),null);
  assert.equal(await host.locator("#box-duration").isDisabled(),true);assert.equal(await host.locator("#box-rounds").isDisabled(),true);
  const gfx=host.locator('canvas[data-na-graphics-game="boxing"]');
  await gfx.waitFor({timeout:10000});
