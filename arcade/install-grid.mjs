@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from "node:fs";
 const dir="/tmp/nangman/grid/";
 const known=JSON.parse(readFileSync("config/known-games.json","utf8"));
 const variants=[
- ["nangman-bingo","bingo","낭만 빙고","자동으로 추첨되는 번호 · 먼저 한 줄 완성!","#68c6a4","grid"],
+ ["nangman-bingo","bingo","낭만 빙고","친구들과 돌아가며 숫자를 선택 · 먼저 한 줄 완성!","#68c6a4","grid"],
  ["nangman-numbers","numbers","숫자 사냥","섞인 1~16 숫자를 순서대로 누르기","#55b7b0","grid"],
  ["nangman-odd","odd","다른 색 찾기","16칸 중 색이 다른 하나를 찾기","#d76ba0","sparkles"],
  ["nangman-mole","mole","두더지 잡기","나타난 두더지를 빠르게 누르기","#b89458","hand"]

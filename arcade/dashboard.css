@@ -135,3 +135,6 @@ html[data-na-christmas=on] #na-ceremony article[data-winner]{border-color:#f6d78
 .na-special-grid article>div a,.na-special-grid article>div button{min-height:44px;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
 .na-special-grid article>div a{background:#f5ce81;color:#152c23;border-color:#f5ce81}
 @media(max-width:800px){.na-special-grid{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}.na-special-grid article>div{grid-template-columns:1fr}.na-special-grid article strong{font-size:15px}}
+
+/* P57: read the rules before opening settings or starting the round. */
+.na-game-guide{display:grid;gap:8px;padding:14px 16px;margin:12px 0;border:1px solid #d9b46b;border-radius:12px;background:#172d26;color:#fff5dc;line-height:1.45}.na-game-guide h3{margin:0 0 2px;font-size:clamp(17px,1.6vw,24px);color:#f5ce81}.na-game-guide>div{display:grid;grid-template-columns:6em 1fr;gap:8px;align-items:start;font-size:clamp(14px,1.25vw,19px)}.na-game-guide b{color:#f5ce81}.na-game-guide span{min-width:0;overflow-wrap:anywhere}@media(max-width:600px){.na-game-guide>div{grid-template-columns:5em 1fr;font-size:14px}}

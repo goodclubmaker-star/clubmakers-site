@@ -30,14 +30,14 @@ patch(page,'<title>Fruit Ninja — OpenWii</title>','<title>낭만오락실 · �
 patch(page,'<link rel="preconnect" href="https://fonts.googleapis.com" />\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet" />','');
 patch(page,'<script src="/socket.io/socket.io.js"></script>',`<style>
 #fruit-dock{position:fixed;z-index:20;right:24px;bottom:24px;display:grid;gap:10px;max-width:320px;padding:18px;background:#231b13f5;border:1px solid #d8a24a;border-radius:14px;cursor:auto;pointer-events:auto}
-#fruit-dock[hidden]{display:none}#fruit-dock a,#fruit-dock button{cursor:pointer;color:#fff;text-decoration:none;padding:12px;border-radius:8px;background:#42613e;border:1px solid #cfa85c;font:700 16px system-ui}
+#fruit-dock[data-next-round]{right:50%;bottom:20px;transform:translateX(50%);width:min(580px,88vw);max-width:none}#fruit-dock[data-next-round] #fruit-start{min-height:64px;background:#f5ce81;color:#183527;font-size:24px}#fruit-dock[hidden]{display:none}#fruit-dock a,#fruit-dock button{cursor:pointer;color:#fff;text-decoration:none;padding:12px;border-radius:8px;background:#42613e;border:1px solid #cfa85c;font:700 16px system-ui}
 #fruit-dock button:disabled{opacity:.5}#fruit-dock img{width:180px;height:180px;background:white;border-radius:8px}#fruit-dock img[hidden]{display:none}
 #fruit-menu{position:fixed;left:12px;bottom:12px;z-index:30;color:#fff5dc;background:#254b38;border:1px solid #f5ce81;border-radius:9px;padding:10px 14px;font:700 15px system-ui;text-decoration:none}
 #fruit-clock{position:fixed;z-index:22;top:12px;left:50%;transform:translateX(-50%);font:900 34px system-ui;color:#fff2c8;text-shadow:0 2px 8px #000;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#flash.on{animation:none!important;opacity:0!important}}
 </style>
 <div id="fruit-clock" aria-live="polite"></div>
-<section id="fruit-dock"><strong>과일 자르기 · 최대 4인</strong><span id="fruit-status">경기방 연결 중…</span><img id="fruit-qr" alt="참가 QR" hidden><a id="fruit-join" hidden>참가 링크</a><small>휴대폰 모션 센서를 허용하고 손목을 가볍게 움직이세요. 안전거리를 유지하세요.</small><label for="fruit-duration">경기 시간</label><select id="fruit-duration" style="font:700 16px system-ui;padding:9px;border-radius:8px"><option value="30">30초 · 빠른 경기</option><option value="60" selected>60초 · 기본</option><option value="90">90초 · 긴 경기</option></select><button id="fruit-start" disabled>60초 경기 시작</button></section><a id="fruit-menu" href="/">낭만오락실로 돌아가기</a>
+<section id="fruit-dock"><strong>과일 자르기 · 최대 4인</strong><span id="fruit-status">경기방 연결 중…</span><img id="fruit-qr" alt="참가 QR" hidden><a id="fruit-join" hidden>참가 링크</a><small>과일을 자르면 점수, 폭탄은 피하세요. 휴대폰 모션 또는 터치로 자르며 제한 시간 내 최고점이 승리합니다. 안전거리를 유지하세요.</small><label for="fruit-duration">경기 시간</label><select id="fruit-duration" style="font:700 16px system-ui;padding:9px;border-radius:8px"><option value="30">30초 · 빠른 경기</option><option value="60" selected>60초 · 기본</option><option value="90">90초 · 긴 경기</option></select><button id="fruit-start" disabled>60초 경기 시작</button></section><a id="fruit-menu" href="/">낭만오락실로 돌아가기</a>
 <script src="/socket.io/socket.io.js"></script>`);
 patch(game,"from '/vendor/three/three.module.js'","from '/fruit/vendor/three/three.module.js'");
 patch(game,"const MORTAL = new URLSearchParams(location.search).has('mortal');","const MORTAL = false; // a fair timed score challenge, not a shared life pool");
@@ -60,7 +60,7 @@ patch(game,"  game.update(now, dt);","  if (roundDeadline && now>=roundDeadline 
 patch(game,"  audio.unlock();\n  const p0 = inputFor(0).pointer;","  audio.unlock();\n  const p0 = inputFor(0).pointer;");
 patch(game,"    case ' ': e.preventDefault(); beginPlay(); break;","    case ' ': e.preventDefault(); beginPlay(); break;");
 patch(game,"startGame();\n// Hold the first fruit until the launch splash has fully faded: its throw\n// whoosh under the loading banner read as a stray leftover menu sound.\ngame.state.nextSpawn = performance.now() + 1800;",`// Explicit host start, private QR room and bounded configurable timed challenge.
-let roundDeadline=0,roundStartedAt=0,starting=false,roundSlots=[],countdown=0,interrupted=false,submitting=false,committed=false;
+let roundDeadline=0,roundStartedAt=0,starting=false,roundSlots=[],countdown=0,interrupted=false,submitting=false,committed=false,roundComplete=false;
 const bound=new URLSearchParams(location.search).has('parent'),expected=Number(new URLSearchParams(location.search).get('expected'))||4,linked=bound||new URLSearchParams(location.search).has('practiceParent');
 const returnParams=new URLSearchParams(location.search),returnRoom=returnParams.get('parent')||returnParams.get('returnRoom');
 if(returnRoom&&/^[A-Z0-9]{4}$/.test(returnRoom))$('fruit-menu').href='/host?room='+returnRoom+'&menu=1';
@@ -69,11 +69,12 @@ function selectedDuration(){const n=Number(durationSelect.value);return [30,60,9
 function updateFruitDock(){
  startButton.disabled=!link.socket.connected||!link.controllers||(linked&&link.controllers!==expected)||starting||submitting||committed||game.state.phase==='playing';
  durationSelect.disabled=starting||game.state.phase==='playing';
- startButton.textContent=selectedDuration()+'초 경기 시작';
+ startButton.textContent=roundComplete&&!bound?'다음 라운드 시작 · '+selectedDuration()+'초':selectedDuration()+'초 경기 시작';
+ dock.toggleAttribute('data-next-round',roundComplete&&!bound);
  status.textContent=committed?'종합 순위 반영 완료':submitting?'결과 확인 중…':link.socket.connected?(linked?'기존 휴대폰에서 경기 참가하기 · ':'QR로 참가 · ')+'참가 '+link.controllers+' / '+expected+'명':'경기방 연결 끊김 · 기존 게임 메뉴에서 다시 열어 주세요.';
 }
 function finishRound(aborted){
- clearInterval(countdown);countdown=0;starting=false;roundDeadline=0;roundStartedAt=0;delete clock.dataset.deadlineMs;delete clock.dataset.startedAtMs;delete clock.dataset.durationMs;interrupted=aborted;
+ clearInterval(countdown);countdown=0;starting=false;roundDeadline=0;roundStartedAt=0;delete clock.dataset.deadlineMs;delete clock.dataset.startedAtMs;delete clock.dataset.durationMs;interrupted=aborted;roundComplete=!aborted;
  if(game.state.phase==='playing')game.end(performance.now());
  const rows=roundSlots.map(slot=>({slot,score:game.getPlayer(slot).score})).sort((a,b)=>b.score-a.score);
  const winners=rows.filter(p=>p.score===rows[0]?.score).map(p=>'P'+(p.slot+1));
@@ -91,7 +92,7 @@ function requestRound(){
   if(err||!ok||!starting){starting=false;updateFruitDock();return}
   roundSlots=link.slots.filter(s=>s.occupied).map(s=>s.slot);
   dock.hidden=true;hideOverlay();let n=3;clock.textContent='3';
-  countdown=setInterval(()=>{n--;clock.textContent=n>0?String(n):'GO!';if(n===0){clearInterval(countdown);countdown=0;starting=false;interrupted=false;for(const inp of inputs.values())inp.pointer.live=false;startGame();roundStartedAt=performance.now();roundDeadline=roundStartedAt+duration*1000;clock.dataset.startedAtMs=String(roundStartedAt);clock.dataset.deadlineMs=String(roundDeadline);clock.dataset.durationMs=String(duration*1000);clock.textContent=duration+'초'}},1000);
+  countdown=setInterval(()=>{n--;clock.textContent=n>0?String(n):'GO!';if(n===0){clearInterval(countdown);countdown=0;starting=false;interrupted=false;roundComplete=false;for(const inp of inputs.values())inp.pointer.live=false;startGame();roundStartedAt=performance.now();roundDeadline=roundStartedAt+duration*1000;clock.dataset.startedAtMs=String(roundStartedAt);clock.dataset.deadlineMs=String(roundDeadline);clock.dataset.durationMs=String(duration*1000);clock.textContent=duration+'초'}},1000);
  });
 }
 link.socket.on('pairing',p=>{const join=$('fruit-join');join.href=p.url;join.textContent=linked?'기존 참가자용 연결 확인':'참가 링크 열기';join.hidden=linked;if(p.qr&&!linked){$('fruit-qr').src=p.qr;$('fruit-qr').hidden=false}updateFruitDock()});
@@ -102,7 +103,7 @@ startButton.addEventListener('click',requestRound);
 durationSelect.addEventListener('change',updateFruitDock);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(starting||game.state.phase==='playing'))finishRound(true)});
 updateFruitDock();
-showOverlay('<h1>과일 자르기</h1><p>'+(linked?'기존 휴대폰에서 참가 버튼을 누르세요.':'QR로 최대 4명 입장')+' · 경기 시간을 선택하고 과일을 자르세요.</p>');`);
+showOverlay('<h1>과일 자르기</h1><p>'+(linked?'기존 휴대폰에서 참가 버튼을 누르세요.':'QR로 최대 4명 입장')+' · 휴대폰을 가볍게 움직이거나 터치로 쓸어 과일을 자르세요. 폭탄은 피하세요. 제한 시간 내 최고점이 승리합니다.</p>');`);
 // Replace the full-screen white bomb flash with a short bounded warm accent.
 patch(page,'@keyframes white-out { 0% { opacity: 1; } 100% { opacity: 0; } }','@keyframes white-out { 0% { opacity: .16; } 100% { opacity: 0; } }');
 console.log("P41 original fruit game staged; private scoped relay and host timed trial");

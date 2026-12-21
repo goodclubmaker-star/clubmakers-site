@@ -20,6 +20,8 @@ try{
  }
  await tv.locator('[data-na-filter="행운"]').click();
  await tv.locator('[data-game-id="nangman-bingo"]').click();
+ await tv.locator("[data-na-guide]").first().waitFor();assert.match(await tv.locator("[data-na-guide]").first().innerText(),/차례/);
+ for(const p of phones){await p.locator("[data-na-guide]").waitFor();assert.match(await p.locator("[data-na-guide]").innerText(),/승리 조건/);}
  for(const p of phones)await p.getByRole("button",{name:"준비 완료",exact:true}).tap();
  await tv.waitForFunction(()=>document.querySelectorAll(".opl-badge-ready").length===2);
  await tv.locator('[data-action="start-round"]').click();
@@ -51,7 +53,12 @@ try{
  assert.ok(ended,"round ends after players choose their numbers");
  await tv.locator("#na-round-result").waitFor({timeout:12000});
  assert.match(await tv.locator("#na-round-result .na-result-name").innerText(),/QA-/);
- await remote.locator('[data-op="next-round"]').waitFor({timeout:12000});
+ await remote.locator("#na-remote > details > summary").click();
+ assert.equal(await remote.locator("#na-remote > details").getAttribute("open"),null);
+ await remote.locator('#na-round-result [data-op="next-round"]').waitFor({timeout:12000});
+ assert.equal(await tv.locator("#na-round-result .na-result-next").innerText(),"다음 라운드 시작 ▶");
+ const rect=await tv.locator("#na-round-result .na-result-next").boundingBox();assert.ok(rect&&rect.height>=60&&rect.width>=400);
+ assert.ok(await remote.locator('#na-round-result [data-op="next-round"]').isVisible());
  assert.equal(await tv.locator("[data-bingo-number]").count(),75);
  assert.equal(await tv.locator("[data-bingo-player]").count(),2);
  for(const [i,p] of phones.entries())await p.screenshot({path:dir+"/bingo-phone-"+i+".png"});
