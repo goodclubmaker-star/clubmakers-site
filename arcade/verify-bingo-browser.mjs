@@ -27,11 +27,35 @@ try{
  for(const p of phones){await p.getByRole("button",{name:"무료 칸",exact:true}).waitFor({timeout:25000});assert.equal(await grid(p).count(),25);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))}
  const cards=await Promise.all(phones.map(p=>grid(p).evaluateAll(nodes=>nodes.map(n=>n.getAttribute("aria-label").split(" ")[0]))));
  assert.notDeepEqual(cards[0],cards[1]);
- await tv.waitForFunction(()=>Number(document.querySelector("[data-arcade-bingo]")?.dataset.drawCount)>=3,null,{timeout:35000});
+ const remote=await hc.newPage();await remote.setViewportSize({width:390,height:844});
+ remote.on("pageerror",e=>errors.push(e.message));await remote.goto(base+"/host?room="+code+"&remote=1");
+ await remote.waitForFunction(()=>document.querySelector(".na-remote-status")?.textContent?.includes("연결됨"),null,{timeout:15000});
+ assert.equal(await tv.locator("#na-remote > details").getAttribute("open"),null);
+ let ended=false;
+ for(let count=0;count<25;count++){
+  const active=phones[count%2],other=phones[(count+1)%2];
+  await active.waitForFunction(()=>[...document.querySelectorAll("button[aria-label]")].some(b=>b.getAttribute("aria-label")?.includes("미추첨")&&!b.disabled));
+  assert.equal(await grid(other).count(),25);
+  await other.waitForFunction(()=>[...document.querySelectorAll("button[aria-label]")].filter(b=>b.getAttribute("aria-label")?.includes("미추첨")).every(b=>b.disabled));
+  const button=active.getByRole("button",{name:/미추첨/}).first(),n=(await button.getAttribute("aria-label")).split(" ")[0];
+  await button.tap();
+  await tv.waitForFunction(i=>Number(document.querySelector("[data-arcade-bingo]")?.dataset.drawCount)===i,count+1);
+  assert.equal(await tv.locator('[data-bingo-number="'+n+'"]').getAttribute("data-called"),"true");
+  if(await tv.locator("#na-round-result").isVisible()){ended=true;break}
+  if(await tv.locator("[data-arcade-bingo]").getAttribute("data-phase")!=="playing"){ended=true;break}
+ }
+ assert.ok(ended,"round ends after players choose their numbers");
+ await tv.locator("#na-round-result").waitFor({timeout:12000});
+ assert.match(await tv.locator("#na-round-result .na-result-name").innerText(),/QA-/);
+ await remote.locator('[data-op="next-round"]').waitFor({timeout:12000});
  assert.equal(await tv.locator("[data-bingo-number]").count(),75);
  assert.equal(await tv.locator("[data-bingo-player]").count(),2);
  for(const [i,p] of phones.entries())await p.screenshot({path:dir+"/bingo-phone-"+i+".png"});
  await tv.screenshot({path:dir+"/bingo-tv.png"});
+ await remote.screenshot({path:dir+"/bingo-admin-phone.png"});
+ await remote.locator('[data-op="next-round"]').click();
+ await tv.waitForFunction(()=>Number(document.querySelector("[data-arcade-bingo]")?.dataset.drawCount)===0,null,{timeout:20000});
+ assert.equal((await tv.locator(".opl-room-code").first().count())>0?(await tv.locator(".opl-room-code").first().textContent())?.trim():code,code);
  assert.deepEqual(errors,[]);
- console.log("PASS bingo real TV and two different browser phone boards, 75-number display, auto draws, phone width");
+ console.log("PASS bingo real TV and two different browser phone boards, 75-number display, alternating phone-driven picks, phone width");
 }finally{await desktop.close();await safari.close()}

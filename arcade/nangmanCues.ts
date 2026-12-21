@@ -229,7 +229,7 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
    anim.onfinish=()=>p.remove();anim.oncancel=()=>p.remove();
   }
  }
- let bannerTimer=0,bannerKey="";
+ let bannerTimer=0,bannerKey="",driftFanfareKey="";
  function clearBanner(){window.clearTimeout(bannerTimer);banner.hidden=true;banner.getAnimations().forEach(a=>a.cancel())}
  function showBanner(kind:RoundBanner,title:string){
   clearBanner();banner.dataset.phase=kind;
@@ -369,7 +369,10 @@ export function mountNangmanCues(client:HostSocketClient):()=>void{
   const transition=bannerTrack(input);
   if(transition)showBanner(transition,room!.availableGames.find(g=>g.id===r.gameId)?.displayName??"");
   else if(r.phase==="playing"&&banner.dataset.phase!=="go")clearBanner();
-  const cue=tracker(input);
+  const trackedCue=tracker(input);
+  const driftFinish=r.gameId==="drift-racer"&&!!r.nangmanResult&&driftFanfareKey!==roundKey;
+  if(driftFinish)driftFanfareKey=roundKey;
+  const cue=driftFinish?"finish":trackedCue;
   const actionCue=gameplay({key:room!.code+":"+r.roundNumber+":"+r.gameId,gameId:r.gameId,phase:r.phase,active:true,state:state.game?.gameId===r.gameId&&state.game.roundNumber===r.roundNumber?state.game.state:null,now:performance.now()});
   const snapshot=state.game?.gameId===r.gameId&&state.game.roundNumber===r.roundNumber?state.game.state:null;
   if(r.gameId==="drift-racer"&&r.phase==="playing")updateEngine(snapshot);else stopEngine();

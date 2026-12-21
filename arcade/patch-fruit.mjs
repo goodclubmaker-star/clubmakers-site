@@ -45,7 +45,6 @@ patch(game,"  if (!in0.pointer.live && mouse.active) in0.pointer.setFromMouse(mo
 patch(game,"    const inp = inputFor(slot);\n    const dt = inp.lastSampleAt",`    const inp = inputFor(slot);
     if(sample.touch){
       inp.lastSampleAt=now;inp.pointer.setFromMouse(sample.touch.x,sample.touch.y);
-      inp.pointer.rateDps.yaw=0;inp.pointer.rateDps.pitch=0;
       inp.pointer.live=sample.touch.active;inp.pointer.lastSeen=now;
       if(!sample.touch.active){const player=game.players.get(slot);if(player){player.cursor.active=false;player.trail.clear()}}
       return;
@@ -76,9 +75,10 @@ function finishRound(aborted){
  clearInterval(countdown);countdown=0;starting=false;roundDeadline=0;roundStartedAt=0;delete clock.dataset.deadlineMs;delete clock.dataset.startedAtMs;delete clock.dataset.durationMs;interrupted=aborted;
  if(game.state.phase==='playing')game.end(performance.now());
  const rows=roundSlots.map(slot=>({slot,score:game.getPlayer(slot).score})).sort((a,b)=>b.score-a.score);
- showOverlay('<h1>'+ (aborted?'경기 중단':'경기 종료') +'</h1><div id="final">'+rows.map((p,i)=>'<div>'+ (i+1)+'. P'+(p.slot+1)+' <b>'+p.score+'</b></div>').join('')+'</div><p id="fruit-result-note">'+(bound?(aborted?'중단 · 재경기 필요':'결과 확인 중…'):'시험 경기 · 종합 순위에 자동 반영하지 않습니다.')+'</p>');
+ const winners=rows.filter(p=>p.score===rows[0]?.score).map(p=>'P'+(p.slot+1));
+ showOverlay('<h1>'+ (aborted?'경기 중단':winners.length?'🏆 '+(winners.length>1?'공동 승리 · ':'승자 · ')+winners.join(' · '):'경기 종료') +'</h1><div id="final">'+rows.map((p,i)=>'<div>'+ (i+1)+'. P'+(p.slot+1)+' <b>'+p.score+'</b></div>').join('')+'</div><p id="fruit-result-note">'+(bound?(aborted?'중단 · 재경기 필요':'결과 확인 중…'):'시험 경기 · 종합 순위에 자동 반영하지 않습니다.')+'</p>');
  clock.textContent=aborted?'중단':'FINISH';dock.hidden=false;
- if(bound&&!aborted&&link.socket.connected){submitting=true;link.socket.timeout(3000).emit('fruit-result',rows,(err,ok)=>{submitting=false;committed=!err&&ok===true;const note=$('fruit-result-note');if(note)note.textContent=committed?'종합 순위 반영 완료':'자동 반영 안 됨 · 동점/연결 상태 확인 후 재경기 또는 수동 확정';if(!committed)link.socket.emit('round-lock',false,()=>{});updateFruitDock()})}
+ if(bound&&!aborted&&link.socket.connected){submitting=true;link.socket.timeout(3000).emit('fruit-result',rows,(err,ok)=>{submitting=false;committed=!err&&ok===true;const note=$('fruit-result-note');if(note)note.textContent=committed?'종합 순위 반영 완료':'자동 반영 안 됨 · 동점/연결 상태 확인 후 재경기 또는 수동 확정';if(committed)$('fruit-menu').textContent='다음 조 경기 준비 ▶';else link.socket.emit('round-lock',false,()=>{});updateFruitDock()})}
  else if(link.socket.connected)link.socket.emit('round-lock',false,()=>{});
  updateFruitDock();
 }

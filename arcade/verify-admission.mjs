@@ -276,6 +276,14 @@ try {
     assert.ok(boards.every(b=>b.card?.length===25&&b.card[12]===0&&b.deck===undefined&&b.entries.every(e=>e.card===undefined)));
     assert.equal(new Set(boards.map(b=>b.card.join(","))).size,15);
     input(0,{type:"tap"}); // cannot forge a draw or win
+    let view=publicView;
+    while(!view.winners.length){
+      const i=joins.findIndex(j=>j.data.player.id===view.turnPlayerId);assert.ok(i>=0);
+      const n=boards[i].card.find(n=>n!==0&&!view.called.includes(n));assert.ok(n);
+      const count=view.called.length,updated=watchGame(id,g=>g.state.called.length===count+1,10000);
+      input(i,{type:"bingo-pick",number:n,turn:view.turn});view=await updated;
+      assert.equal(view.called.at(-1),n);
+    }
     const end=await final;
     assert.ok(end.winners.length>0);assert.equal(new Set(end.called).size,end.called.length);
     const called=new Set(end.called),lines=[...Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>r*5+c)),...Array.from({length:5},(_,c)=>Array.from({length:5},(_,r)=>r*5+c)),[0,6,12,18,24],[4,8,12,16,20]];

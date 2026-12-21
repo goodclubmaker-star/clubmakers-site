@@ -40,3 +40,14 @@ patch("server/words.ts",[
  ['(language === "de" || language === "en" || translatedDrawingWord','(language === "de" || translatedDrawingWord'],
  ['(language === "de" || language === "en" ? entry[language] : entry.en)','(language === "de" ? entry.de : entry.en)']
 ]);
+
+
+// P56: Zest category is separate; only its words can be selected in that mode.
+patch("protocol.ts",[['"standard" | "adult" | "all"','"standard" | "adult" | "all" | "zest"']]);
+patch("manifest.ts",[['            id: "all",','            id: "zest",\n            label: "크로스핏 제스트",\n            description: "제스트 친구들과 크로스핏 운동 제시어"\n          },\n          {\n            id: "all",']]);
+patch("catalogText.ts",[['            "all": {','            "zest": {\n              "label": "크로스핏 제스트",\n              "description": "크로스핏 동작 · 와드 · 제스트 친구들"\n            },\n            "all": {']]);
+patch("server/zeichnenUndErratenConfig.ts",[
+ ['value === "standard" || value === "adult" || value === "all"','value === "standard" || value === "adult" || value === "all" || value === "zest"'],
+ ['        id: "all",','        id: "zest",\n        label: "크로스핏 제스트",\n        description: "크로스핏 동작과 제스트 모임"\n      },\n      {\n        id: "all",']
+]);
+patch("server/words.ts",[['  if (language === "en") {','  const zest = ["케틀밸","오버헤드스쿼트","링로우","신희섭","화이트쇼콜라","카렌","프란","버피","월볼","박스점프","데드리프트","스내치","클린앤저크","쓰러스터","풀업","머슬업","더블언더","토투바","핸드스탠드 푸시업","로잉","어썰트바이크","바벨","덤벨","줄넘기","플랭크","에어스쿼트","파워클린","고블릿스쿼트","월워크","초크","타이머","와드","AMRAP","EMOM","머피","크로스핏 제스트"];\n  if (category === "zest") return zest;\n  if (language === "en") {']]);
