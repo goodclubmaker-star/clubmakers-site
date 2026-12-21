@@ -31,6 +31,10 @@ try{
  remote.on("pageerror",e=>errors.push(e.message));await remote.goto(base+"/host?room="+code+"&remote=1");
  await remote.waitForFunction(()=>document.querySelector(".na-remote-status")?.textContent?.includes("연결됨"),null,{timeout:15000});
  assert.equal(await tv.locator("#na-remote > details").getAttribute("open"),null);
+ await remote.locator(".na-tv-preferences > summary").click();
+ await remote.locator('[data-tv-pref="music"]').evaluate(el=>{el.value="35";el.dispatchEvent(new Event("change",{bubbles:true}))});
+ await tv.waitForFunction(()=>document.querySelector("[data-na-unified-settings] input[type=range]")?.value==="35");
+ await remote.locator(".na-tv-preferences > summary").click();
  let ended=false;
  for(let count=0;count<25;count++){
   const active=phones[count%2],other=phones[(count+1)%2];
