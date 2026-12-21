@@ -69,4 +69,29 @@ try{
  assert.equal((await tv.locator(".opl-room-code").first().count())>0?(await tv.locator(".opl-room-code").first().textContent())?.trim():code,code);
  assert.deepEqual(errors,[]);
  console.log("PASS bingo real TV and two different browser phone boards, 75-number display, alternating phone-driven picks, phone width");
+ // P58: real phone drawer can accept a submitted variant; the guesser cannot.
+ const drawingTV=await hc.newPage();drawingTV.on("pageerror",e=>errors.push(e.message));
+ await drawingTV.goto(base+"/");await drawingTV.locator(".hosted-create").click();
+ await drawingTV.waitForFunction(()=>/^[A-Z0-9]{4}$/.test(document.querySelector(".opl-room-code")?.textContent?.trim()??""),null,{timeout:20000});
+ const drawCode=(await drawingTV.locator(".opl-room-code").innerText()).trim(),drawPhones=[];
+ for(const [engine,label,width,height] of [[desktop,"판정QA-1",360,800],[safari,"판정QA-2",390,844]]){
+  const ctx=await engine.newContext({viewport:{width,height},hasTouch:true,locale:"ko-KR"});
+  const page=await ctx.newPage();page.on("pageerror",e=>errors.push(e.message));drawPhones.push({page,label});
+  await page.goto(base+"/controller/#join?room="+drawCode+"&lang=en");await page.locator("form input").nth(0).fill(drawCode);await page.locator("form input").nth(1).fill(label);await page.locator('form button[type="submit"]').click();
+  await drawingTV.locator(".opl-player-name").filter({hasText:label}).waitFor();
+ }
+ await drawingTV.locator('[data-game-id="zeichnen-und-erraten"]').click();
+ for(const {page} of drawPhones)await page.getByRole("button",{name:"준비 완료",exact:true}).tap();
+ for(const item of drawPhones){await item.page.locator("[data-na-drawing-role]").waitFor({timeout:20000});item.role=await item.page.locator("[data-na-drawing-role]").getAttribute("data-na-drawing-role")}
+ const drawer=drawPhones.find(p=>p.role==="drawer"),guesser=drawPhones.find(p=>p.role==="guesser");assert.ok(drawer&&guesser);
+ const form=guesser.page.locator("[data-na-guess-form]");
+ await guesser.page.waitForFunction(()=>!!document.querySelector("[data-na-guess-form] input")&&!document.querySelector("[data-na-guess-form] input").disabled);
+ await form.locator("input").fill("핸드스텐드 푸쉬업");await form.locator('button[type="submit"]').tap();
+ const accept=drawer.page.locator("[data-na-accept-guess]").first();await accept.waitFor({timeout:15000});
+ assert.equal(await guesser.page.locator("[data-na-accept-guess]").count(),0);
+ await drawer.page.screenshot({path:dir+"/drawing-drawer-adjudication.png"});await accept.tap();
+ await drawingTV.locator("#na-round-result").waitFor({timeout:15000});
+ assert.match(await drawingTV.locator("#na-round-result .na-result-name").innerText(),new RegExp(guesser.label));
+ assert.deepEqual(errors,[]);console.log("PASS real drawer phone accepts alternative guess; guesser has no accept control");
+
 }finally{await desktop.close();await safari.close()}

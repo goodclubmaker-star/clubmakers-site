@@ -120,7 +120,7 @@ try {
   const guessers=clients.map((_,i)=>i).filter(i=>i!==drawer);
   const wrong=nextGame(host,g=>g.state.guesses?.length>=10);
   for(const i of guessers)input(i,{type:"guess:submit",guess:"정답아님테스트"});
-  await wrong;
+  const oldGuesses=await wrong;const staleGuessId=oldGuesses.guesses[0].guessId;assert.ok(staleGuessId);
   const done=state(r=>r.selectedGameId==="zeichnen-und-erraten"&&r.currentRound?.phase==="finished");
   const reveal=nextGame(host,g=>g.state.revealedWord===word);
   input(guessers[0],{type:"guess:submit",guess:word});
@@ -128,6 +128,37 @@ try {
   assert.equal(revealed.winnerPlayerId,joins[guessers[0]].data.player.id);
   const drawingResult=await done;assert.equal(drawingResult.players.length,15);await verifyMenu("zeichnen-und-erraten",drawingResult);
   console.log("PASS 15-player Korean drawing round, private prompt, shared strokes and correct guess");
+  // Re-select the same game, test a real alternative answer, and prove that
+  // the sender cannot impersonate the drawer or reuse a previous-round ID.
+  const manualSelection=state(r=>r.selectedGameId==="zeichnen-und-erraten");
+  host.emit("game:select",{roomCode,gameId:"zeichnen-und-erraten"});await manualSelection;
+  const manualViews=Promise.all([host,...clients].map(s=>nextGame(s,g=>g.phase==="playing")));
+  clients.forEach((s,i)=>s.emit("player:ready",{roomCode,playerId:joins[i].data.player.id,isReady:true}));
+  const [, ...manualPrivate]=await manualViews;
+  const drawer2=manualPrivate.findIndex(v=>v.isDrawer),guesser2=clients.findIndex((_,i)=>i!==drawer2);
+  assert.ok(drawer2>=0&&guesser2>=0);
+  const secret2=manualPrivate[drawer2].secretWord,alias=secret2+" 별칭";
+  const aliasSeen=nextGame(clients[drawer2],g=>g.state.guesses?.some(e=>e.guess===alias));
+  input(guesser2,{type:"guess:submit",guess:alias});
+  const aliasView=await aliasSeen;
+  const candidate=aliasView.guesses.find(e=>e.guess===alias);assert.ok(candidate?.guessId&&!candidate.correct);
+  input(guesser2,{type:"guess:accept",guessId:candidate.guessId,playerId:joins[drawer2].data.player.id});
+  input(drawer2,{type:"guess:accept",guessId:staleGuessId});
+  await sleep(250);
+  const unchanged=nextGame(host,g=>g.phase==="playing"&&g.state.guesses?.some(e=>e.guess==="미확정답안"));
+  input(guesser2,{type:"guess:submit",guess:"미확정답안"});await unchanged;
+  const manualDone=state(r=>r.selectedGameId==="zeichnen-und-erraten"&&r.currentRound?.phase==="finished");
+  const accepted=nextGame(host,g=>g.state.revealedWord===secret2&&g.state.winnerPlayerId===joins[guesser2].data.player.id);
+  input(drawer2,{type:"guess:accept",guessId:candidate.guessId});input(drawer2,{type:"guess:accept",guessId:candidate.guessId});
+  const adjudicated=await accepted;assert.ok(adjudicated.guesses.some(e=>e.guessId===candidate.guessId&&e.correct&&e.acceptedByDrawer));
+  const manualResult=await manualDone;
+  for(const player of manualResult.players){
+    const before=drawingResult.players.find(p=>p.id===player.id).score;
+    assert.equal(player.score-before,[joins[drawer2].data.player.id,joins[guesser2].data.player.id].includes(player.id)?1:0);
+  }
+  await verifyMenu("zeichnen-und-erraten",manualResult);
+  console.log("PASS drawer-only manual alias acceptance, stale and forged IDs rejected, correct scoring exactly once");
+
   function watchGame(id,pred,ms=30000){
     return new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>{host.off("game:state",h);reject(Error("timing state timeout "+id))},ms);
