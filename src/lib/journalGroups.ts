@@ -1,9 +1,9 @@
-// 공작소 일지 묶음: 작업일지 / 분석일지 / 컬럼 / 연재
+// 공작소 일지 묶음: 작업일지 / 스윙분석·리포트 / 컬럼 / 연재
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const CATEGORY_LABELS: Record<string, { ko: string; emoji: string }> = {
   log:    { ko: '작업 일지',       emoji: '🔧' },
-  analysis: { ko: '분석 일지',     emoji: '🔍' },
+  analysis: { ko: '스윙분석·리포트', emoji: '🔍' },
   data:   { ko: '측정 데이터',     emoji: '📏' },
   column: { ko: '컬럼',            emoji: '✍️' },
   review: { ko: '샤프트·헤드 리뷰', emoji: '📐' },
@@ -23,8 +23,8 @@ export const GROUPS: Record<GroupKey, { name: string; en: string; lead: string; 
     lead: '공작소에 들어온 클럽의 작업·측정·진단 기록입니다. 리샤프팅, 그립 교체, 라이·로프트 조정, 수리, 실측 데이터를 올립니다.',
   },
   analysis: {
-    name: '분석일지', en: 'FITTING ANALYSIS', path: '/journal/analysis/', cats: ['analysis'],
-    lead: '론치모니터와 K-VEST로 잰 스윙 분석 기록입니다. 어떤 증상을 어떻게 재고, 무엇을 먼저 바꿨는지 적습니다. 손님을 알 수 있는 내용은 싣지 않습니다.',
+    name: '스윙분석·리포트', en: 'SWING REPORT', path: '/journal/swing-report/', cats: ['analysis'],
+    lead: 'K-VEST와 론치모니터, 스윙 영상으로 분석한 실제 리포트입니다. 증상부터 원인, 클럽 조정, 연습 과제까지 그대로 정리했습니다.',
   },
   column: {
     name: '컬럼', en: 'COLUMN', path: '/journal/column/', cats: ['column', 'review', 'trends'],

@@ -27,7 +27,7 @@ const tabs = [
 
 <BaseLayout
   title="공작소 일지"
-  description="골프채공작소의 작업일지·분석일지·컬럼·연재. 리샤프팅과 피팅 작업 기록, 샤프트·헤드 이야기, 새로 쓰는 『실제적인 클럽피팅』을 올립니다."
+  description="골프채공작소의 작업일지·스윙분석·리포트·컬럼·연재. 리샤프팅과 피팅 작업 기록, 샤프트·헤드 이야기, 새로 쓰는 『실제적인 클럽피팅』을 올립니다."
   schemaType="CollectionPage"
   keywords="공작소 일지, 골프채공작소 작업일지, 클럽피팅 일지, 샤프트 교체 사례, 샤프트 리뷰, 실제적인 클럽피팅 연재, 채기웅"
 >
@@ -91,13 +91,13 @@ const tabs = [
           <div class="jsec-head">
             <div>
               <p class="section-eyebrow">{GROUPS.analysis.en} · {GROUPS.analysis.name}</p>
-              <h2 class="jsec-title">분석일지</h2>
+              <h2 class="jsec-title">스윙분석·리포트</h2>
               <p class="jsec-lead">{GROUPS.analysis.lead}</p>
             </div>
             {analysisEntries.length > SHOW && <a class="jsec-more" href={GROUPS.analysis.path}>전체 {analysisEntries.length}편 보기 →</a>}
           </div>
-          {analysisEntries.length ? <JournalList entries={analysisEntries.slice(0, SHOW)} headingTag="h3" /> : <p class="jsec-empty">첫 분석일지를 준비하고 있습니다.</p>}
-          {analysisEntries.length > SHOW && <a class="jsec-more jsec-more-bottom" href={GROUPS.analysis.path}>분석일지 전체 보기 →</a>}
+          {analysisEntries.length ? <JournalList entries={analysisEntries.slice(0, SHOW)} headingTag="h3" /> : <p class="jsec-empty">첫 스윙분석·리포트를 준비하고 있습니다.</p>}
+          {analysisEntries.length > SHOW && <a class="jsec-more jsec-more-bottom" href={GROUPS.analysis.path}>스윙분석·리포트 전체 보기 →</a>}
         </div>
       </section>
       )}

@@ -23,6 +23,18 @@ const schema = {
   </section>
   <section class="section">
     <div class="section-content-narrow">
+      <div class="flow">
+        <h2>리포트는 이 순서로 씁니다</h2>
+        <ol>
+          <li><strong>인터뷰</strong> 무엇이 불편한지 듣습니다</li>
+          <li><strong>진단</strong> 공과 클럽의 움직임을 잽니다</li>
+          <li><strong>해석</strong> 몸의 움직임과 연결해 원인을 찾습니다</li>
+          <li><strong>전략</strong> 지금 할 것과 나중에 할 것을 나눕니다</li>
+          <li><strong>클럽 처방</strong> 길이, 무게, 강성을 숫자로 정합니다</li>
+          <li><strong>연습 과제</strong> 다음에 만날 때까지 할 것을 정합니다</li>
+        </ol>
+        <p>손님의 이름은 싣지 않고, 사진의 얼굴은 모자이크합니다. 분석 방법은 <a href="/swing-analysis/">스윙 분석 안내</a>에 있습니다.</p>
+      </div>
       {entries.length ? <JournalList entries={entries} /> : <p class="empty">아직 글이 없습니다.</p>}
     </div>
   </section>
@@ -33,4 +45,10 @@ const schema = {
   .back:hover { color: var(--green); }
   .count { font-size: 14px; color: var(--green); font-weight: 600; margin: 0; }
   .empty { padding: 40px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 8px; color: var(--grey); }
+  .flow { margin: 0 0 40px; padding: 26px 26px 20px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; }
+  .flow h2 { font-family: var(--font-serif); font-size: 21px; margin: 0 0 14px; }
+  .flow ol { margin: 0 0 14px; padding-left: 1.3em; line-height: 1.9; font-size: 15px; }
+  .flow strong { color: var(--green); margin-right: 4px; }
+  .flow p { margin: 0; font-size: 14px; color: var(--grey); }
+  .flow a { color: var(--green); }
 </style>
