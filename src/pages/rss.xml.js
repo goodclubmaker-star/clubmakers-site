@@ -1,5 +1,6 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
+import { entryPath } from "../lib/journalGroups";
 
 // 공작소 일지 RSS 피드 — /rss.xml
 // 저널 페이지와 동일한 필터(draft 제외 + 예약 발행)를 써야 한다.
@@ -22,7 +23,7 @@ export async function GET(context) {
       description: post.data.description ?? '',
       pubDate: post.data.pubDate,
       categories: post.data.tags,
-      link: `/journal/${post.slug}/`,
+      link: entryPath(post),
     })),
     customData: '<language>ko</language>',
   });

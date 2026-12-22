@@ -1,7 +1,7 @@
 ---
 // 공작소 일지 카드 목록 — /journal, /journal/log, /journal/column 공용
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORY_LABELS, CLUB_LABELS, formatDateKst } from '../lib/journalGroups';
+import { CATEGORY_LABELS, CLUB_LABELS, entryPath, formatDateKst } from '../lib/journalGroups';
 interface Props { entries: CollectionEntry<'journal'>[]; headingTag?: 'h2' | 'h3' }
 const { entries, headingTag = 'h2' } = Astro.props;
 const H = headingTag;
@@ -10,7 +10,7 @@ const H = headingTag;
   {entries.map((entry) => {
     const cat = CATEGORY_LABELS[entry.data.category] || CATEGORY_LABELS.log;
     return (
-      <a href={`/journal/${entry.slug}/`} class="journal-card">
+      <a href={entryPath(entry)} class="journal-card">
         <div class="journal-meta">
           <span class={`journal-cat journal-cat-${entry.data.category}`}>{cat.emoji} {cat.ko}</span>
           {entry.data.clubType && <span class="journal-club">{CLUB_LABELS[entry.data.clubType]}</span>}

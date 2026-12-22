@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { postsUsingTerm } from '../../lib/related';
+import { entryPath } from '../../lib/journalGroups';
 
 export async function getStaticPaths() {
   const entries = await getCollection('glossary', ({ data }) => {
@@ -162,7 +163,7 @@ const related = allEntries
         <h2>이 용어가 나오는 일지</h2>
         <div class="related-grid">
           {usedIn.map((e) => (
-            <a href={`/journal/${e.slug}`} class="related-term-card">
+            <a href={entryPath(e)} class="related-term-card">
               <p class="related-term-title">{e.data.title}</p>
               {e.data.description && (
                 <p class="related-term-def">{e.data.description}</p>

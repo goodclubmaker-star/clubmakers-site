@@ -6,9 +6,8 @@ import { GROUPS, groupOf, publishedJournal } from '../../lib/journalGroups';
 
 // 발행된 일지 (draft 제외 + 예약 발행, 최신순)
 // pubDate가 미래인 글은 빌드 시점에 제외 → 시각이 지난 뒤 재빌드되면 나타난다 (.github/workflows/scheduled-publish.yml)
-const entries = await publishedJournal();
+const entries = (await publishedJournal()).filter((e) => groupOf(e) !== 'analysis'); // 스윙 리포트는 /swing-report/ 에 따로
 const logEntries = entries.filter((e) => groupOf(e) === 'log');
-const analysisEntries = entries.filter((e) => groupOf(e) === 'analysis');
 const columnEntries = entries.filter((e) => groupOf(e) === 'column');
 
 // 연재
@@ -19,7 +18,6 @@ const pfRecent = [...pfEntries].sort((a, b) => b.data.pubDate.valueOf() - a.data
 const SHOW = 6;
 const tabs = [
   { key: 'log', ...GROUPS.log, count: logEntries.length, anchor: '#log' },
-  ...(analysisEntries.length ? [{ key: 'analysis', ...GROUPS.analysis, count: analysisEntries.length, anchor: '#analysis' }] : []),
   { key: 'column', ...GROUPS.column, count: columnEntries.length, anchor: '#column' },
   { key: 'series', ...GROUPS.series, count: pfEntries.length, anchor: '#series' },
 ];
@@ -27,7 +25,7 @@ const tabs = [
 
 <BaseLayout
   title="공작소 일지"
-  description="골프채공작소의 작업일지·스윙분석·리포트·컬럼·연재. 리샤프팅과 피팅 작업 기록, 샤프트·헤드 이야기, 새로 쓰는 『실제적인 클럽피팅』을 올립니다."
+  description="골프채공작소의 작업일지·컬럼·연재. 리샤프팅과 피팅 작업 기록, 샤프트·헤드 이야기, 새로 쓰는 『실제적인 클럽피팅』을 올립니다."
   schemaType="CollectionPage"
   keywords="공작소 일지, 골프채공작소 작업일지, 클럽피팅 일지, 샤프트 교체 사례, 샤프트 리뷰, 실제적인 클럽피팅 연재, 채기웅"
 >
@@ -84,23 +82,6 @@ const tabs = [
           {logEntries.length > SHOW && <a class="jsec-more jsec-more-bottom" href={GROUPS.log.path}>작업일지 전체 보기 →</a>}
         </div>
       </section>
-
-      {analysisEntries.length > 0 && (
-      <section class="section jsec jsec-line" id="analysis">
-        <div class="section-content-narrow">
-          <div class="jsec-head">
-            <div>
-              <p class="section-eyebrow">{GROUPS.analysis.en} · {GROUPS.analysis.name}</p>
-              <h2 class="jsec-title">스윙분석·리포트</h2>
-              <p class="jsec-lead">{GROUPS.analysis.lead}</p>
-            </div>
-            {analysisEntries.length > SHOW && <a class="jsec-more" href={GROUPS.analysis.path}>전체 {analysisEntries.length}편 보기 →</a>}
-          </div>
-          {analysisEntries.length ? <JournalList entries={analysisEntries.slice(0, SHOW)} headingTag="h3" /> : <p class="jsec-empty">첫 스윙분석·리포트를 준비하고 있습니다.</p>}
-          {analysisEntries.length > SHOW && <a class="jsec-more jsec-more-bottom" href={GROUPS.analysis.path}>스윙분석·리포트 전체 보기 →</a>}
-        </div>
-      </section>
-      )}
 
       <!-- 컬럼 -->
       <section class="section jsec jsec-alt" id="column">
@@ -174,7 +155,7 @@ const tabs = [
   .journal-hero { background: var(--bg-cream); }
 
   /* 묶음 바로가기 */
-  .jgroups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 760px; margin-top: .5rem; }
+  .jgroups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 620px; margin-top: .5rem; }
   .jgroup {
     display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 8px;
     background: var(--bg); border: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: border-color .2s, transform .2s;
@@ -194,7 +175,7 @@ const tabs = [
   .jsec-more:hover { text-decoration: underline; }
   .jsec-more-bottom { display: inline-block; margin-top: 18px; }
   .jsec-empty { padding: 28px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 8px; color: var(--grey); font-size: 14px; margin: 0; }
-  @media (max-width: 560px) { .jgroups { gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .jgroup { padding: 10px 10px; } .jgroup-name { font-size: 16px; } }
+  @media (max-width: 560px) { .jgroups { gap: 6px; } .jgroup { padding: 10px 10px; } .jgroup-name { font-size: 16px; } }
 
   /* 연재 배너 */
   .series-banner-wrap { padding-bottom: 0; }

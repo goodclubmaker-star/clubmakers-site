@@ -19,5 +19,5 @@ export async function onRequestPost({ request, env, params }) {
   const at = nowKst();
   await g.db.prepare("UPDATE studio_posts SET status = 'published', draft = ?, meta = ?, file = ?, commit_url = ?, updated_at = ? WHERE id = ?")
     .bind(draft, JSON.stringify(meta), file, r.commitUrl, at, params.id).run();
-  return json({ ok: true, file, updated: r.updated, commitUrl: r.commitUrl, journalUrl: `/journal/${file.replace(/\.md$/, "")}/` });
+  return json({ ok: true, file, updated: r.updated, commitUrl: r.commitUrl, journalUrl: `/${meta.category === "analysis" ? "swing-report" : "journal"}/${file.replace(/\.md$/, "")}/` });
 }

@@ -1,5 +1,6 @@
 // 작업대 'SEO 점검'용 — 발행된 공작소 일지 전체 (빌드할 때 만들어짐)
 import { getCollection } from 'astro:content';
+import { entryPath } from "../../lib/journalGroups";
 
 export async function GET() {
   const now = new Date();
@@ -9,7 +10,7 @@ export async function GET() {
     .map((e) => ({
       slug: e.slug,
       file: e.id,
-      url: `/journal/${e.slug}/`,
+      url: entryPath(e),
       title: e.data.title,
       description: e.data.description || '',
       tags: e.data.tags || [],
