@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+// 공개 전 검사. 하나라도 걸리면 종료 코드 1 — 그 글은 올리지 않는다.
+//   node scripts/journal/check.mjs 글.md [--names 이름목록.txt]
+//   이름목록: 한 줄에 손님 이름 하나(저장소에 넣지 말 것). 스윙 리포트는 꼭 필요하다.
+// 기록:  node scripts/journal/check.mjs --done <시트·세션 id> <club|shaft|setting|report>   이미 쓴 것인지: --used <id> <갈래>
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const STATE = path.join(ROOT, 'scripts/data/auto-journal.json');
+const a = process.argv.slice(2);
+// 공개 저장소라 원래 id 대신 해시만 남긴다.
+const key = (id, kind) => createHash('sha256').update(`${id}:${kind}`).digest('hex').slice(0, 16);
+const state = () => JSON.parse(readFileSync(STATE, 'utf8'));
+if (a[0] === '--used' || a[0] === '--done') {
+  const s = state(), k = key(a[1], a[2]);
+  if (!a[1] || !['club', 'shaft', 'setting', 'report'].includes(a[2])) throw new Error('id 와 갈래가 필요합니다');
+  if (a[0] === '--used') console.log(s.done.includes(k) ? 'used' : 'new');
+  else { if (!s.done.includes(k)) s.done.push(k); writeFileSync(STATE, JSON.stringify(s, null, 1) + '\n'); }
+  process.exit(0);
+}
+
+const file = path.resolve(a[0]);
+const src = readFileSync(file, 'utf8');
+const m = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+const bad = [];
+const no = (ok, msg) => { if (!ok) bad.push(msg); };
+no(m, '머리말이 없습니다');
+const fm = m?.[1] ?? '', body = m?.[2] ?? '';
+const g = (k) => (fm.match(new RegExp(`^${k}: *(.*)$`, 'm'))?.[1] ?? '').replace(/^"|"$/g, '');
+const report = g('category') === 'analysis';
+const name = path.basename(file, '.md'), title = g('title'), desc = g('description');
+no(/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(name), '파일 이름은 날짜-영문소문자');
+no(['log', 'review', 'analysis'].includes(g('category')), '분류는 log, review, analysis 중 하나');
+no(title.length >= 10 && title.length <= 45, `제목 ${title.length}자 (10~45)`);
+no(!/^(골프채\s*공작소|클럽메이커스)/.test(title), '제목이 상호로 시작');
+no(desc.length >= 40 && desc.length <= 120, `요약 ${desc.length}자 (40~120)`);
+const tags = [...(fm.match(/^tags: *\[(.*)\]/m)?.[1] ?? '').matchAll(/"([^"]+)"/g)];
+no(tags.length >= 3 && tags.length <= 8, `태그 ${tags.length}개 (3~8)`);
+no((body.match(/^## /gm) ?? []).length >= 2, '소제목 2개 이상');
+no(body.replace(/\s|[|#*-]/g, '').length >= 600, '본문 600자 이상');
+const dir = path.dirname(file);
+for (const f of readdirSync(dir)) if (f !== path.basename(file) && f.endsWith('.md'))
+  no(!readFileSync(path.join(dir, f), 'utf8').includes(`title: "${title}"`), `같은 제목이 있음: ${f}`);
+const imgs = [...body.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)];
+no(imgs.length >= 1 || /^cover: *"\/images/m.test(fm), '그림이 없습니다');
+for (const [, alt, p] of imgs) { no(alt.length >= 8, `그림 설명이 짧음: ${p}`); no(p.startsWith('/images/') && existsSync(path.join(ROOT, 'public', p)), `그림 파일 없음: ${p}`); }
+const cover = g('cover'); if (cover) no(existsSync(path.join(ROOT, 'public', cover)), `대표 그림 없음: ${cover}`);
+for (const [, s] of body.matchAll(/\(\/glossary\/([a-z0-9-]+)\/\)/g)) no(existsSync(path.join(ROOT, 'src/content/glossary', s + '.md')), `용어 글 없음: ${s}`);
+for (const [, s] of body.matchAll(/\(\/(?:journal|swing-report)\/(\d{4}-[^/)]+)\/\)/g)) no(existsSync(path.join(dir, s + '.md')), `연결한 글 없음: ${s}`);
+for (const p of body.split('\n')) no((p.replace(/\\~/g, '').match(/~/g) ?? []).length < 2 || p.startsWith('|'), `물결표 두 개 — 취소선이 됩니다. \\~ 로: ${p.slice(0, 40)}`);
+const all = `${title}\n${desc}\n${fm}\n${body}`;
+const hit = (re, why) => { const x = all.match(re); no(!x, `${why}: ${x?.[0]}`); };
+hit(/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/, '전화번호');
+hit(/[™®]|최고의|완벽한|혁신적|강력 추천|샤프트 거동/, '쓰지 않는 표현');
+hit(/\d[\d,]*\s*만?\s*원(?![가-힣])/, '금액');
+hit(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/, '내부 번호');
+hit(/supabase|screenshots\//i, '내부 주소');
+if (report) {
+  no(/님\(가명\)/.test(body), '가명 표시가 없습니다');
+  hit(/부상|수술|재활|통증|디스크|골절|관절염|엘보|진단서|질환|병원|복용|시니어|\d+\s*(세|살)(?![가-힣])|\d{2}대\s|신장|체중|키\s*\d{3}|직업|거주/, '건강·신상');
+  no(!/\.(png|webp)\)/.test(body), '리포트에는 사진을 넣지 않습니다');
+}
+const ni = a.indexOf('--names');
+if (ni > 0) {
+  for (const raw of readFileSync(a[ni + 1], 'utf8').split('\n')) {
+    const n = raw.replace(/\s/g, '');
+    if (n.length >= 3 && n !== '채기웅') no(!all.replace(/\s/g, '').includes(n), '손님 이름이 들어 있음(가명 포함)');
+  }
+} else no(!report, '스윙 리포트는 --names 로 이름 검사를 해야 합니다');
+if (bad.length) { console.error('공개 불가\n- ' + [...new Set(bad)].join('\n- ')); process.exit(1); }
+console.log('통과');
