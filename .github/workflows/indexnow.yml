@@ -33,8 +33,12 @@ jobs:
                   urls.add(f'{site}/{p}/' if p else f'{site}/')
               m = re.match(r'src/content/(journal|glossary)/(.+)\.mdx?$', f)
               if m:
-                  urls.add(f'{site}/{m.group(1)}/{m.group(2)}/')
-                  urls.add(f'{site}/{m.group(1)}/')
+                  base = m.group(1)
+                  # 스윙분석·리포트는 /swing-report/ 아래에 있다
+                  if base == 'journal' and os.path.exists(f) and re.search(r'^category: *analysis', open(f, encoding='utf-8').read(), re.M):
+                      base = 'swing-report'
+                  urls.add(f'{site}/{base}/{m.group(2)}/')
+                  urls.add(f'{site}/{base}/')
               m = re.match(r'public/(.+)$', f)
               if m and (f.endswith('.html') or f.endswith('llms.txt')):
                   p = m.group(1)
