@@ -13,6 +13,7 @@ const journalCollection = defineCollection({
     updatedDate: z.coerce.date().optional(),
     category: z.enum([
       'log',
+      'analysis',
       'review',
       'trends',
       'series',

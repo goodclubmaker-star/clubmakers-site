@@ -27,6 +27,7 @@ const { Content } = await entry.render();
 // 카테고리 라벨
 const categoryLabels: Record<string, { ko: string; emoji: string }> = {
   log:    { ko: '작업 일지',     emoji: '🔧' },
+  analysis: { ko: '분석 일지',  emoji: '🔍' },
   review: { ko: '샤프트·헤드 리뷰', emoji: '📐' },
   trends: { ko: '장비 트렌드',    emoji: '📊' },
   series: { ko: '연재',          emoji: '📖' },
@@ -275,6 +276,7 @@ const related = relatedPosts(entry, allEntries, 4);
     border-radius: 100px;
   }
   .article-cat-log    { background: rgba(15, 41, 34, 0.08); color: var(--green); }
+  .article-cat-analysis { background: rgba(15, 127, 90, 0.10); color: #0B6547; }
   .article-cat-review { background: rgba(184, 152, 92, 0.15); color: var(--gold); }
   .article-cat-trends { background: rgba(70, 110, 200, 0.10); color: #2E5BBA; }
   .article-cat-series { background: rgba(184, 152, 92, 0.16); color: #8A6A2E; }
