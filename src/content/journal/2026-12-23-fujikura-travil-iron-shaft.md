@@ -35,7 +35,7 @@ draft: false
 
 ![미즈노 MX Forged 후지쿠라 TRAVIL 장착 작업시트](/images/journal/2026-12-23-fujikura-travil-iron-shaft/03-worksheet.jpg)
 
-| 번호 | 헤드무게 | 더하기 전 | 완성 |
+| 번호 | 헤드무게 | 처음 스윙웨이트 | 완성 스윙웨이트 |
 |---|---|---|---|
 | 5번 | 248g | C6 | C9.5 |
 | 6번 | 254.9g | C7.5 | D0 |

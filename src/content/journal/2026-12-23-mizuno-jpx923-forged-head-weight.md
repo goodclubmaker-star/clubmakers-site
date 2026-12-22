@@ -1,5 +1,5 @@
 ---
-title: "미즈노 JPX923 Forged 아이언 스펙과 헤드무게 실측｜NS PRO 950GH"
+title: "미즈노 JPX923 Forged 아이언 스펙과 헤드무게 실측"
 description: "미즈노 JPX923 Forged의 로프트·라이각과 5번~9번 헤드무게 실측값입니다. 번호 사이 간격이 고르지 않아 헤드마다 더한 무게가 달랐던 이유를 적었습니다."
 pubDate: 2026-12-23T00:00:00+09:00
 category: review
