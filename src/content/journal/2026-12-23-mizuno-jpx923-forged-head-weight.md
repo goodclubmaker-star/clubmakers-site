@@ -6,6 +6,7 @@ category: review
 tags: ["아이언", "미즈노", "JPX923 Forged", "헤드무게", "스윙웨이트", "NS PRO 950GH"]
 clubType: iron
 cover: "/images/journal/2026-12-23-mizuno-jpx923-forged-head-weight/01-head-weight.jpg"
+naverMobile: true
 draft: false
 ---
 

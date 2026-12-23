@@ -138,7 +138,7 @@ const related = relatedPosts(entry, allEntries, 4);
     )}
 
     <!-- 본문 -->
-    <div class="article-body">
+    <div class:list={["article-body", entry.data.naverMobile && "nvm"]}>
       <Content />
     </div>
 
@@ -579,5 +579,29 @@ const related = relatedPosts(entry, allEntries, 4);
     .article-cta { padding: 28px 22px; }
     .related-entries { padding: 22px 20px; }
     .article-date { width: 100%; margin-left: 0; }
+  }
+
+  /* 네이버 모바일 양식 — 휴대폰에서만: 가운데 정렬, 문장마다 줄바꿈, 표는 목록 */
+  .nvm :global(.nvm-br) { display: none; }
+  @media (max-width: 640px) {
+    .nvm { text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+    .nvm :global(.nvm-br) { display: inline; }
+    .nvm :global(p) { margin-bottom: 30px; }
+    .nvm :global(h2) { font-size: 21px; margin: 56px 0 26px; padding-top: 32px; }
+    .nvm :global(h3) { font-size: 18px; margin: 40px 0 18px; }
+    .nvm :global(ul), .nvm :global(ol) { padding-left: 0; list-style-position: inside; }
+    .nvm :global(ul) { list-style: none; }
+    .nvm :global(blockquote p:last-child) { margin-bottom: 0; }
+    .nvm :global(li) { margin-bottom: 14px; }
+    .nvm :global(blockquote) { border-left: 0; font-style: normal; }
+    .nvm :global(table), .nvm :global(tbody), .nvm :global(tr), .nvm :global(td) { display: block; width: auto; }
+    .nvm :global(thead) { display: none; }
+    .nvm :global(table) { font-size: 15.5px; margin: 8px 0 32px; }
+    .nvm :global(tr) { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .nvm :global(tr:last-child) { border-bottom: 0; }
+    .nvm :global(td) { padding: 0; border: 0; text-align: center; line-height: 1.8; }
+    .nvm :global(td:first-child) { font-weight: 700; color: var(--ink); }
+    .nvm :global(td:empty) { display: none; }
+    .nvm :global(td[data-label]:not([data-label=""])::before) { content: attr(data-label) " "; color: var(--grey); }
   }
 </style>

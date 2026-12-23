@@ -7,6 +7,7 @@ tags: ["드라이버", "드라이버 슬라이스", "훅", "스윙 분석", "페
 clubType: driver
 cover: "/images/journal/2026-12-23-driver-slice-hook-face-analysis/01-path-face.jpg"
 relatedSymptom: "/topics/slice-hook/"
+naverMobile: true
 draft: false
 ---
 

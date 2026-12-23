@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import rehypeNaverMobile from './src/lib/rehypeNaverMobile.mjs';
 
 const SITE = 'https://myclubmakers.com';
 
@@ -41,6 +42,7 @@ export default defineConfig({
     customPages: staticPages(),
     filter: (page) => { const p = new URL(page).pathname; return !isPersonal(p) && !p.startsWith('/swing-care'); },
   })],
+  markdown: { rehypePlugins: [rehypeNaverMobile] },
   build: {
     format: 'directory',
   },

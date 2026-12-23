@@ -6,6 +6,7 @@ category: review
 tags: ["아이언", "후지쿠라", "TRAVIL", "트라빌", "아이언 샤프트", "CPM", "샤프트교체"]
 clubType: iron
 cover: "/images/journal/2026-12-23-fujikura-travil-iron-shaft/01-swing-weight.jpg"
+naverMobile: true
 draft: false
 ---
 

@@ -36,6 +36,7 @@ const journalCollection = defineCollection({
     seriesNo: z.number().optional(),     // 원고 순서 (정렬용)
     seriesPart: z.string().optional(),   // 'PART 1' 등 묶음 이름
     cover: z.string().optional(),        // 대표 사진 경로 (/images/journal/...)
+    naverMobile: z.boolean().default(false), // 휴대폰에서 네이버 모바일 양식으로 보이기
     draft: z.boolean().default(false),
   }),
 });

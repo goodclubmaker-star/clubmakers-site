@@ -6,6 +6,7 @@ category: log
 tags: ["아이언", "MOI매칭", "프로기어 00", "스틸파이버", "fc80", "미우라 웨지", "스윙웨이트"]
 clubType: iron
 cover: "/images/journal/2026-12-23-prgr-00-black-moi-matching/01-moi.jpg"
+naverMobile: true
 draft: false
 ---
 

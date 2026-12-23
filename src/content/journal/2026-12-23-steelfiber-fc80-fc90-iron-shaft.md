@@ -6,6 +6,7 @@ category: review
 tags: ["아이언", "스틸파이버", "fc80", "fc90", "아이언 샤프트", "팁 컷팅", "샤프트교체"]
 clubType: iron
 cover: "/images/journal/2026-12-23-steelfiber-fc80-fc90-iron-shaft/01-weight.jpg"
+naverMobile: true
 draft: false
 ---
 

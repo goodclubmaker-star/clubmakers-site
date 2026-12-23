@@ -43,6 +43,12 @@ no(body.replace(/\s|[|#*-]/g, '').length >= 600, '본문 600자 이상');
 const dir = path.dirname(file);
 for (const f of readdirSync(dir)) if (f !== path.basename(file) && f.endsWith('.md'))
   no(!readFileSync(path.join(dir, f), 'utf8').includes(`title: "${title}"`), `같은 제목이 있음: ${f}`);
+no(g('naverMobile') === 'true', '머리말에 naverMobile: true 가 없습니다');
+for (const p of body.split(/\n{2,}/)) if (!/^\s*(#|\||!\[|[-*>]|\d+\.)/.test(p)) {
+  const s = p.trim().split(/(?<=[가-힣a-z)\]][.!?])\s+/);
+  no(s.length <= 4, `문단이 김(${s.length}문장, 4문장까지): ${p.trim().slice(0, 30)}`);
+  for (const t of s) { const n = t.replace(/\]\([^)]*\)|[\[\]*\\]/g, '').length; no(n <= 90, `문장이 김(${n}자, 90자까지): ${t.slice(0, 30)}`); }
+}
 const imgs = [...body.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)];
 no(imgs.length >= 1 || /^cover: *"\/images/m.test(fm), '그림이 없습니다');
 for (const [, alt, p] of imgs) { no(alt.length >= 8, `그림 설명이 짧음: ${p}`); no(p.startsWith('/images/') && existsSync(path.join(ROOT, 'public', p)), `그림 파일 없음: ${p}`); }

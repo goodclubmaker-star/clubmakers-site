@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>네이버에 올릴 글 — 골프채공작소</title>
+<style>
+:root{--ink:#17211d;--muted:#5d6a64;--line:#dce3df;--green:#0F2922;--nv:#03A64A;--bg:#f5f7f6}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:560px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:22px;margin:8px 0 4px}h2{font-size:16px;margin:0 0 8px}
+.note{color:var(--muted);font-size:14px;margin:0 0 14px}a{color:var(--green)}
+.item{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 10px;cursor:pointer}
+.item b{display:block}.item span{font-size:13px;color:var(--muted)}.item .ok{color:#087a3b;font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 12px}
+.btn{display:block;width:100%;min-height:48px;padding:12px;margin:8px 0 0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.main{background:var(--green);color:#fff;border-color:var(--green)}.nv{background:#087a3b;color:#fff;border-color:#087a3b}
+button:focus-visible,a:focus-visible{outline:3px solid #B8985C;outline-offset:2px}
+.prev{margin-top:14px;padding:18px 14px;border:1px solid var(--line);border-radius:10px;color:#222;font:15px/1.8 "Nanum Gothic","Apple SD Gothic Neo",sans-serif;max-height:70vh;overflow:auto}
+.prev p{margin:0;min-height:1.8em}.prev img{max-width:100%;height:auto}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:528px;margin:auto;background:#17211d;color:#fff;border-radius:8px;padding:12px 16px;text-align:center}
+</style></head><body><main>
+<section id="list"><a href="/write">← 작업판</a><h1>네이버에 올릴 글</h1><p class="note">홈페이지에 올라간 글입니다. 고르면 네이버 모바일 양식으로 바꿔 드립니다.</p><div id="items"><p class="note">글을 불러오는 중입니다.</p></div><button class="btn" id="more" type="button" hidden>더 보기</button></section>
+<section id="post" hidden><a href="#">← 글 목록</a><h1 id="t"></h1><p class="note"><a id="src" target="_blank" rel="noopener">홈페이지 글 보기</a></p>
+<div class="card"><h2>1. 제목</h2><button class="btn" id="cT" type="button">제목 복사</button></div>
+<div class="card"><h2>2. 본문</h2><p class="note">해시태그와 원문 링크까지 함께 복사됩니다.</p><button class="btn main" id="cB" type="button">모바일 양식으로 복사</button><button class="btn" id="cP" type="button">글자만 복사</button><div class="prev" id="prev"></div></div>
+<div class="card" id="phC"><h2>3. 사진</h2><p class="note">붙여 넣은 글에 사진이 안 보일 때만 쓰세요. 글자만 복사하면 사진 자리가 [사진 1]처럼 표시됩니다.</p><button class="btn" id="ph" type="button"></button></div>
+<div class="card"><h2>4. 네이버에 올리기</h2><a class="btn nv" href="https://blog.naver.com/clubmakers/postwrite" target="_blank" rel="noopener">네이버 글쓰기 열기</a><button class="btn" id="done" type="button"></button></div>
+</section></main><div id="toast" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="/studio/naver-format.js?v=1"></script>
+<script>
+const $=s=>document.querySelector(s),SITE='https://myclubmakers.com';
+let posts=[],shown=20,cur=null,out=null,files=null;
+const doneSet=()=>{try{return new Set(JSON.parse(localStorage.getItem('nvDone')||'[]'))}catch(_){return new Set()}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)};
+const kind=p=>p.category==='analysis'?'스윙 리포트':p.category==='series'?'연재':'작업일지';
+function list(){
+  const d=doneSet();$('#items').innerHTML=posts.slice(0,shown).map(p=>`<button class="item" type="button" data-s="${nvEsc(p.slug)}"><b>${nvEsc(p.title)}</b><span>${kind(p)} · ${new Date(p.pubDate).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}${d.has(p.slug)?' · <i class="ok">네이버에 올림</i>':''}</span></button>`).join('')||'<p class="note">올라간 글이 없습니다.</p>';
+  $('#more').hidden=posts.length<=shown;
+}
+function build(p){
+  let body=p.body;if(p.cover&&!body.includes(p.cover))body=`![${p.title.replace(/[\[\]]/g,'')}](${p.cover})\n\n`+body;
+  const o=nvOpts(),url=SITE+p.url,tags=[...new Set([...p.tags.map(t=>t.replace(/\s+/g,'')),'골프채공작소','양재골프피팅','클럽메이커스'])].slice(0,30).map(t=>'#'+t).join(' ');
+  const lead='측정 수치와 작업 사양은 홈페이지에 정리해 두었습니다.',st=`style="text-align:${o.align}"`,sp='<p><br></p>';
+  const html=naverHtml(body,{},o).html+sp+`<p ${st}>${lead}</p><p ${st}><a href="${nvEsc(url)}">${nvEsc(url)}</a></p>`+sp+`<p ${st}>${nvEsc(tags)}</p>`;
+  return{html,plain:naverPlain(body,o)+`\n\n${lead}\n${url}\n\n${tags}`,imgs:[...body.matchAll(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/g)].map(m=>m[1])};
+}
+async function open(p){
+  cur=p;out=build(p);files=null;$('#list').hidden=true;$('#post').hidden=false;scrollTo(0,0);
+  $('#t').textContent=p.title;$('#src').href=p.url;$('#prev').innerHTML=out.html;mark();
+  $('#phC').hidden=!out.imgs.length;const b=$('#ph');b.textContent=`사진 ${out.imgs.length}장 저장`;
+  // 저장 창은 누른 즉시 열어야 하므로 사진을 미리 받아 둔다
+  try{const got=await Promise.all(out.imgs.map(async(u,i)=>{const r=await fetch(u);if(!r.ok)throw 0;const f=await r.blob();return new File([f],`${String(i+1).padStart(2,'0')}.${u.split('.').pop()}`,{type:f.type})}));if(cur===p)files=got}catch(_){}
+}
+const mark=()=>{$('#done').textContent=doneSet().has(cur.slug)?'네이버에 올림 표시 지우기':'네이버에 올렸어요'};
+function route(){const s=decodeURIComponent(location.hash.slice(1)),p=s&&posts.find(x=>x.slug===s);if(p)open(p);else{cur=null;$('#post').hidden=true;$('#list').hidden=false;list();if(s)toast('그 글을 찾지 못했습니다. 올라간 직후라면 잠시 뒤 새로고침해 주세요')}}
+async function copyText(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(_){toast('복사하지 못했습니다. 본문을 길게 눌러 복사해 주세요')}}
+$('#items').onclick=e=>{const b=e.target.closest('[data-s]');if(b)location.hash=b.dataset.s};
+$('#more').onclick=()=>{shown+=20;list()};
+$('#cT').onclick=()=>copyText(cur.title,'제목을 복사했습니다');
+$('#cP').onclick=()=>copyText(out.plain,'글자만 복사했습니다');
+$('#cB').onclick=async()=>{
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([out.html],{type:'text/html'}),'text/plain':new Blob([out.plain],{type:'text/plain'})})]);return toast('복사했습니다. 네이버 본문에 붙여 넣으세요')}catch(_){}
+  const r=document.createRange(),s=getSelection();r.selectNodeContents($('#prev'));s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(_){}s.removeAllRanges();
+  toast(ok?'복사했습니다. 네이버 본문에 붙여 넣으세요':'복사가 막혔습니다. 본문을 길게 눌러 복사해 주세요');
+};
+$('#ph').onclick=async()=>{
+  if(!files)return toast('사진을 받는 중입니다. 잠시 뒤 다시 눌러 주세요');
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e.name==='AbortError')return}}
+  files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+};
+$('#done').onclick=()=>{const d=doneSet();d.has(cur.slug)?d.delete(cur.slug):d.add(cur.slug);try{localStorage.setItem('nvDone',JSON.stringify([...d]))}catch(_){}mark()};
+addEventListener('hashchange',route);
+fetch('/studio/journal-audit.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{posts=d.posts||[];route()}).catch(()=>{$('#items').innerHTML='<p class="note">글을 불러오지 못했습니다. 새로고침해 주세요.</p>'});
+</script></body></html>
