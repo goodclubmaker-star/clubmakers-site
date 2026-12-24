@@ -64,7 +64,7 @@ const prices = [
 
   <nav class="sc-jump" aria-label="이 페이지 바로가기">
     <div class="sc-wrap">
-      <a href="#symptom">증상별</a><a href="#ask">작업 문의</a><a href="#price">공임</a><a href="#visit">방문·택배</a><a href="#about">공작소</a>
+      <a href="/swing-app/drills/">연습</a><a href="#symptom">증상별</a><a href="#ask">작업 문의</a><a href="#price">공임</a><a href="#visit">방문·택배</a><a href="#about">공작소</a>
     </div>
   </nav>
 
@@ -83,6 +83,7 @@ const prices = [
         ))}
       </div>
       <p class="sc-more"><a href="/topics/">증상별 진단 전체 보기 →</a></p>
+      <a class="sc-drill" href="/swing-app/drills/"><b>연습부터 해 보고 싶으시다면</b><span>얼리 익스텐션, 스웨이, 캐스팅 — 결점마다 왜 그런지와 연습 방법을 그림으로 보여 드립니다.</span><i aria-hidden="true">→</i></a>
     </div>
   </section>
 
@@ -202,6 +203,7 @@ const prices = [
   .sc-wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
   .sc-hero { background: var(--ink, #14231c); color: #f4efe3; padding: 64px 0 52px; }
   .sc-from { display: inline-block; font-size: 12.5px; background: rgba(201, 162, 39, .18); color: var(--gold, #c9a227); padding: 4px 10px; border-radius: 999px; margin: 0 0 14px; }
+  .sc-from[hidden] { display: none; }
   .sc-eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--gold, #c9a227); font-weight: 700; margin: 0 0 10px; }
   .sc-hero h1 { font-family: var(--font-serif); font-size: clamp(26px, 6vw, 38px); line-height: 1.35; margin: 0 0 18px; color: #fff; }
   .sc-hero h1 em { font-style: normal; color: var(--gold, #c9a227); }
@@ -232,6 +234,11 @@ const prices = [
   .sc-sym-card b { display: block; font-size: 15.5px; margin-bottom: 6px; }
   .sc-sym-card span { display: block; font-size: 12.5px; color: var(--grey); line-height: 1.55; }
   .sc-sym-card i { position: absolute; right: 14px; top: 16px; font-style: normal; color: var(--gold, #c9a227); }
+
+  .sc-drill { position: relative; display: block; margin-top: 22px; padding: 20px 44px 20px 20px; border-radius: 8px; background: #E0EBE5; color: var(--ink); text-decoration: none; }
+  .sc-drill b { display: block; font-size: 16px; margin-bottom: 5px; }
+  .sc-drill span { display: block; font-size: 13.5px; line-height: 1.6; color: #43524B; word-break: keep-all; }
+  .sc-drill i { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 700; }
 
   .sc-asks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .sc-ask { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-weight: 700; font-size: 14.5px; color: var(--ink); text-decoration: none; text-align: center; }

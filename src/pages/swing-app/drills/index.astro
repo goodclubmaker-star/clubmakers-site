@@ -1,0 +1,88 @@
+---
+// /swing-app/drills/ — 스윙공작소 드릴 (돌려 보는 동작 여섯 가지 + 결점으로 찾기)
+// 자료는 src/data/swingDrills.ts 한 곳에만 있다. 앱은 /swing-app/drills/drills.json 으로 같은 자료를 받는다
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DrillStage from '../../../components/DrillStage.astro';
+import { FILMS, FAULTS, GROUPS, CLUB_TEXT, faultUrl } from '../../../data/swingDrills';
+
+const title = '스윙공작소 드릴 — 결점별 연습';
+const description = '얼리 익스텐션, 스웨이, 캐스팅, 치킨 윙 같은 스윙 결점이 왜 생기는지와 혼자 할 수 있는 연습을 3D 골퍼의 움직임과 함께 정리했습니다. 골프채공작소 클럽메이커스가 만든 스윙공작소의 드릴 모음.';
+const site = (p: string) => new URL(p, Astro.site).toString();
+
+const listSchema = {
+  '@context': 'https://schema.org', '@type': 'ItemList', name: '스윙 결점별 연습',
+  itemListElement: FAULTS.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.name, url: site(faultUrl(f.slug)) })),
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  schemaType="CollectionPage"
+  ogImage="/images/drills/og.v1.jpg"
+  keywords="골프 스윙 드릴, 얼리 익스텐션 교정, 스웨이 교정, 캐스팅 교정, 치킨윙 교정, 슬라이스 연습, 스윙공작소, 골프채공작소"
+  extraSchema={listSchema}
+>
+  <main class="dr">
+    <section class="dr-top dr-open" id="films">
+      <div class="dr-in">
+        <p class="dr-eyebrow">SWING WORKSHOP · 드릴</p>
+        <h1>결점별 연습</h1>
+        <p class="dr-lead">스윙공작소 앱에서 나온 결점을 고르시면, 왜 그런지와 혼자 할 수 있는 연습이 나옵니다. <a href="#faults">내 결점 찾기 ↓</a></p>
+        <DrillStage films={FILMS} faults heading="h2" eager />
+        <p class="dr-cap">골퍼를 옆으로 끌면 돌아갑니다. 설명을 위한 그림이며, 사람을 잰 자료는 아닙니다.</p>
+      </div>
+    </section>
+
+    <section class="dr-sec dr-soft" id="faults">
+      <div class="dr-in">
+        <h2>내 결점 찾기</h2>
+        <p class="dr-sub">스윙이 흘러가는 차례대로 묶었습니다.</p>
+        {GROUPS.map((g) => (
+          <div class="dr-group">
+            <h3>{g.label}</h3>
+            <ul>
+              {FAULTS.filter((f) => f.when === g.when).map((f) => (
+                <li><a href={faultUrl(f.slug)}><b>{f.name}</b><span>{f.tag}</span><i aria-hidden="true">→</i></a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p class="dr-app" data-hide-from-app>내 결점을 아직 모르신다면 <a href="/swing-app/">스윙공작소 앱</a>에 스윙 영상을 올려 보세요.</p>
+      </div>
+    </section>
+
+    <section class="dr-sec">
+      <div class="dr-in">
+        <h2>연습하기 전에</h2>
+        <ul class="dr-notes">
+          <li>천천히, 작은 스윙부터 하세요. 공은 동작이 나온 다음에 칩니다.</li>
+          <li>아프면 바로 멈추세요. 허리나 관절이 아프신 분은 진료가 먼저입니다.</li>
+          <li>한 번에 하나만 고르세요. 여러 개를 섞으면 무엇이 맞았는지 알기 어렵습니다.</li>
+          <li>함께 걸어 둔 영상과 글은 대부분 영어입니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="dr-band">
+      <picture>
+        <source media="(min-width: 761px)" srcset="/images/drills/hero-wide.v1.webp" width="1792" height="790" />
+        <img src="/images/drills/hero-tall.v1.webp" width="952" height="1110" alt="흰 셔츠에 초록 모자를 쓴 3D 골퍼가 아이언 헤드를 눈앞에 들고 살펴보는 모습" loading="lazy" decoding="async" />
+      </picture>
+      <div class="dr-in">
+        <h2>클럽도 봅니다</h2>
+        <p>{CLUB_TEXT}</p>
+        <a href="/swing-care/">클럽 쪽 확인하기 →</a>
+      </div>
+    </section>
+    <p class="dr-in dr-src">결점의 이름과 몸에서 찾는 원인은 TPI(Titleist Performance Institute)의 스윙 특성 설명을 읽고 쉬운 말로 다시 썼습니다.</p>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../../../scripts/fromApp';
+</script>
+
+<style is:global>
+  @import '../../../styles/drills.css';
+</style>

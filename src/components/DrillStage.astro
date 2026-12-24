@@ -1,0 +1,126 @@
+---
+// DrillStage.astro — 3D 골퍼가 드릴을 보여 주는 무대. 옆으로 끌면 돌아간다. 생김새와 말은 스윙공작소 앱의 3D 드릴과 맞춘다
+// - 글은 처음부터 모두 문서에 들어 있고, 고른 드릴의 글만 보인다 (검색과 화면 읽기 프로그램을 위해)
+// - 단추와 불러오기는 src/scripts/drillStage.ts, 3D는 src/drill3d/
+import { FAULTS, faultUrl, type Film } from '../data/swingDrills';
+interface Props { films: Film[]; heading?: 'h2' | 'h3'; eager?: boolean; faults?: boolean; compact?: boolean; }
+const { films, heading: H = 'h3', eager = false, faults = false, compact = false } = Astro.props;
+const first = films[0];
+const pack = films.map((f) => ({ id: f.id, name: f.name, src: f.src, poster: f.poster, at: f.steps.map((s) => s[0]) }));
+---
+
+<div class:list={['ds', { 'ds-compact': compact, 'ds-many': films.length > 1 }]} data-films={JSON.stringify(pack)}>
+  {films.length > 1 && (
+    <div class="ds-pick" role="group" aria-label="연습 고르기">
+      {films.map((f, i) => <button type="button" data-pick={f.id} aria-pressed={i === 0 ? 'true' : 'false'}><b>{f.name}</b><span>{f.who}</span></button>)}
+    </div>
+  )}
+  <div class="ds-view">
+    <div class="ds-stage">
+      <img src={first.poster} width="720" height="900" alt={`${first.name} 동작`} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <canvas tabindex="0" role="img" aria-label={`${first.name} 동작`}></canvas>
+      <p class="ds-wait" role="status" hidden></p>
+      <p class="ds-hint" hidden>끌어서 돌려 보세요</p>
+      <button type="button" class="ds-open" hidden>3D로 보기 (약 1MB)</button>
+      <div class="ds-bar">
+        <div class="ds-seg" role="group" aria-label="보는 쪽">
+          <button type="button" data-view="front" aria-pressed="false">정면</button>
+          <button type="button" data-view="side" aria-pressed="false">측면</button>
+          <button type="button" data-view="top" aria-pressed="false">위</button>
+        </div>
+        <div class="ds-seg">
+          <button type="button" class="ds-slow" aria-pressed="false">느리게</button>
+          <button type="button" class="ds-play">멈춤</button>
+        </div>
+      </div>
+    </div>
+    <label class="ds-seek"><span>장면</span><input type="range" min="0" max="1000" value="0" aria-label="장면 넘기기" /></label>
+  </div>
+  <div class="ds-say">
+    {films.map((f, i) => (
+      <div data-panel={f.id} hidden={i > 0}>
+        <H>{f.name}</H>
+        <p class="ds-alias">{f.alias} · {f.who}</p>
+        <p class="ds-look"><i aria-hidden="true"></i>주황색을 보세요 · {f.look}</p>
+        <ol class="ds-steps">
+          {f.steps.map((s, k) => <li><button type="button" data-step={k}>{s[1]}</button></li>)}
+        </ol>
+        {faults && (
+          <p class="ds-for">{FAULTS.filter((x) => x.films.includes(f.id)).map((x) => <a href={faultUrl(x.slug)}>{x.name}</a>)}</p>
+        )}
+      </div>
+    ))}
+  </div>
+</div>
+<noscript><style>.ds.ds .ds-say [data-panel][hidden] { display: block !important; } .ds-bar, .ds-seek, .ds-pick { display: none !important; }</style></noscript>
+
+<script>
+  import '../scripts/drillStage';
+</script>
+
+<style>
+  .ds { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); scroll-margin-top: 80px; }
+  .ds [hidden] { display: none !important; }
+  .ds button { font: inherit; color: inherit; cursor: pointer; }
+  .ds :is(button, canvas, input):focus-visible { outline: 3px solid #2B7BD6; outline-offset: 2px; }
+
+  .ds-pick { display: flex; gap: 8px; overflow-x: auto; margin: 0 -18px; padding: 3px 18px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ds-pick::-webkit-scrollbar { display: none; }
+  .ds-pick button { flex: none; text-align: left; border: 1px solid #DDDCD4; border-radius: 14px; background: #fff; padding: 10px 15px; min-height: 58px; }
+  .ds-pick b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.03em; color: #171A1F; white-space: nowrap; }
+  .ds-pick span { display: block; font-size: 12.5px; color: #616661; margin-top: 1px; white-space: nowrap; }
+  .ds-pick [aria-pressed='true'] { background: #14352B; border-color: #14352B; }
+  .ds-pick [aria-pressed='true'] b { color: #fff; }
+  .ds-pick [aria-pressed='true'] span { color: #C9DBD1; }
+
+  .ds-stage { position: relative; aspect-ratio: 4 / 5; max-height: max(62vh, 340px); width: 100%; border-radius: 20px; overflow: hidden; isolation: isolate; background: linear-gradient(#E0EBE5, #E8F0EC 58%, #DDE7E2); }
+  .ds-stage img, .ds-stage canvas, .ds-stage :global(.ds-video) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* 그림과 영상은 4:5 그대로 가운데에 놓는다. 바탕색이 무대와 같아, 양옆을 살짝 흐리면 넓은 화면에서도 이어져 보인다 */
+  .ds-stage img, .ds-stage :global(.ds-video) { inset: 0 auto 0 50%; transform: translateX(-50%); width: auto; max-width: 100%; aspect-ratio: 4 / 5; object-fit: contain; object-position: 50% 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .ds-stage canvas { opacity: 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: opacity .25s; }
+  .ds-stage canvas:active { cursor: grabbing; }
+  .ds-stage img { transition: opacity .25s; }
+  .is-ready:not(.is-video) canvas { opacity: 1; }
+  .is-ready .ds-stage img { opacity: 0; }
+  .ds-wait, .ds-hint { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .86); color: #14352B; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .ds-hint { left: auto; right: 12px; top: 12px; transform: none; }
+  .ds-hint::before { content: '↔'; margin-right: 6px; }
+  .ds .ds-open { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: #14352B; color: #fff; font-weight: 800; }
+  .ds-bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 8px; pointer-events: none; }        /* 왼쪽에 모은다: 오른쪽 아래는 채팅 단추 자리 */
+  .ds-seg { display: flex; pointer-events: auto; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, .88); }
+  .ds-seg button { min-height: 44px; min-width: 44px; padding: 0 11px; border: 0; background: transparent; color: #14352B; font-size: 14px; font-weight: 800; }
+  .ds-seg button + button { border-left: 1px solid rgba(20, 53, 43, .14); }
+  .ds-seg button:focus-visible { outline-offset: -3px !important; border-radius: 12px; }
+  .ds-seg [aria-pressed='true'] { background: #14352B; color: #fff; }
+  .ds-seg .ds-play { min-width: 60px; }
+  .ds:not(.has-show) .ds-bar { visibility: hidden; }
+  .is-video .ds-bar .ds-seg:first-child { display: none; }
+  .ds-seek { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; min-height: 44px; margin-top: 4px; color: #616661; font-size: 13.5px; font-weight: 700; }
+  .ds-seek input { width: 100%; height: 32px; margin: 0; accent-color: #0F6B4A; cursor: pointer; }
+
+  .ds-say :is(h2, h3) { font-size: clamp(23px, 2.6vw, 29px); font-weight: 850; line-height: 1.25; letter-spacing: -.05em; color: #14352B; margin: 0; word-break: keep-all; }
+  .ds-alias { margin: 5px 0 0; font-size: 14px; font-weight: 600; color: #616661; }
+  .ds-look { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 15px; font-weight: 800; color: #171A1F; }
+  .ds-look i { width: 14px; height: 14px; border-radius: 4px; background: #F0A02E; flex: none; }
+  .ds-steps { list-style: none; counter-reset: n; margin: 10px 0 0; padding: 0; }
+  .ds-steps li { counter-increment: n; margin: 0; }
+  .ds-steps button { position: relative; display: block; width: 100%; min-height: 44px; padding: 10px 12px 10px 42px; border: 0; border-radius: 12px; background: transparent; text-align: left; font-size: 16px; line-height: 1.5; color: #2A2F2C; word-break: keep-all; transition: background .15s; }
+  .ds-steps button::before { content: counter(n); position: absolute; left: 9px; top: 11px; width: 22px; height: 22px; border-radius: 50%; background: #E3E9E3; color: #14352B; font-size: 12.5px; font-weight: 800; line-height: 22px; text-align: center; }
+  .ds-steps button[aria-current] { background: #FDF1DC; font-weight: 700; }
+  .ds-steps button[aria-current]::before { background: #F0A02E; color: #171A1F; }
+  .ds-for { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 0; }
+  .ds-for a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 15px; border-radius: 999px; background: #E3EEE7; color: #0F6B4A; font-size: 14px; font-weight: 700; text-decoration: none; }
+
+  @media (min-width: 760px) {
+    .ds:not(.ds-compact) { grid-template: 'view say' auto 'view pick' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px 32px; }
+    .ds:not(.ds-compact) .ds-view { grid-area: view; }
+    .ds:not(.ds-compact) .ds-say { grid-area: say; }
+    .ds-bar { justify-content: space-between; }
+    .ds:not(.ds-compact) .ds-pick { grid-area: pick; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: end; overflow: visible; margin: 0; padding: 0; }
+    .ds:not(.ds-compact) .ds-pick :is(b, span) { white-space: normal; word-break: keep-all; }
+  }
+  @media (min-width: 1000px) {
+    .ds:not(.ds-compact) { column-gap: 40px; }
+    .ds:not(.ds-compact) .ds-stage { aspect-ratio: auto; max-height: none; height: clamp(460px, 64vh, 620px); }
+  }
+</style>

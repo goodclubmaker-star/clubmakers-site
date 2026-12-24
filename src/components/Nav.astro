@@ -57,10 +57,12 @@ const menuGroups = [
   },
   {
     label: '스윙공작소',
-    mobileLabel: '스윙공작소 — 무료 스윙분석 앱',
     badge: 'APP',
     paths: ['/swing-app'],
-    href: '/swing-app',
+    items: [
+      { href: '/swing-app',         label: '무료 스윙분석 앱 소개' },
+      { href: '/swing-app/drills/', label: '드릴 — 결점별 연습 (NEW)' },
+    ],
   },
   {
     label: '자료실',
@@ -98,6 +100,7 @@ const isActive = (paths: string[]) =>
               aria-expanded="false"
             >
               {group.label}
+              {group.badge && <span class="nav-badge">{group.badge}</span>}
               <span class="caret" aria-hidden="true">▾</span>
             </button>
             <ul class="nav-dropdown">

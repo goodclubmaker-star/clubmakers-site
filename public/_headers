@@ -21,6 +21,21 @@
 /*.png
   Cache-Control: public, max-age=86400
 
+# 스윙공작소 드릴 — 3D·영상·그림은 이름에 번호(v1)가 있어 오래 보관해도 된다. 자료 파일은 앱이 읽는다
+/drill3d/*.json
+  Cache-Control: public, max-age=31536000, immutable
+/drill3d/*
+  Access-Control-Allow-Origin: *
+/images/drills/*.mp4
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+/images/drills/*.webp
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+/swing-app/drills/drills.json
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+
 # 낭만엽서 받은 엽서 페이지 — 검색 제외, 토큰이 다른 사이트로 새지 않게, 외부 스크립트 차단
 /nangman/postcard/*
   Referrer-Policy: no-referrer

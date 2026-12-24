@@ -1,5 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DrillStage from '../components/DrillStage.astro';
+import { FAULTS, faultUrl, getFilm } from '../data/swingDrills';
+
+// 앱에서 자주 찾는 결점 (드릴 페이지 바로가기)
+const drillPicks = ['early-extension', 'over-the-top', 'sway', 'casting', 'chicken-wing', 'hanging-back'].map((s) => FAULTS.find((f) => f.slug === s)!);
 
 // Verified swing-ios App Store listing (id6795053627).
 // PUBLIC_SWING_APP_STORE_URL overrides it when set.
@@ -104,6 +109,21 @@ const faqSchema = {
       </div>
     </section>
 
+    <section class="drills" id="drills">
+      <div class="inner drills-grid">
+        <div>
+          <p class="eyebrow">DRILLS · 결점별 연습</p>
+          <h2>결점을 알았다면,<br />연습은 이렇게 합니다.</h2>
+          <p class="drills-lead">결점마다 왜 생기는지와 혼자 할 수 있는 연습을 정리했습니다. 3D 골퍼를 돌려 보며 동작을 익힐 수 있습니다.</p>
+          <ul class="drills-picks">
+            {drillPicks.map((f) => <li><a href={faultUrl(f.slug)}>{f.name}</a></li>)}
+          </ul>
+          <a class="drills-all" href="/swing-app/drills/">결점별 연습 모두 보기 →</a>
+        </div>
+        <DrillStage films={[getFilm('ms-24')]} compact />
+      </div>
+    </section>
+
     <section class="pro">
       <div class="inner split">
         <div><p class="eyebrow">FOR PROS</p><h2>레슨프로와 피터에게는<br />전문가 워크스페이스</h2></div>
@@ -168,6 +188,10 @@ const faqSchema = {
   .faq{padding:90px 0;background:#F2F3ED;border-top:1px solid #DDDCD4}.faq-inner{max-width:820px}.faq h2{font-size:clamp(30px,3.6vw,44px);line-height:1.25;margin:15px 0 26px}
   .faq-list details{border-bottom:1px solid #DDDCD4}.faq-list summary{cursor:pointer;list-style:none;position:relative;padding:20px 34px 20px 0;font-size:17px;font-weight:800;word-break:keep-all}.faq-list summary::-webkit-details-marker{display:none}.faq-list summary::after{content:"+";position:absolute;right:4px;top:16px;font-size:22px;color:#0F6B4A}.faq-list details[open] summary::after{content:"−"}.faq-list p{margin:0 0 20px;font-size:15px;line-height:1.8;color:#555D58}
   .faq-more{margin-top:26px;font-size:14px;color:#616661}.faq-more a{color:#0F6B4A;font-weight:800;text-decoration:none}
+  .drills{padding:90px 0;background:#F2F3ED;border-top:1px solid #DDDCD4}.drills-grid{display:grid;grid-template-columns:1fr minmax(0,360px);gap:50px;align-items:center}.drills h2{font-size:clamp(30px,3.6vw,44px);line-height:1.25;margin:15px 0 18px}
+  .drills-lead{font-size:16px;line-height:1.75;color:#555D58;max-width:460px;word-break:keep-all}.drills-picks{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 26px;max-width:470px}.drills-picks a{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid #B8CDBF;border-radius:999px;background:white;color:#0F6B4A;font-size:14.5px;font-weight:800;text-decoration:none}.drills-picks a:hover{border-color:#0F6B4A}
+  .drills-all{display:inline-flex;align-items:center;min-height:44px;color:#0F6B4A;font-size:16px;font-weight:850;text-decoration:none}
+  @media(max-width:800px){.drills{padding:60px 0}.drills-grid{grid-template-columns:1fr;gap:34px}}
   @media(max-width:800px){.invite-hero{padding:55px 0 65px}.split{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.how{padding:60px 0}.pro{padding:55px 0}}
   @media(max-width:520px){.inner{width:min(100% - 30px,1140px)}.steps{grid-template-columns:1fr}.invite-hero h1{font-size:50px}.lead{font-size:16px}.store-link{font-size:15px;padding:16px 17px}}
 </style>

@@ -1,0 +1,116 @@
+---
+// /swing-app/drills/<결점>/ — 결점 한 가지: 무엇인지 · 왜 생기는지 · 연습 · 몸 · 클럽
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DrillStage from '../../../components/DrillStage.astro';
+import { FAULTS, DRILLS, CLUB_TEXT, BASE, faultUrl, getFilm, type Fault } from '../../../data/swingDrills';
+
+export function getStaticPaths() {
+  return FAULTS.map((fault, i) => ({ params: { fault: fault.slug }, props: { fault, prev: FAULTS[(i + FAULTS.length - 1) % FAULTS.length], next: FAULTS[(i + 1) % FAULTS.length] } }));
+}
+interface Props { fault: Fault; prev: Fault; next: Fault; }
+const { fault: f, prev, next } = Astro.props;
+
+const films = f.films.map(getFilm);
+const drills = f.drills.map((id) => DRILLS[id]);
+const prep = f.prep.map((id) => DRILLS[id]);
+const isTempo = f.slug === 'turn-tempo';
+const why = [f.body, f.move].filter(Boolean).join(' ');
+const names = [...films.map((x) => x.name), ...drills.map((x) => x.name)];
+
+// 화면 문장 = FAQPage 문장
+const qWhat = isTempo ? '언제 하는 연습인가요?' : `${f.name}, 어떤 동작인가요?`;
+const qWhy = isTempo ? '왜 흔들리나요?' : '왜 생기나요?';
+const faq = {
+  '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `https://myclubmakers.com${faultUrl(f.slug)}#faq`,
+  mainEntity: [[qWhat, f.what], [isTempo ? `스윙의 회전과 템포는 왜 흔들리나요?` : `${f.name}, 왜 생기나요?`, why], [isTempo ? '회전과 템포는 어떻게 연습하나요?' : `${f.name}에는 어떤 연습을 하나요?`, [...films.map((x) => `${x.name}: ${x.steps.map((s) => s[1]).join(' ')}`), ...drills.map((d) => `${d.name}: ${d.how}`)].join(' ')]]
+    .map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+};
+const title = isTempo ? '회전과 템포 연습 — 스윙공작소 드릴' : `${f.name} 교정 연습과 원인 — 스윙공작소 드릴`;
+const description = `${f.what} 연습: ${names.slice(0, 4).join(', ')}.`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  schemaType="WebPage"
+  ogImage="/images/drills/og.v1.jpg"
+  keywords={`${f.name}, ${f.en}, ${f.name} 교정, ${f.name} 원인, 골프 스윙 드릴, 스윙공작소, 골프채공작소`}
+  extraSchema={faq}
+>
+  <main class="dr">
+    <section class="dr-top">
+      <div class="dr-in">
+        <p class="dr-back"><a href={BASE}>← 결점별 연습</a></p>
+        <h1>{f.name}<small>{f.en}</small></h1>
+        <p class="dr-tag">{f.tag}</p>
+      </div>
+    </section>
+
+    <section class="dr-sec dr-first">
+      <div class="dr-in">
+        <div class="dr-read">
+          <h2>{qWhat}</h2>
+          <p>{f.what}</p>
+          {f.note && <p class="dr-warn">{f.note}</p>}
+          <h2>{qWhy}</h2>
+          <p>{f.body}</p>
+          {f.move && <p>{f.move}</p>}
+        </div>
+      </div>
+    </section>
+
+    <section class="dr-sec dr-soft">
+      <div class="dr-in">
+        <h2>연습</h2>
+        <p class="dr-sub">위에서부터 하나만 골라 며칠 해 보세요.{films.length > 0 && ' 골퍼를 옆으로 끌면 돌아갑니다. 설명을 위한 그림이며, 사람을 잰 자료는 아닙니다.'}</p>
+        <div class={films.length > 0 ? 'dr-side' : ''}>
+        {films.length > 0 && <DrillStage films={films} compact />}
+        <ul class="dr-list">
+          {drills.map((d) => (
+            <li>
+              <h3>{d.name}{d.alias && <small>{d.alias}</small>}</h3>
+              <p>{d.how}</p>
+              {d.link && <a href={d.link.url} target="_blank" rel="noopener">{d.videoOnly ? `동작은 영상으로 보세요 · ${d.link.label}` : `${d.link.label} 보기`} ↗</a>}
+            </li>
+          ))}
+        </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="dr-sec">
+      <div class="dr-in dr-two">
+        <div>
+          <h2>몸</h2>
+          <p class="dr-sub">연습 전에 먼저 풀어 줄 곳입니다. 아프지 않은 만큼만 하세요.</p>
+          <ul class="dr-list dr-list-one">
+            {prep.map((d) => <li><h3>{d.name}</h3><p>{d.how}</p></li>)}
+          </ul>
+        </div>
+        <div class="dr-club">
+          <h2>클럽</h2>
+          {f.club && <p>{f.club}</p>}
+          {f.clubLink && <p><a href={f.clubLink.url}>{f.clubLink.label} →</a></p>}
+          <p>{CLUB_TEXT}</p>
+          <a href="/swing-care/">클럽 쪽 확인하기 →</a>
+        </div>
+      </div>
+      <div class="dr-in">
+        <p class="dr-app" data-hide-from-app>내 스윙에도 이 동작이 있는지 궁금하시면 <a href="/swing-app/">스윙공작소 앱</a>에 영상을 올려 보세요.</p>
+        <p class="dr-src">아프면 바로 멈추세요. 걸어 둔 영상과 글은 대부분 영어입니다.{f.tpi && <> 몸에서 찾는 원인은 <a href={f.tpi} target="_blank" rel="noopener">TPI의 설명</a>을 읽고 쉬운 말로 다시 썼습니다.</>}</p>
+        <nav class="dr-pn" aria-label="다른 결점">
+          <a href={faultUrl(prev.slug)}><small>← 이전</small>{prev.name}</a>
+          <a href={faultUrl(next.slug)}><small>다음 →</small>{next.name}</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../../../scripts/fromApp';
+</script>
+
+<style is:global>
+  @import '../../../styles/drills.css';
+</style>
