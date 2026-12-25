@@ -5,6 +5,7 @@ name: IndexNow ping
 on:
   push:
     branches: [main]
+  workflow_dispatch: # 손으로 돌리면 일지·리포트·용어 글 전체를 한 번 알린다
 
 jobs:
   ping:
@@ -12,18 +13,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Wait for Cloudflare Pages deploy
         run: sleep 240
       - name: Collect changed URLs and ping
         env:
           KEY: "aa576c2b5b1ff9075c606e8fb0dcb8b0"
           SITE: https://myclubmakers.com
+          BEFORE: ${{ github.event.before }}
         run: |
           python3 - <<'PY'
           import json, os, re, subprocess, urllib.request
           site, key = os.environ['SITE'], os.environ['KEY']
-          files = subprocess.run(['git', 'diff', '--name-only', 'HEAD~1', 'HEAD'], capture_output=True, text=True).stdout.split()
+          # 한 번에 커밋 여러 개를 푸시해도 빠지지 않게, 푸시 직전 상태와 비교한다
+          run = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True)
+          before = os.environ.get('BEFORE', '')
+          if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
+              today = subprocess.run(['date', '+%Y-%m-%d'], env={**os.environ, 'TZ': 'Asia/Seoul'}, capture_output=True, text=True).stdout.strip()
+              def live(f):
+                  t = open(f, encoding='utf-8').read()
+                  d = re.search(r'^pubDate: *["\']?(\d{4}-\d\d-\d\d)', t, re.M)
+                  return not re.search(r'^draft: *true', t, re.M) and (not d or d.group(1) <= today)
+              files = [f for f in run('ls-files', 'src/content').stdout.split() if f.endswith('.md') and live(f)]
+          else:
+              if not before.strip('0') or run('cat-file', '-e', before).returncode:
+                  before = 'HEAD~1'
+              files = run('diff', '--name-only', before, 'HEAD').stdout.split()
           urls = set()
           for f in files:
               m = re.match(r'src/pages/(.+)\.astro$', f)

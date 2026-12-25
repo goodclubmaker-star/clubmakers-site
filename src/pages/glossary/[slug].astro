@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { postsUsingTerm } from '../../lib/related';
 import { entryPath } from '../../lib/journalGroups';
+import { AUTHOR, ORG } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const entries = await getCollection('glossary', ({ data }) => {
@@ -30,30 +31,36 @@ const definedTermSchema = {
   alternateName: entry.data.englishTitle ? [entry.data.englishTitle] : undefined,
   description: entry.data.shortDef || entry.data.title,
   inLanguage: 'ko-KR',
-  url: `https://myclubmakers.com/glossary/${entry.slug}`,
+  url: `https://myclubmakers.com/glossary/${entry.slug}/`,
   inDefinedTermSet: {
     '@type': 'DefinedTermSet',
     '@id': 'https://myclubmakers.com/glossary/#termset',
     name: '클럽메이커스 용어사전',
-    url: 'https://myclubmakers.com/glossary',
+    url: 'https://myclubmakers.com/glossary/',
   },
 };
 
 // Article schema (보조)
+const url = `https://myclubmakers.com/glossary/${entry.slug}/`;
 const articleSchema = {
   '@context': 'https://schema.org',
-  '@type': 'DefinedTerm',
+  '@type': 'Article',
+  '@id': `${url}#article`,
+  mainEntityOfPage: url,
   headline: entry.data.title,
   description: entry.data.shortDef,
   inLanguage: 'ko-KR',
   datePublished: entry.data.pubDate.toISOString(),
-  author: { '@type': 'Person', name: '채기웅', url: 'https://myclubmakers.com/about' },
-  publisher: {
-    '@type': 'Organization',
-    name: '클럽메이커스',
-    url: 'https://myclubmakers.com',
-  },
+  dateModified: (entry.data.updatedDate || entry.data.pubDate).toISOString(),
+  about: { '@id': `${url}#term` },
+  author: AUTHOR,
+  publisher: { '@type': 'Organization', ...ORG, name: '골프채공작소 클럽메이커스', url: 'https://myclubmakers.com' },
 };
+// 한 줄 정의가 짧으면 검색 요약문에 용어 이름을 붙인다
+const def = entry.data.shortDef;
+const metaDesc = !def ? `${entry.data.koreanTitle} — 클럽메이커스 용어사전`
+  : def.length >= 50 ? def
+  : `${entry.data.koreanTitle}${entry.data.englishTitle ? `(${entry.data.englishTitle})` : ''} 뜻: ${def} 골프채공작소 클럽피팅 용어사전에서 자세히 설명합니다.`;
 
 // 카테고리 라벨
 const categoryLabels: Record<string, { ko: string; emoji: string }> = {
@@ -87,8 +94,8 @@ const related = allEntries
 
 <BaseLayout
   title={entry.data.title}
-  description={entry.data.shortDef || `${entry.data.koreanTitle} — 클럽메이커스 용어사전`}
-  schemaType="Article"
+  description={metaDesc}
+  schemaType="WebPage"
   keywords={`${entry.data.koreanTitle}, ${entry.data.englishTitle || ''}, 클럽피팅 용어, 골프 용어, ${cat.ko}`}
   extraSchema={[definedTermSchema, articleSchema]}
 >
@@ -97,7 +104,7 @@ const related = allEntries
 
     <!-- 헤더 -->
     <header class="term-header">
-      <a href="/glossary" class="term-back">← 용어사전으로</a>
+      <a href="/glossary/" class="term-back">← 용어사전으로</a>
 
       <div class="term-meta">
         <span class={`term-cat term-cat-${entry.data.category}`}>
@@ -180,7 +187,7 @@ const related = allEntries
         <h2>관련 용어</h2>
         <div class="related-grid">
           {related.map((e) => (
-            <a href={`/glossary/${e.slug}`} class="related-term-card">
+            <a href={`/glossary/${e.slug}/`} class="related-term-card">
               <p class="related-term-title">{e.data.koreanTitle}</p>
               {e.data.englishTitle && (
                 <p class="related-term-english">{e.data.englishTitle}</p>
@@ -202,8 +209,8 @@ const related = allEntries
         이 용어를 포함한 109개 용어가 책 부록 D에서 현장 판단의 수치 기준과 함께 정리되어 있습니다.
       </p>
       <div class="cta-actions">
-        <a href="/glossary" class="cta-btn cta-btn-ghost">용어사전 전체 →</a>
-        <a href="/book" class="cta-btn cta-btn-primary">책 자세히 →</a>
+        <a href="/glossary/" class="cta-btn cta-btn-ghost">용어사전 전체 →</a>
+        <a href="/book/" class="cta-btn cta-btn-primary">책 자세히 →</a>
       </div>
     </aside>
 

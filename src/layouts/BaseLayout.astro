@@ -16,6 +16,8 @@ interface Props {
   keywords?: string;
   /** 404 등 색인하지 않을 페이지 */
   noindex?: boolean;
+  /** 글 페이지 — og:type=article 과 발행·수정 시각 */
+  article?: { published: string; modified: string; section?: string; tags?: string[] };
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   extraSchema,
   keywords,
   noindex = false,
+  article,
 } = Astro.props;
 
 const fullTitle = title === '클럽메이커스'
@@ -85,7 +88,11 @@ const showKakaoChat = !hideChatPaths.some((p) => Astro.url.pathname.startsWith(p
     <!-- Open Graph -->
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article && <meta property="article:modified_time" content={article.modified} />}
+    {article?.section && <meta property="article:section" content={article.section} />}
+    {article?.tags?.map((t) => <meta property="article:tag" content={t} />)}
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={new URL(ogImage, Astro.site).toString()} />
     <meta property="og:locale" content="ko_KR" />

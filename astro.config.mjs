@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import rehypeLazyImages from './src/lib/rehypeLazyImages.mjs';
 import rehypeNaverMobile from './src/lib/rehypeNaverMobile.mjs';
 
 const SITE = 'https://myclubmakers.com';
@@ -35,14 +36,27 @@ function staticPages(dir = 'public', base = '') {
   return out;
 }
 
+// 글마다 마지막 수정일(updatedDate, 없으면 pubDate)을 sitemap lastmod 로 알린다.
+const lastmod = new Map();
+for (const kind of ['journal', 'glossary']) for (const f of readdirSync(`src/content/${kind}`)) {
+  if (!f.endsWith('.md')) continue;
+  const fm = readFileSync(`src/content/${kind}/${f}`, 'utf8').split(/^---$/m)[1] ?? '';
+  const get = (k) => fm.match(new RegExp(`^${k}: *["']?([^"'\\n]+)`, 'm'))?.[1].trim();
+  const d = new Date(get('updatedDate') ?? get('pubDate') ?? '');
+  if (isNaN(d.valueOf())) continue;
+  const base = kind === 'journal' && /^category: *["']?analysis/m.test(fm) ? 'swing-report' : kind;
+  lastmod.set(`/${base}/${f.slice(0, -3)}/`, d.toISOString());
+}
+
 export default defineConfig({
   site: SITE,
   trailingSlash: 'always',
   integrations: [sitemap({
     customPages: staticPages(),
+    serialize: (item) => { const d = lastmod.get(new URL(item.url).pathname); return d ? { ...item, lastmod: d } : item; },
     filter: (page) => { const p = new URL(page).pathname; return !isPersonal(p) && !p.startsWith('/swing-care'); },
   })],
-  markdown: { rehypePlugins: [rehypeNaverMobile] },
+  markdown: { rehypePlugins: [rehypeNaverMobile, rehypeLazyImages] },
   build: {
     format: 'directory',
   },
