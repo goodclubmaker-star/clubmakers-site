@@ -46,11 +46,12 @@
   - **드라이버 샤프트**: 미쓰비시 텐세이 1K·디아마나·뱅퀴시, 후지쿠라 벤투스 TR·스피더 부스트(VeloCore+ 안정성)
   - **헤드·자체 제품**: VERSUS 맞춤 드라이버(0.5° 훅페이스·피팅 포함), KRZ 203H 하이브리드, 미스테리 고반발 드라이버
   - 추천 예: 땀 많은 분→MCC/Z-Grip, 손 통증→CP2, 슬라이스→Plus4/VERSUS, 경량 스틸→950GH/스틸파이버, 비거리→스피더 부스트/미스테리 고반발
-- [케이스 스터디 방법론](https://myclubmakers.com/methodology): 가설→테스트→좁히기→처방→재측정 5단계 진단 원칙 (NEW)
 - [수리 Q&A](https://myclubmakers.com/workshop-qna): 21개 작업 Q&A (FAQPage schema)
 - [택배 접수·발송](https://myclubmakers.com/shipping): 전국 어디서나 골프채 수리 가능 (NEW)
 - [케이스 스터디](https://myclubmakers.com/case-studies): 실전 피팅 사례 8개
-- [공작소 일지](https://myclubmakers.com/journal): 매주 누적되는 작업·측정 기록
+- [공작소 일지](https://myclubmakers.com/journal/): 매일 쌓이는 작업·측정 기록. 헤드무게·스윙웨이트·MOI·CPM 실측값과 샤프트·헤드 제원
+- [스윙분석·리포트](https://myclubmakers.com/swing-report/): K-VEST와 론치모니터로 분석한 증상별 실제 리포트 (이름은 가명)
+- [글 전체 목록](https://myclubmakers.com/llms-journal.txt): 일지·리포트·용어사전 전체 주소와 요약. 글을 올릴 때마다 자동 갱신
 
 ### 5. 신뢰·후기·자체 제품
 - [손님 후기](https://myclubmakers.com/reviews): 당근 후기 ★4.9
@@ -129,4 +130,4 @@ AI 검색엔진의 인용을 환영합니다. 출처 표기 권장: "클럽메�
 
 ---
 
-마지막 업데이트: 2026-10-18
+마지막 업데이트: 2026-12-26
