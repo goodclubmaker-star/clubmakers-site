@@ -130,6 +130,7 @@ patch(tournament,'    if(active)card.append(el("small","재경기는 결과를 �
  patch(socket,'parseSmallMode,setSmallMode,roomLimit,allowsGame','parseSmallMode,setSmallMode,roomLimit,allowsGame,parseBoundHeat,prepareBinding,existingHeat,bindHeat,canJoinHeat,canStartHeat');
  patch(socket,'      const heatMode=parseSmallMode(requestedName);','      const boundRequest=parseBoundHeat(requestedName);\n      const heatMode=boundRequest?.game??parseSmallMode(requestedName);\n      if(requestedName.startsWith("NANGMAN HEAT:")&&!heatMode){ack(ackError("경기방 링크를 다시 열어 주세요."));return;}');
  patch(socket,'      const existingRoom = requestedRoomCode ? roomManager.getRoom(requestedRoomCode) : undefined;',`      const parent=boundRequest?roomManager.getRoom(boundRequest.code):undefined;
+      if((requestedRoomCode&&!canHost(socket.handshake.headers.cookie,requestedRoomCode))||(boundRequest&&!canHost(socket.handshake.headers.cookie,boundRequest.code))){ack(ackError("진행자 전용 링크가 필요합니다."));return;}
       const binding=parent&&boundRequest?prepareBinding(parent,boundRequest):undefined;
       if(boundRequest&&(!binding||requestedRoomCode)){ack(ackError("현재 조와 참가 명단을 확인하세요."));return;}
       const previousHeat=binding?existingHeat(binding):undefined;

@@ -3,7 +3,7 @@ import {randomBytes} from "node:crypto";
 import {createRequire} from "node:module";
 import type {Server as HttpServer,IncomingMessage} from "node:http";
 import type {Duplex} from "node:stream";
-import {isAdmin,allowAdmission,prepareExternalHeat,externalHeatCurrent,commitExternalHeat,prepareExternalPractice,accessForHeat,accessSlot,publishExternalInvitation,type ExternalAccess,type ExternalHeat} from "./nangmanAdmin.js";
+import {canHost,isAdmin,allowAdmission,prepareExternalHeat,externalHeatCurrent,commitExternalHeat,prepareExternalPractice,accessForHeat,accessSlot,publishExternalInvitation,type ExternalAccess,type ExternalHeat} from "./nangmanAdmin.js";
 import type {RoomRecord} from "../../rooms/roomStore.js";
 type Peer={readyState:number;bufferedAmount:number;send(s:string):void;close(code?:number):void;terminate():void;ping():void;on(event:string,fn:(...args:any[])=>void):void};
 type Pad={pid:string;name:string;ws:Peer;slot?:number};
@@ -46,7 +46,7 @@ export function installDerbyRelay(server:HttpServer,controllerOrigin:string,look
   const heat=role==="tv"&&parent?prepareExternalHeat(lookup(parent),Object.fromEntries(url.searchParams),"derby"):undefined;
   const practice=url.searchParams.get("practiceParent"),access=heat?accessForHeat(heat,lookup):role==="tv"&&practice?prepareExternalPractice(lookup(practice),"derby",url.searchParams.get("expected"),lookup):undefined;
   const current=(h:ExternalHeat)=>lookup(h.parent.code)===h.parent&&externalHeatCurrent(h);
-  if(role==="tv"){if(!isAdmin(req.headers.cookie)||rooms.size>=4||parent&&!heat||practice&&!access)return deny()}
+  if(role==="tv"){if(parent&&!canHost(req.headers.cookie,parent)||practice&&!canHost(req.headers.cookie,practice))return deny();if(!isAdmin(req.headers.cookie)||rooms.size>=4||parent&&!heat||practice&&!access)return deny()}
   else if(role==="pad"){if(!r||r.locked||r.pads.size>=4||!/^[-a-zA-Z0-9]{6,40}$/.test(pid)||r.pads.has(pid))return deny()}
   else return deny();
   wss.handleUpgrade(req,socket,head,(ws)=>{

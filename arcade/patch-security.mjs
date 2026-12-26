@@ -56,3 +56,16 @@ patch("network/socket/registerSocketHandlers.ts",[
 patch("network/http/createHttpServer.ts",[
  ['    if (url.pathname === "/nangman-admin") {','    if (url.pathname.startsWith("/nangman-tournament/")) {\n      void handleTournament(request,response,url.pathname.slice("/nangman-tournament/".length)).catch(() => { if (!response.headersSent) response.writeHead(400); response.end(); });\n      return;\n    }\n    if (url.pathname === "/nangman-admin") {']
 ]);
+
+patch("network/http/createHttpServer.ts",[
+ ['import { adminLogin, handleTournament }','import { startHost } from "../socket/nangmanAdmin.js";\nimport { adminLogin, handleTournament }'],
+ ['    if (url.pathname.startsWith("/nangman-tournament/")) {','    if(request.method==="GET" && ["/","/index.html","/host","/host/"].includes(url.pathname))startHost(request,response);\n    if (url.pathname.startsWith("/nangman-tournament/")) {']
+]);
+patch("network/socket/registerSocketHandlers.ts",[
+ ['import { isAdmin, allowAdmission }','import { canHost, claimRoom } from "./nangmanAdmin.js";\nimport { isAdmin, allowAdmission }'],
+ ['      roomManager.attachHostSocket(room, socket.id, hostName);','      roomManager.attachHostSocket(room, socket.id, hostName);\n      if(!requestedRoomCode&&!reusableHeat)claimRoom(socket.handshake.headers.cookie,room.code);'],
+ ...["request","resolve","release"].map(action=> {
+   const prefix='    on("host-control:'+action+'", (payload, ack) => {\n      if (!';
+   return [prefix+'isAdmin(socket.handshake.headers.cookie)',prefix+'canHost(socket.handshake.headers.cookie,payload.roomCode)'];
+ })
+]);

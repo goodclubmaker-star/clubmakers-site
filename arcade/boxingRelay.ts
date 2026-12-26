@@ -2,7 +2,7 @@
 import {randomBytes} from "node:crypto";
 import {createRequire} from "node:module";
 import type {Namespace,Socket} from "socket.io";
-import {isAdmin,allowBrowserOrigin,allowAdmission,prepareExternalHeat,externalHeatCurrent,commitExternalHeat,prepareExternalPractice,accessForHeat,accessSlot,publishExternalInvitation,type ExternalAccess,type ExternalHeat} from "./nangmanAdmin.js";
+import {ownsParents,allowBrowserOrigin,allowAdmission,prepareExternalHeat,externalHeatCurrent,commitExternalHeat,prepareExternalPractice,accessForHeat,accessSlot,publishExternalInvitation,type ExternalAccess,type ExternalHeat} from "./nangmanAdmin.js";
 import type {RoomRecord} from "../../rooms/roomStore.js";
 const qr=createRequire(import.meta.url)("qrcode") as {toDataURL(s:string,o:{width:number;margin:number}):Promise<string>};
 const keys=new Set(["KeyJ","KeyK","KeyU","KeyI","KeyN","KeyM","Space","KeyA","KeyD","KeyS"]);
@@ -18,7 +18,7 @@ export function installBoxingRelay(ns:Namespace,controllerOrigin:string,lookup:(
  const current=(h:ExternalHeat)=>lookup(h.parent.code)===h.parent&&externalHeatCurrent(h);
  const practice=(a:Record<string,unknown>)=>typeof a.practiceParent==="string"?prepareExternalPractice(lookup(a.practiceParent),"boxing",a.mode==="versus"?"2":"1",lookup):undefined;
  const allowedSlot=(r:Room,a:Record<string,unknown>)=>r.access?accessSlot(r.access,a.deviceId,a.reconnectToken):r.phones.indexOf(null);
- const admin=(s:Socket)=>isAdmin(s.handshake.headers.cookie)&&allowBrowserOrigin(s.handshake.headers.origin);
+ const admin=(s:Socket)=>ownsParents(s.handshake.headers.cookie,s.handshake.auth)&&allowBrowserOrigin(s.handshake.headers.origin);
  const close=(r:Room)=>{if(rooms.get(r.token)!==r)return;rooms.delete(r.token);r.unpublish?.();clearTimeout(r.timer);for(const p of r.phones){p?.emit("closed");p?.disconnect()}r.host.disconnect()};
  ns.use((s,next)=>{
   if(!allowBrowserOrigin(s.handshake.headers.origin)||!allowAdmission(s.handshake.address))return next(new Error("접속 제한"));

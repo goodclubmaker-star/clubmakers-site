@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import {createRequire} from "node:module";
 import type {Namespace,Socket} from "socket.io";
-import {isAdmin,allowBrowserOrigin,allowAdmission,prepareExternalHeat,externalHeatCurrent,commitExternalHeat,prepareExternalPractice,accessForHeat,accessSlot,publishExternalInvitation,type ExternalAccess,type ExternalHeat} from "./nangmanAdmin.js";
+import {ownsParents,allowBrowserOrigin,allowAdmission,prepareExternalHeat,externalHeatCurrent,commitExternalHeat,prepareExternalPractice,accessForHeat,accessSlot,publishExternalInvitation,type ExternalAccess,type ExternalHeat} from "./nangmanAdmin.js";
 import type {RoomRecord} from "../../rooms/roomStore.js";
 const qr = createRequire(import.meta.url)("qrcode") as {toDataURL(value:string,opts:{width:number;margin:number}):Promise<string>};
 type Room={token:string;host:string;slots:(string|null)[];locked:boolean;heat?:ExternalHeat;access?:ExternalAccess;unpublish?:()=>void;startedAt:number;duration:number;timer:ReturnType<typeof setTimeout>};
@@ -29,7 +29,7 @@ export function installFruitRelay(ns:Namespace,controllerOrigin:string,lookup:(c
  const resolveHeat=(auth:Record<string,unknown>)=>{const h=auth.heat as Record<string,unknown>|undefined;return h&&typeof h.parent==="string"?prepareExternalHeat(lookup(h.parent),h,"fruit"):undefined};
  const practice=(a:Record<string,unknown>)=>typeof a.practiceParent==="string"?prepareExternalPractice(lookup(a.practiceParent),"fruit",a.expected,lookup):undefined;
  const allowedSlot=(room:Room,a:Record<string,unknown>)=>room.access?accessSlot(room.access,a.deviceId,a.reconnectToken):room.slots.indexOf(null);
- const validHost=(s:Socket)=>isAdmin(s.handshake.headers.cookie)&&allowBrowserOrigin(s.handshake.headers.origin);
+ const validHost=(s:Socket)=>ownsParents(s.handshake.headers.cookie,s.handshake.auth)&&allowBrowserOrigin(s.handshake.headers.origin);
  const presence=(r:Room)=>{
   const data={game:1,controller:r.slots.filter(Boolean).length,slots:r.slots.map((id,slot)=>({slot,occupied:id!==null}))};
   ns.to(r.host).emit("presence",data);

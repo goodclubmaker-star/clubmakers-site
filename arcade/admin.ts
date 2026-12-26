@@ -10,7 +10,7 @@ function same(a: string, b: string) {
   const x = Buffer.from(a), y = Buffer.from(b);
   return x.length === y.length && timingSafeEqual(x,y);
 }
-export function isAdmin(cookie: string | undefined): boolean {
+function legacyAdmin(cookie: string | undefined): boolean {
   if (!enabled) return false;
   const value = (cookie ?? "").split(";").map(x => x.trim()).find(x => x.startsWith(cookieName+"="))?.slice(cookieName.length+1) ?? "";
   const [expiry, sig, extra] = value.split(".");
@@ -38,37 +38,73 @@ export function allowAdmission(address: string): boolean {
   if(bucket.tokens<1) return false;
   bucket.tokens--;total--;return true;
 }
-let attempts = 0;
-let windowStart = Date.now();
-export async function adminLogin(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  res.setHeader("cache-control","no-store");
-  res.setHeader("content-security-policy","default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
-  res.setHeader("x-content-type-options","nosniff");
-  const requestedRoom = new URL(req.url ?? "/", browserOrigin).searchParams.get("room") ?? "";
-  const destination = /^[A-Z0-9]{4}$/.test(requestedRoom) ? "/host?room="+requestedRoom+"&remote=1" : "/";
-  if (req.method === "GET") {
-    if (isAdmin(req.headers.cookie)) { res.writeHead(303,{location:destination}); res.end(); return; }
-    res.writeHead(200, {"content-type":"text/html; charset=utf-8"});
-    res.end('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>낭만오락실 진행자</title><h1>낭만오락실 진행자 입장</h1><form method="post"><label>관리자 비밀번호 <input type="password" name="secret" required autocomplete="current-password"></label><p><label><input type="checkbox" name="remember" value="1"> 내 PC에서 30일 동안 로그인 유지</label></p><button>입장</button></form></html>');
-    return;
-  }
-  if (!allowBrowserOrigin(req.headers.origin)) { res.writeHead(403); res.end(); return; }
-  if (req.method !== "POST" || !enabled) { res.writeHead(403); res.end(); return; }
-  if (Date.now()-windowStart >= 60_000) { attempts=0; windowStart=Date.now(); }
-  if (++attempts > 20) { res.writeHead(429); res.end("Try again later"); return; }
-  let body = "";
-  for await (const chunk of req) {
-    body += String(chunk);
-    if (body.length > 2048) { res.writeHead(413); res.end(); return; }
-  }
-  if (!same(new URLSearchParams(body).get("secret") ?? "", secret)) { res.writeHead(403); res.end("Invalid password"); return; }
-  const maxAge = new URLSearchParams(body).get("remember")==="1" && process.env.PUBLIC_CONTROLLER_ORIGIN?.startsWith("https:") ? 30*24*60*60 : 8*60*60;
-  const expiry = String(Date.now()+maxAge*1000);
-  const secure = process.env.PUBLIC_CONTROLLER_ORIGIN?.startsWith("https:") ? "; Secure" : "";
-  res.writeHead(303, {"location":destination,"set-cookie":cookieName+"="+expiry+"."+signature(expiry)+"; HttpOnly; SameSite=Strict; Path=/; Max-Age="+maxAge+secure});
-  res.end();
+const owners = new Map<string,Set<string>>();
+function session(cookie:string|undefined){
+  if(!enabled)return "";
+  const raw=cookie?.split(";").map(x=>x.trim()).find(x=>x.startsWith("na_host="))?.slice(8)??"";
+  const [id,exp,sig]=raw.split(".");
+  return id && Number(exp)>Date.now() && sig && same(sig,signature("host:"+id+"."+exp)) ? id : "";
 }
-
+export function isAdmin(cookie:string|undefined){
+  return legacyAdmin(cookie)||!!session(cookie);
+}
+export function canHost(cookie:string|undefined,code:unknown){
+  return legacyAdmin(cookie)|| (typeof code==="string" && !!owners.get(code)?.has(session(cookie)));
+}
+export function ownsParents(cookie:string|undefined,auth:Record<string,unknown>){
+  const heat=auth.heat as {parent?:unknown}|undefined;
+  return isAdmin(cookie)&&(!heat||canHost(cookie,heat.parent))&&(!auth.practiceParent||canHost(cookie,auth.practiceParent));
+}
+export function claimRoom(cookie:string|undefined,code:string){
+  const id=session(cookie);
+  invites.delete(code);
+  owners.set(code,new Set(id?[id]:[]));
+}
+export function startHost(req:IncomingMessage,res:ServerResponse){
+  if(!enabled||!allowBrowserOrigin(req.headers.origin))return "";
+  const old=session(req.headers.cookie);
+  if(old)return old;
+  const id=randomUUID(),value=id+"."+(Date.now()+86400000);
+  res.setHeader("cache-control","no-store");
+  res.setHeader("set-cookie","na_host="+value+"."+signature("host:"+value)+"; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400"+(browserOrigin.startsWith("https:")?"; Secure":""));
+  return id;
+}
+const invites=new Map<string,{key:string,until:number}>();
+export async function adminLogin(req:IncomingMessage,res:ServerResponse){
+  res.setHeader("cache-control","no-store");
+  res.setHeader("referrer-policy","no-referrer");
+  const deny=()=>{res.writeHead(403,{"content-type":"text/plain; charset=utf-8"});res.end("진행자 화면에서 휴대폰 접속 링크를 다시 열어 주세요.")};
+  if(!enabled||!allowBrowserOrigin(req.headers.origin))return deny();
+  const params=new URL(req.url??"/",browserOrigin).searchParams;
+  const code=params.get("room")??"";
+  if(req.method==="POST"){
+    if(req.headers.origin!==browserOrigin||!allowAdmission(req.socket.remoteAddress??"local"))return deny();
+    let body="";
+    for await(const chunk of req){body+=String(chunk);if(body.length>2048)return deny()}
+    if(!same(new URLSearchParams(body).get("secret")??"",secret))return deny();
+    const expiry=String(Date.now()+28800000);
+    res.setHeader("set-cookie",cookieName+"="+expiry+"."+signature(expiry)+"; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800"+(browserOrigin.startsWith("https:")?"; Secure":""));
+  }else if(req.method==="GET"){
+    const id=startHost(req,res);
+    if(code){
+      if(!/^[A-Z0-9]{4}$/.test(code))return deny();
+      if(params.has("invite")){
+        if(!canHost(req.headers.cookie,code))return deny();
+        const key=randomUUID();
+        invites.set(code,{key,until:Date.now()+600000});
+        res.writeHead(200,{"content-type":"application/json"});
+        res.end(JSON.stringify({url:"/nangman-admin?room="+code+"&key="+key}));return;
+      }
+      if(!canHost(req.headers.cookie,code)){
+        const ticket=invites.get(code);
+        if(!id||!ticket||ticket.until<Date.now()||ticket.key!==params.get("key"))return deny();
+        invites.delete(code);
+        owners.get(code)?.add(id);
+      }
+    }
+  }else return deny();
+  res.writeHead(303,{location:/^[A-Z0-9]{4}$/.test(code)?"/host?room="+code+"&remote=1":"/"});res.end();
+}
 
 // Independent tournament organizer. External games retain their original engine.
 // Only authenticated administrators can read or commit results.
@@ -125,7 +161,7 @@ function tournamentJson(res:ServerResponse,status:number,value:unknown){
 export async function handleTournament(req:IncomingMessage,res:ServerResponse,code:string):Promise<void>{
   const fail=(status:number,error:string)=>tournamentJson(res,status,{error});
   if(new URL(req.url??"/",browserOrigin).searchParams.get("handoff")==="1"){await handleExternalInvitation(req,res,code);return}
-  if(!isAdmin(req.headers.cookie)||!allowBrowserOrigin(req.headers.origin)){fail(403,"관리자 로그인이 필요합니다.");return}
+  if(!canHost(req.headers.cookie,code)||!allowBrowserOrigin(req.headers.origin)){fail(403,"관리자 로그인이 필요합니다.");return}
   if(!/^[A-Z0-9]{4}$/.test(code)){fail(400,"게임방 코드를 확인하세요.");return}
   pruneTournaments(Date.now());pruneAgendas(Date.now());
   if(req.method==="GET"){
@@ -374,9 +410,10 @@ export function buildEventResults(code:string){
 
 // P32: private server-only checkpoint payload. Never expose reconnect credentials via HTTP.
 export function exportEventCheckpoint(code:string){
- return {tournament:tournaments.get(code)??null,history:eventHistory.get(code)??null,agenda:agendas.get(code)??null};
+ return {hostIds:[...(owners.get(code)??[])],tournament:tournaments.get(code)??null,history:eventHistory.get(code)??null,agenda:agendas.get(code)??null};
 }
 export function restoreEventCheckpoint(code:string,value:ReturnType<typeof exportEventCheckpoint>){
+ owners.set(code,new Set(value.hostIds??[]));
  if(value.tournament)tournaments.set(code,value.tournament);
  if(value.history)eventHistory.set(code,value.history);
  if(value.agenda)agendas.set(code,value.agenda);
