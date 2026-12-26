@@ -22,7 +22,7 @@ try {
   const cookie=good.headers.get("set-cookie").split(";")[0];
   assert.match(good.headers.get("set-cookie"),/HttpOnly; SameSite=Strict; Path=\/; Max-Age=28800/);
   const remembered=await fetch(base+"/nangman-admin",{headers:{cookie},redirect:"manual"});assert.equal(remembered.status,303);assert.equal(remembered.headers.get("location"),"/");
-  const anonymous=await fetch(base+"/nangman-admin",{redirect:"manual"});assert.equal(anonymous.status,200);assert.match(await anonymous.text(),/name="remember"/);
+  const anonymous=await fetch(base+"/nangman-admin",{redirect:"manual"});assert.equal(anonymous.status,303);assert.equal(anonymous.headers.get("location"),"/");assert.match(anonymous.headers.get("set-cookie"),/^na_host=.*HttpOnly/);
   const host=await connect(cookie), p1=await connect(), p2=await connect();
   assert.equal((await ack(p1,"room:create",{hostName:"intruder",language:"en"})).ok,false);
   const created=await ack(host,"room:create",{hostName:"Host",language:"en"});

@@ -78,7 +78,7 @@ export async function adminLogin(req:IncomingMessage,res:ServerResponse){
   const params=new URL(req.url??"/",browserOrigin).searchParams;
   const code=params.get("room")??"";
   if(req.method==="POST"){
-    if(req.headers.origin!==browserOrigin||!allowAdmission(req.socket.remoteAddress??"local"))return deny();
+    if(!allowAdmission(req.socket.remoteAddress??"local"))return deny();
     let body="";
     for await(const chunk of req){body+=String(chunk);if(body.length>2048)return deny()}
     if(!same(new URLSearchParams(body).get("secret")??"",secret))return deny();
