@@ -2,7 +2,7 @@
 title: "BGT 스테빌리티 퍼터 샤프트 조립법｜동봉 스틸 팁 순서와 치수"
 description: "BGT 스테빌리티 투어 퍼터 샤프트를 동봉 스틸 팁으로 조립하는 순서입니다. 카본 바디 31.5인치, 스틸 팁 8인치, 삽입 2.5인치 치수와 길이 자르는 법, 벤드 퍼터의 차이를 정리했습니다."
 pubDate: 2026-12-26T00:00:00+09:00
-category: log
+category: column
 tags: ["퍼터", "BGT", "스테빌리티", "스테빌리티 투어", "퍼터 샤프트", "퍼터 샤프트 교체", "샤프트교체"]
 clubType: putter
 cover: "/images/journal/2026-12-26-bgt-stability-putter-shaft-assembly/01-dimensions.jpg"
