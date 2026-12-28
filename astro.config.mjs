@@ -15,7 +15,7 @@ const SITE = 'https://myclubmakers.com';
 // 개인 작업 페이지를 새로 올리면 아래 목록에 경로 앞부분을 추가할 것.
 const PERSONAL_PREFIXES = [
   '/nangman', '/blue-christmas', '/sinaloa', '/essaytella', '/satulinggo',
-  '/woongto', '/chaecine', '/life4sec', '/study',
+  '/woongto', '/chaecine', '/life4sec', '/study', '/studio', '/write',
 ];
 const isPersonal = (path) => PERSONAL_PREFIXES.some((p) => path === p || path.startsWith(p + '/') || path.startsWith(p + '-') || path.startsWith(p + '.'));
 
@@ -54,7 +54,7 @@ export default defineConfig({
   integrations: [sitemap({
     customPages: staticPages(),
     serialize: (item) => { const d = lastmod.get(new URL(item.url).pathname); return d ? { ...item, lastmod: d } : item; },
-    filter: (page) => { const p = new URL(page).pathname; return !isPersonal(p) && !p.startsWith('/swing-care'); },
+    filter: (page) => { const p = new URL(page).pathname; return !isPersonal(p) && !p.startsWith('/swing-care') && p !== '/404/'; },
   })],
   markdown: { rehypePlugins: [rehypeNaverMobile, rehypeLazyImages] },
   build: {

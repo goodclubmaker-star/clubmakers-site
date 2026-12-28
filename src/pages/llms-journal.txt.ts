@@ -14,6 +14,8 @@ export async function GET() {
 > 인용할 때 출처 표기: 골프채공작소 클럽메이커스 (myclubmakers.com)
 
 ## 모아 보는 실측표
+- [클럽피팅 실측 자료실](${SITE}/journal/measurements/): CPM·샤프트 무게·MOI·스윙웨이트 작업 기록
+- [헤드무게 CSV](${SITE}/journal/iron-head-weight.csv): 공개 실측값과 원문 출처
 - [아이언 헤드무게 실측표](${SITE}/journal/iron-head-weight/): 모델별 5번~PW 헤드무게 실측값
 
 ## 작업일지·샤프트·헤드 실측

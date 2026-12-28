@@ -124,6 +124,7 @@ const showKakaoChat = !hideChatPaths.some((p) => Astro.url.pathname.startsWith(p
       "name": fullTitle,
       "description": description,
       "url": canonicalUrl,
+      ...(schemaType === 'Service' ? { "provider": { "@id": "https://myclubmakers.com/#localbusiness" } } : {}),
       "publisher": {
         "@type": "LocalBusiness",
         "@id": "https://myclubmakers.com/#localbusiness",
@@ -139,21 +140,13 @@ const showKakaoChat = !hideChatPaths.some((p) => Astro.url.pathname.startsWith(p
       "name": "골프채공작소 클럽메이커스",
       "legalName": "골프채공작소",
       "alternateName": ["골프채공작소", "골프채 공작소", "클럽메이커스", "양재 골프채공작소", "서초 골프채공작소"],
-      "description": "골프채공작소 클럽메이커스 — 25년 경력 채기웅 공작소장의 클럽피팅·클럽메이킹 전문 골프채공작소. 서울 서초구 양재동. 친근한 골프채공작소를 지향합니다.",
       "url": "https://myclubmakers.com",
       "telephone": "+82-10-4363-5555",
       "email": "clubmakers@naver.com",
       "image": "https://myclubmakers.com/og-default.jpg",
       "logo": "https://myclubmakers.com/logo.png",
       "priceRange": "₩₩",
-      "founder": {
-        "@type": "Person",
-        "@id": "https://myclubmakers.com/about/#person",
-        "name": "채기웅",
-        "jobTitle": "공작소장",
-        "url": "https://myclubmakers.com/about"
-      },
-      "foundingDate": "1985",
+      "description": "서울 서초구 양재동 클럽피팅·클럽메이킹 전문 공방. 1985년 부친의 경인골프에서 이어진 골프 장비 업력. 채기웅 공작소장은 2002년경부터 본격적으로 클럽피팅·클럽메이킹을 진행.",
       "taxID": "813-01-03827",
       "address": {
         "@type": "PostalAddress",
@@ -210,14 +203,7 @@ const showKakaoChat = !hideChatPaths.some((p) => Astro.url.pathname.startsWith(p
         "https://blog.naver.com/clubmakers",
         "https://naver.me/GiyUpXkH",
         "https://www.daangn.com/kr/local-profile/yyeaukav6525/"
-      ],
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "reviewCount": "74",
-        "bestRating": "5",
-        "worstRating": "1"
-      }
+      ]
     })} />
 
     <!-- schema.org JSON-LD : Organization (검색 결과 로고·사이트명 표시) -->
@@ -236,12 +222,7 @@ const showKakaoChat = !hideChatPaths.some((p) => Astro.url.pathname.startsWith(p
         "caption": "골프채공작소 클럽메이커스"
       },
       "image": "https://myclubmakers.com/og-default.jpg",
-      "founder": {
-        "@type": "Person",
-        "@id": "https://myclubmakers.com/about/#person",
-        "name": "채기웅"
-      },
-      "foundingDate": "1985",
+      "description": "서울 서초구 양재동 클럽피팅·클럽메이킹 전문 공방. 1985년 부친의 경인골프에서 이어진 골프 장비 업력. 채기웅 공작소장은 2002년경부터 본격적으로 클럽피팅·클럽메이킹을 진행.",
       "contactPoint": {
         "@type": "ContactPoint",
         "telephone": "+82-10-4363-5555",

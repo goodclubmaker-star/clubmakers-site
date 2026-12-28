@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { entryPath, publishedJournal, formatDateKst } from '../../lib/journalGroups';
+import { AUTHOR, ORG, faqSchema } from '../../lib/seo';
+
+const SITE = 'https://myclubmakers.com';
+const url = SITE + '/journal/measurements/';
+const posts = await publishedJournal();
+const bySlug = new Map(posts.map((e) => [e.slug, e]));
+// Curated, public workshop observations. No estimates or manufacturer figures are treated as measurements.
+// Each record is explicitly tied to its original article; if unpublished it is omitted.
+const assemblies = [
+  { slug: '2026-12-23-fujikura-travil-iron-shaft', head: '미즈노 MX Forged', shaft: '후지쿠라 TRAVIL S', club: '7번', length: '37', cpm: '285', weight: '—', sw: 'C8.5 → D0.5', note: '샤프트 무게 등급은 원문에 미기재' },
+  { slug: '2026-12-28-fourteen-tb-7-head-weight', head: '포틴 TB-7', shaft: '스틸파이버 i95cw', club: '7번', length: '37', cpm: '332', weight: '96 → 91', sw: 'D1', note: '절단 전후 샤프트 무게. 완성 총무게 405g' },
+  { slug: '2026-12-25-ns-pro-950gh-iron-shaft', head: '미즈노 JPX923 Forged', shaft: 'NS PRO 950GH R', club: '7번', length: '36.75', cpm: '—', weight: '—', sw: 'D0.5', note: '제조사 제원 무게는 실측 칸에서 제외' },
+  { slug: '2026-12-26-amt-black-iron-shaft', head: '로마로 RAY CX', shaft: 'AMT 블랙 S', club: '7번', length: '37', cpm: '—', weight: '—', sw: 'D1', note: '그립 59g' },
+  { slug: '2026-12-28-project-x-iron-shaft', head: '윌슨 스태프', shaft: 'Project X 6.0', club: '7번', length: '37.5', cpm: '—', weight: '—', sw: 'D3', note: '헤드에 4g 추가' },
+].filter((r) => bySlug.has(r.slug));
+const moi = [
+  { slug: '2026-12-23-prgr-00-black-moi-matching', head: '프로기어 00 블랙', before: '—', after: '2648–2665', range: '17', note: '5번~PW 6자루 완성값' },
+  { slug: '2026-12-26-yamaha-rmx-forged-moi-matching', head: '야마하 RMX Forged', before: '2609–2652', after: '2616–2622', range: '43 → 6', note: '5번~PW 6자루, 작업 전·완성 비교' },
+  { slug: '2026-12-27-seven-sc-iron-moi-matching', head: '세븐 SC', before: '2625–2667', after: '2702–2712', range: '42 → 10', note: '5번~PW 6자루, 그립 없는 값과 무게 보정 후 완성값' },
+].filter((r) => bySlug.has(r.slug));
+const source = (slug: string) => bySlug.get(slug)!;
+const more = posts.filter((p) => p.data.clubType === 'iron' && (p.data.headModel || p.data.tags.some((t) => /CPM|MOI|스윙웨이트|샤프트/.test(t)))).slice(0, 20);
+const faq = [
+  { q: 'MOI 매칭과 스윙웨이트 매칭의 차이는 무엇인가요?', a: '스윙웨이트는 기준 받침점에서 측정하는 정적 밸런스, 클럽 MOI는 정해진 회전축에 대한 관성모멘트입니다. MOI가 비슷해도 길이가 달라지면 스윙웨이트가 다를 수 있으므로 두 지표를 같은 값으로 해석하지 않습니다.' },
+  { q: 'CPM 285와 332를 비교하면 어떤 샤프트가 더 강한가요?', a: '이 표의 두 숫자는 특정 완성 클럽의 실측 사례입니다. 샤프트 길이, 헤드무게, 클램프·측정 장비 등의 조건이 동일하다고 확인되지 않아 두 샤프트의 강도나 플렉스를 직접 순위로 비교할 수 없습니다.' },
+  { q: '아이언 데이터는 제조사 공칭 제원인가요?', a: '실측표는 골프채공작소에서 공개한 작업 기록입니다. 제조사 제원은 별도로 표시하고, 원문에 없는 측정일·장비·수치는 추정하지 않습니다. 각 작업 기록의 결과를 모든 모델에 일반화하지 않습니다.' },
+];
+const desc = '골프채공작소에서 공개한 실제 클럽피팅 작업 기록. 아이언 헤드무게, 완성 CPM·스윙웨이트, 샤프트 절단 전후 무게, MOI 매칭 전후 데이터를 원문과 함께 비교합니다.';
+const schemas = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': url + '#collection', name: '클럽피팅 실측 자료실', description: desc, url, author: AUTHOR, publisher: ORG,
+  hasPart: [{ '@id': SITE + '/journal/iron-head-weight/#dataset' }, ...more.map((p) => ({ '@type': 'BlogPosting', '@id': SITE + entryPath(p) + '#article', url: SITE + entryPath(p), name: p.data.title }))] }, faqSchema(url, faq)];
+---
+<BaseLayout title="클럽피팅 실측 자료실 | 아이언 헤드무게·CPM·MOI·스윙웨이트" description={desc} schemaType="WebPage" extraSchema={schemas}>
+  <article class="measurements">
+    <a href="/journal/">← 공작소 일지</a>
+    <h1>클럽피팅 실측 자료실</h1>
+    <p><a href="/about/">채기웅 공작소장</a> · 골프채공작소 클럽메이커스</p>
+    <p>제조사 공개 스펙과 공작소에서 직접 확인한 수치는 다릅니다. 이 자료실은 이미 공개한 실제 작업 결과를 원문과 함께 모아 둔 곳입니다. 장비·측정일·단위가 기록에 없으면 추정하지 않습니다. 값은 개별 클럽·작업 표본이며 제품 전체의 평균 또는 추천 목표값이 아닙니다.</p>
+    <section>
+      <h2>아이언 헤드무게 실측 데이터</h2>
+      <p>모델마다 조립 또는 추가 무게 적용 전 헤드무게를 원문 발행일과 함께 확인합니다.</p>
+      <p><a href="/journal/iron-head-weight/">모델별 헤드무게 표 보기 →</a> · <a href="/journal/iron-head-weight.csv" download>CSV 내려받기</a></p>
+    </section>
+    <section>
+      <h2>샤프트·완성 클럽 CPM 및 스윙웨이트 사례</h2>
+      <p>CPM은 완성 클럽의 측정값입니다. 길이, 헤드, 측정 장비와 클램핑 조건 등에 따라 달라집니다. 제조사 표기 중량 또는 플렉스만으로 이 값을 비교하지 않습니다. —는 원문에 없는 값입니다.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="샤프트 실측 작업 사례 표"><table>
+        <caption>공개 작업 기록 한 건당 한 행 · 길이 인치, 샤프트 무게 g</caption>
+        <thead><tr><th scope="col">헤드·원문</th><th scope="col">샤프트</th><th scope="col">번호</th><th scope="col">길이(in)</th><th scope="col">완성 CPM</th><th scope="col">샤프트 절단 전후(g)</th><th scope="col">SW</th><th scope="col">조건</th><th scope="col">발행일</th></tr></thead>
+        <tbody>{assemblies.map((r) => <tr><th scope="row"><a href={entryPath(source(r.slug))}>{r.head}</a></th><td>{r.shaft}</td><td>{r.club}</td><td>{r.length}</td><td>{r.cpm}</td><td>{r.weight}</td><td>{r.sw}</td><td>{r.note}</td><td>{formatDateKst(source(r.slug).data.pubDate)}</td></tr>)}</tbody>
+      </table></div>
+      <p><a href="/glossary/cycles-per-minute/">CPM의 의미</a> · <a href="/glossary/sw/">스윙웨이트의 의미</a></p>
+    </section>
+    <section>
+      <h2>아이언 MOI 매칭 작업 전후 사례</h2>
+      <p>각 수치는 해당 세트의 작업 기록에 적힌 값입니다. 원문에서 MOI 단위와 회전축·장비가 확인되지 않아 수치를 다른 세트의 절대값과 비교하거나 표준 단위로 환산하지 않습니다. 세븐 SC는 그립 장착과 추가 무게 보정이 함께 있었으므로 변화 전부를 그립에 돌릴 수 없습니다.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="MOI 작업 사례 표"><table>
+        <caption>5번~PW 6자루 · 세트 내 최대값과 최소값 차이</caption>
+        <thead><tr><th scope="col">헤드·원문</th><th scope="col">작업 전 범위</th><th scope="col">완성 범위</th><th scope="col">세트 내 차이</th><th scope="col">조건</th><th scope="col">발행일</th></tr></thead>
+        <tbody>{moi.map((r) => <tr><th scope="row"><a href={entryPath(source(r.slug))}>{r.head}</a></th><td>{r.before}</td><td>{r.after}</td><td>{r.range}</td><td>{r.note}</td><td>{formatDateKst(source(r.slug).data.pubDate)}</td></tr>)}</tbody>
+      </table></div>
+      <p><a href="/glossary/moi-matching/">MOI 매칭의 의미</a> · <a href="/workshop/">작업 공임 확인</a></p>
+    </section>
+    <section><h2>함께 읽는 최근 작업 기록</h2><ul>{more.map((p) => <li><a href={entryPath(p)}>{p.data.title}</a> <small>({formatDateKst(p.data.pubDate)})</small></li>)}</ul></section>
+    <section><h2>자주 묻는 질문</h2>{faq.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}</section>
+  </article>
+</BaseLayout>
+<style>
+ .measurements{max-width:960px;margin:0 auto;padding:60px 24px 100px;color:var(--ink-2);line-height:1.85;word-break:keep-all}
+ h1{font:600 clamp(28px,4vw,38px)/1.35 var(--font-serif);color:var(--ink);margin:26px 0 16px}
+ h2{font:600 24px/1.5 var(--font-serif);color:var(--ink);margin:48px 0 12px} h3{font-size:18px;margin:24px 0 8px}
+ a{color:var(--green)} .scroll{overflow-x:auto} table{border-collapse:collapse;min-width:760px;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+ caption{text-align:left;color:var(--grey);font-size:13px;padding-bottom:8px} th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+ thead th{background:var(--bg-soft)} td:nth-child(3),td:nth-child(4),td:nth-child(5){white-space:nowrap}
+ @media(max-width:640px){.measurements{padding:36px 18px 72px}.scroll{margin-left:-4px;margin-right:-4px}}
+</style>

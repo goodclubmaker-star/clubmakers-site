@@ -183,6 +183,13 @@ const related = relatedPosts(entry, allEntries, 4);
       </aside>
     )}
 
+    {!isReport && entry.data.clubType === 'iron' && (entry.data.headModel || entry.data.tags.some((t) => /CPM|MOI|스윙웨이트/.test(t))) && (
+      <aside class="related-symptom">
+        <p class="related-symptom-eyebrow">RELATED · 실측 자료</p>
+        <a href="/journal/measurements/" class="related-symptom-link">헤드무게·CPM·MOI·스윙웨이트 실측 자료실 →</a>
+      </aside>
+    )}
+
     <!-- 관련 일지 -->
     {related.length > 0 && (
       <aside class="related-entries">

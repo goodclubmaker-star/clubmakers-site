@@ -10,7 +10,7 @@ const heritage = [
   { year: '2012', label: 'KIPO 특허 3종', body: '클럽피팅 관련 한국 특허청 등록 특허 3종 보유.' },
   { year: '2011~2013', label: 'TPI 인증', body: 'TPI(Titleist Performance Institute) Level 1 (2011), Junior Level 2 (2012), Golf Level 2 (2013) 인증. K-VEST Level 2 수료.' },
   { year: '2020~', label: '자체 R&D 제품 출시', body: 'VERSUS 드라이버, KRZ 203H 하이브리드, DEFINE 샤프트 자체 설계·출시.' },
-  { year: '2026', label: '책 『실제적인 클럽피팅』 출간', body: '25년 현장 노하우의 정리. 본문 15 PART · 부록 4 · 현장작업표준서 12종.' },
+  { year: '2026', label: '책 『실제적인 클럽피팅』 출간', body: '25년 현장 노하우의 정리. 본문 14 PART · 부록 4 · 현장작업표준서 12종.' },
 ];
 
 // 피팅에서 다루는 11가지 변수
@@ -52,9 +52,9 @@ const personSchema = {
   ],
   hasCredential: [
     { '@type': 'EducationalOccupationalCredential', name: 'TPI Certified — Level 1, Junior Level 2, Golf Level 2', credentialCategory: 'certification' },
-    { '@type': 'EducationalOccupationalCredential', credentialCategory: 'patent', name: 'KIPO 특허 제10-1084295호 — 골프클럽 피팅 어셈블리 (2011.11.10 등록)' },
-    { '@type': 'EducationalOccupationalCredential', credentialCategory: 'patent', name: 'KIPO 특허 제10-0963427호 — 스크린골프장 연계 피팅 시스템 (2010.06.04 등록)' },
-    { '@type': 'EducationalOccupationalCredential', credentialCategory: 'patent', name: 'KIPO 특허 제10-1059933호 — 골프 클럽 피팅 서비스·판매 시스템 (2011.08.22 등록)' },
+    { '@type': 'EducationalOccupationalCredential', credentialCategory: 'patent', name: 'KIPO 특허 제10-1084295호 — 골프클럽 피팅 어셈블리 (2011.11.10 등록)', url: 'https://patents.google.com/patent/KR101084295B1/ko' },
+    { '@type': 'EducationalOccupationalCredential', credentialCategory: 'patent', name: 'KIPO 특허 제10-0963427호 — 스크린골프장 연계 피팅 시스템 (2010.06.04 등록)', url: 'https://patents.google.com/patent/KR100963427B1/ko' },
+    { '@type': 'EducationalOccupationalCredential', credentialCategory: 'patent', name: 'KIPO 특허 제10-1059933호 — 골프 클럽 피팅 서비스·판매 시스템 (2011.08.22 등록)', url: 'https://patents.google.com/patent/KR101059933B1/ko' },
   ],
   url: 'https://myclubmakers.com/about',
 };
@@ -274,7 +274,7 @@ const articleSchema = {
           <div class="credential-tag">PUBLICATION</div>
           <h3 class="credential-title">『실제적인 클럽피팅』 (2026)</h3>
           <p class="credential-body">
-            <strong>본문 15 PART · 부록 4 · 현장작업표준서 12종.</strong>
+            <strong>본문 14 PART · 부록 4 · 현장작업표준서 12종.</strong>
             25년 동안 인터뷰하고 처방하고 수정해온 판단 기준의 정리. 피터를 위한 책.
           </p>
           <a href="/book" class="credential-link">책 자세히 →</a>
@@ -295,6 +295,12 @@ const articleSchema = {
       <div class="credentials-gallery">
         <h3 class="gallery-h3">KIPO 등록 특허 3종</h3>
         <p class="gallery-sub">대한민국 특허청 등록 — 골프클럽 피팅 관련 자체 R&D 특허 (개인정보 비공개 처리)</p>
+        <p class="gallery-sub">공개 특허 문헌:
+          <a href="https://patents.google.com/patent/KR101084295B1/ko" target="_blank" rel="noopener">10-1084295 피팅 어셈블리</a> ·
+          <a href="https://patents.google.com/patent/KR100963427B1/ko" target="_blank" rel="noopener">10-0963427 스크린골프장 연계 피팅 시스템</a> ·
+          <a href="https://patents.google.com/patent/KR101059933B1/ko" target="_blank" rel="noopener">10-1059933 피팅 서비스·판매 시스템</a>.
+          등록 이력을 확인할 수 있는 문헌이며 현재 권리 유효 여부를 의미하지 않습니다.
+        </p>
         <div class="cert-grid">
           <figure class="cert-item">
             <a href="/images/credentials/patent-1-fitting-assembly.jpg" target="_blank" rel="noopener">

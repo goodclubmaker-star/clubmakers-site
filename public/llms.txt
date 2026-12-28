@@ -1,7 +1,7 @@
 # 골프채공작소 클럽메이커스
 
 > 25년 경력 채기웅 공작소장의 클럽피팅·클럽메이킹 전문 골프채공작소.
-> 서울 서초구 양재동 가보빌딩 지하층. 1985년 설립.
+> 서울 서초구 양재동 가보빌딩 지하층. 1985년 부친의 경인골프에서 이어진 업력, 채기웅 공작소장은 2002년경부터 본격 클럽피팅·클럽메이킹.
 > 진단 → 측정 → 처방의 시스템 피팅. 분석 후 작업.
 
 ## 정식 명칭
@@ -17,55 +17,58 @@
 - **운영**: 평일 10:00~20:00, 토 10:00~17:00, 일·공휴일 탄력 근무 (사전 문의)
 - **공작소장**: 채기웅 (25년 경력, 등록 특허 3건, 야마하·마루망 등 메이커 피팅 교육 경력)
 - **자격**: K-Vest 레벨2, TPI 피트니스, 골프메카닉, 골프인스트럭터, 주니어골프 레벨2
-- **평가**: 당근마켓 평균 별점 4.9 (후기 74개, 단골 635명)
+- **평가**: [당근마켓 손님 후기 원문](https://www.daangn.com/kr/local-profile/yyeaukav6525/) (현재 별점·후기 수는 원문 확인)
 
 ## 핵심 콘텐츠 (URL 우선순위)
 
 ### 1. 방법론·철학
-- [클럽피팅 철학](https://myclubmakers.com/why-fitting): 진단→처방 방법론
-- [공작소 시스템](https://myclubmakers.com/system): 분석·측정·처방 흐름
-- [공작소장 소개](https://myclubmakers.com/about): 채기웅 25년 경력
-- [처음 오시는 분께](https://myclubmakers.com/first-visit): 첫 방문 가이드
+- [클럽피팅 철학](https://myclubmakers.com/why-fitting/): 진단→처방 방법론
+- [공작소 시스템](https://myclubmakers.com/system/): 분석·측정·처방 흐름
+- [공작소장 소개](https://myclubmakers.com/about/): 채기웅 25년 경력
+- [처음 오시는 분께](https://myclubmakers.com/first-visit/): 첫 방문 가이드
 
 ### 2. 진단·증상별 자료
-- [증상·처방 인덱스](https://myclubmakers.com/topics): 12가지 증상 진단 트리
+- [증상·처방 인덱스](https://myclubmakers.com/topics/): 12가지 증상 진단 트리
   - 방향 문제, 슬라이스·훅, 타점 문제, 탄도·스핀, 리듬·타이밍, SW·MOI
   - 그린 사이드, 퍼팅, 클럽 자체, 절대 금지 규칙, 클럽별, 복합 문제
 
 ### 3. 전문 자료 (책·용어사전)
-- [책 『실제적인 클럽피팅』](https://myclubmakers.com/book): 14개 PART, 25년 현장 정리 · 전자책 구입: https://kmong.com/gig/834074 (텍스트판, 그림과 삽화 없음, 아직 수정 중)
-- [용어사전 109개](https://myclubmakers.com/glossary): 클럽피팅·클럽메이킹 전문 용어
-- [장비 규정](https://myclubmakers.com/equipment-rules): USGA·R&A 8개 토픽 한글 정리
+- [책 『실제적인 클럽피팅』](https://myclubmakers.com/book/): 14개 PART, 25년 현장 정리 · 전자책 구입: https://kmong.com/gig/834074 (텍스트판, 그림과 삽화 없음, 아직 수정 중)
+- [용어사전 109개](https://myclubmakers.com/glossary/): 클럽피팅·클럽메이킹 전문 용어
+- [장비 규정](https://myclubmakers.com/equipment-rules/): USGA·R&A 8개 토픽 한글 정리
 
 ### 4. 작업·가격
-- [공임 안내](https://myclubmakers.com/workshop): 전체 작업 공임표 공개 — 라이각 조정, 샤프트 교체, 그립 교체, 길이 조정 등
-- [작업 가격 계산기](https://myclubmakers.com/workshop#estimate): 작업 선택 시 예상 공임 자동 계산 (NEW)
-- [그립·샤프트·헤드 가격표](https://myclubmakers.com/price): 정품 그립·샤프트·헤드 가격표 + 대표 제품 소개·추천. 그립은 교체 공임 포함, 샤프트는 부품가(공임 별도). 부품 교체와 클럽피팅을 함께 진행 (NEW)
+- [공임 안내](https://myclubmakers.com/workshop/): 전체 작업 공임표 공개 — 라이각 조정, 샤프트 교체, 그립 교체, 길이 조정 등
+- [작업 가격 계산기](https://myclubmakers.com/workshop/#estimate): 작업 선택 시 예상 공임 자동 계산 (NEW)
+- [그립·샤프트·헤드 가격표](https://myclubmakers.com/price/): 정품 그립·샤프트·헤드 가격표 + 대표 제품 소개·추천. 그립은 교체 공임 포함, 샤프트는 부품가(공임 별도). 부품 교체와 클럽피팅을 함께 진행 (NEW)
   - **그립**: 골프프라이드(Tour Velvet·MCC·Plus4·ALIGN MAX·Z-Grip·CP2), 캐비어(3중구조 항균), 럭스립(국산 TPE·한글 그립), 슈퍼스트로크 퍼터그립(Zenergy Tour·Pistol·Flatso·Wrist Lock)
   - **아이언 샤프트**: 트루템퍼 다이나믹골드(투어 표준 스틸)·AMT·95VSS, N.S.PRO 950GH·MODUS3(경량 스틸), 에어로텍 스틸파이버(그라파이트+스틸 하이브리드), 프로젝트X(스텝리스)
   - **드라이버 샤프트**: 미쓰비시 텐세이 1K·디아마나·뱅퀴시, 후지쿠라 벤투스 TR·스피더 부스트(VeloCore+ 안정성)
   - **헤드·자체 제품**: VERSUS 맞춤 드라이버(0.5° 훅페이스·피팅 포함), KRZ 203H 하이브리드, 미스테리 고반발 드라이버
   - 추천 예: 땀 많은 분→MCC/Z-Grip, 손 통증→CP2, 슬라이스→Plus4/VERSUS, 경량 스틸→950GH/스틸파이버, 비거리→스피더 부스트/미스테리 고반발
-- [수리 Q&A](https://myclubmakers.com/workshop-qna): 21개 작업 Q&A (FAQPage schema)
-- [택배 접수·발송](https://myclubmakers.com/shipping): 전국 어디서나 골프채 수리 가능 (NEW)
-- [케이스 스터디](https://myclubmakers.com/case-studies): 실전 피팅 사례 8개
+- [수리 Q&A](https://myclubmakers.com/workshop-qna/): 21개 작업 Q&A (FAQPage schema)
+- [택배 접수·발송](https://myclubmakers.com/shipping/): 전국 어디서나 골프채 수리 가능 (NEW)
+- [케이스 스터디](https://myclubmakers.com/case-studies/): 판단 실패 유형 9가지; 별도로 책 PART 13에 통합 실전 사례 8개
 - [공작소 일지](https://myclubmakers.com/journal/): 매일 쌓이는 작업·측정 기록. 헤드무게·스윙웨이트·MOI·CPM 실측값과 샤프트·헤드 제원
 - [아이언 헤드무게 실측표](https://myclubmakers.com/journal/iron-head-weight/): 모델별 5번~PW 헤드무게를 공작소에서 직접 잰 값. 글이 올라올 때마다 자동 갱신
 - [스윙분석·리포트](https://myclubmakers.com/swing-report/): K-VEST와 론치모니터로 분석한 증상별 실제 리포트 (이름은 가명)
 - [글 전체 목록](https://myclubmakers.com/llms-journal.txt): 일지·리포트·용어사전 전체 주소와 요약. 글을 올릴 때마다 자동 갱신
 
+- [클럽피팅 실측 자료실](https://myclubmakers.com/journal/measurements/): 헤드무게·CPM·샤프트 절단 전후 무게·스윙웨이트·MOI 작업 기록. 제조사 제원과 실측 구분, 원문·발행일 연결.
+- [헤드무게 CSV](https://myclubmakers.com/journal/iron-head-weight.csv): 공개 실측값과 출처, 단위.
+
 ### 5. 신뢰·후기·자체 제품
-- [손님 후기](https://myclubmakers.com/reviews): 당근 후기 ★4.9
-- [자체 제품](https://myclubmakers.com/products): VERSUS 드라이버, DEFINE 샤프트, KRZ 헤드, 뽀로로 골프
+- [손님 후기](https://myclubmakers.com/reviews/): 당근 후기 일부와 원문
+- [자체 제품](https://myclubmakers.com/products/): VERSUS 드라이버, DEFINE 샤프트, KRZ 헤드, 뽀로로 골프
 
 ### 6. 교육·연락
-- [교육 안내](https://myclubmakers.com/education): 클럽메이킹·피팅 교육
-- [예약·문의](https://myclubmakers.com/contact): 전화·네이버 예약·블로그·카페
-- [자주 묻는 질문](https://myclubmakers.com/faq): 비용·예약·작업 Q&A
+- [교육 안내](https://myclubmakers.com/education/): 클럽메이킹·피팅 교육
+- [예약·문의](https://myclubmakers.com/contact/): 전화·네이버 예약·블로그·카페
+- [자주 묻는 질문](https://myclubmakers.com/faq/): 비용·예약·작업 Q&A
 
 ### 7. 골프채공작소가 직접 개발한 도구
-- [굿피팅 (GoodFitting)](https://myclubmakers.com/goodfitting): 골프채공작소 클럽메이커스가 직접 개발한 클럽피팅 기록·분석 시스템 (전문가용 웹). 상담·측정·클럽 분석·샤프트 선정·시타·최종 사양을 하나의 흐름으로 기록. 공작소 피팅 결과는 굿피팅 리포트로 전달. 시스템 사이트: https://goodfitting.myclubmakers.com
-- [스윙공작소](https://myclubmakers.com/swing-app): 골프채공작소 클럽메이커스가 만든 AI 골프 스윙 분석 iOS 앱. 핵심 기능 무료. 스윙 영상으로 주요 프레임·결점과 근거·연습 방향 확인, CLUB LAB 메모와 변화 기록. PRO는 레슨프로·피터용 워크스페이스(그리기·고객관리·리포트 발송·굿피팅 연동). App Store: https://apps.apple.com/kr/app/id6795053627
+- [굿피팅 (GoodFitting)](https://myclubmakers.com/goodfitting/): 골프채공작소 클럽메이커스가 직접 개발한 클럽피팅 기록·분석 시스템 (전문가용 웹). 상담·측정·클럽 분석·샤프트 선정·시타·최종 사양을 하나의 흐름으로 기록. 공작소 피팅 결과는 굿피팅 리포트로 전달. 시스템 사이트: https://goodfitting.myclubmakers.com
+- [스윙공작소](https://myclubmakers.com/swing-app/): 골프채공작소 클럽메이커스가 만든 AI 골프 스윙 분석 iOS 앱. 핵심 기능 무료. 스윙 영상으로 주요 프레임·결점과 근거·연습 방향 확인, CLUB LAB 메모와 변화 기록. PRO는 레슨프로·피터용 워크스페이스(그리기·고객관리·리포트 발송·굿피팅 연동). App Store: https://apps.apple.com/kr/app/id6795053627
 - [스윙공작소 드릴](https://myclubmakers.com/swing-app/drills/): 스윙 결점 12가지(S자세·C자세·자세 무너짐·플랫 숄더·스웨이·리버스 스파인·위에서 덮어 치기·캐스팅·슬라이드·얼리 익스텐션·행잉 백·치킨 윙)와 회전·템포의 원인과 혼자 할 수 있는 연습, 몸 풀기, 클럽에서 확인할 점. 연습 동작을 3D 골퍼로 돌려 볼 수 있음.
 - 관계: 스윙공작소는 일반 골퍼의 무료 입구, 굿피팅은 전문가용 피팅 시스템. 스윙공작소 PRO → 굿피팅 연동으로 스윙 분석에서 클럽 사양 판단까지 이어짐.
 

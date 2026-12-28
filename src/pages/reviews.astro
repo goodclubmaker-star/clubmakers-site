@@ -1,30 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const aggregateRatingSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  '@id': 'https://myclubmakers.com/#localbusiness',
-  name: '클럽메이커스',
-  description: '서울 서초 양재 클럽피팅·골프채 수리·드라이버 피팅 전문 공작소',
-  url: 'https://myclubmakers.com',
-  telephone: '+82-10-4363-5555',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '서울 서초구 동산로2길 50, 가보빌딩 지하층',
-    addressLocality: '서울특별시',
-    addressRegion: '서초구',
-    addressCountry: 'KR',
-  },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '4.9',
-    reviewCount: '74',
-    bestRating: '5',
-    worstRating: '1',
-  },
-};
-
 // 닉네임 마스킹 — 개인정보 보호
 // 예: "대치아빠" → "대***", "WATARI" → "W*****", "단골 손님" → "단골 손님" (공백 포함은 그대로)
 function maskName(name: string): string {
@@ -158,11 +134,10 @@ const reviews = [
 ---
 
 <BaseLayout
-  title="손님 후기 — 당근 ★4.9 / 후기 74개 / 단골 635명"
-  description="골프채공작소 클럽메이커스 손님들의 실제 후기. 당근마켓 평균 별점 4.9 (후기 74개, 단골 635명). 양재·서초·강남·파주 골퍼들의 진짜 평가를 모았습니다."
-  schemaType="LocalBusiness"
+  title="손님 후기 — 당근마켓 골프채공작소"
+  description="골프채공작소 클럽메이커스 손님들의 실제 후기. 당근마켓에 올라온 실제 후기 일부와 원문 링크. 양재·서초·강남·파주 골퍼들의 진짜 평가를 모았습니다."
+  schemaType="WebPage"
   keywords="골프채공작소 후기, 양재 골프채공작소 후기, 클럽메이커스 후기, 당근 후기, 양재 클럽피팅 후기, 서초 골프채공작소, 강남 클럽 공작소"
-  extraSchema={[aggregateRatingSchema]}
 >
 
   <section class="page-hero reviews-hero">
@@ -171,7 +146,7 @@ const reviews = [
       <h1>손님이 직접 남기신<br/>당근마켓 후기</h1>
       <p class="page-hero-subtitle">
         익명이 아닌 동네 손님들의 진짜 평가입니다.
-        당근마켓 동네 가게 페이지에 쌓인 후기를 그대로 옮겨드립니다.
+        당근마켓 동네 가게 페이지에 쌓인 후기를 옮겼습니다. 아래 수치는 사이트에 기록해 둔 과거 집계이며, 현재 수치는 당근 원문에서 확인해 주세요.
       </p>
 
       <div class="rating-box">
@@ -212,7 +187,7 @@ const reviews = [
       <p class="section-eyebrow">SELECTED REVIEWS · 일부 후기 모음</p>
       <h2>손님이 남기신 한 마디</h2>
       <p class="section-body">
-        총 <strong>74개의 후기 전체</strong>는 당근마켓 골프채공작소 페이지에서 확인하실 수 있습니다.
+        <strong>전체 후기</strong>는 당근마켓 골프채공작소 페이지에서 확인하실 수 있습니다.
         아래는 사이트에 옮긴 10개의 후기입니다.
       </p>
 
@@ -330,13 +305,13 @@ const reviews = [
       <p class="section-body">
         당근 후기는 <strong>실제 동네 손님이 남긴 후기</strong>이고,
         가짜 후기를 막는 시스템이 있어 신뢰도가 높습니다.
-        평균 별점 <strong>4.9 (5점 만점)</strong>, 후기 <strong>74개</strong>,
+        사이트에 기록했던 평균 별점 <strong>4.9 (5점 만점)</strong>, 후기 <strong>74개</strong>,
         단골 <strong>635명</strong>이 손님들이 직접 남겨주신 평가입니다.
       </p>
 
       <div class="cta-box">
         <p class="cta-box-title">더 많은 후기를 보고 싶으세요?</p>
-        <p class="cta-box-text">당근마켓 골프채공작소 페이지에서 전체 74개의 후기를 확인하실 수 있습니다.</p>
+        <p class="cta-box-text">당근마켓 골프채공작소 페이지에서 전체 후기를 확인하실 수 있습니다.</p>
         <a href="https://www.daangn.com/kr/local-profile/yyeaukav6525/" target="_blank" rel="noopener noreferrer" class="cta-button">
           당근마켓에서 모든 후기 보기 ↗
         </a>
