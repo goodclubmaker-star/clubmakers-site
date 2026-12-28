@@ -126,6 +126,11 @@ const related = relatedPosts(entry, allEntries, 4);
         <p class="article-desc">{entry.data.description}</p>
       )}
 
+      <p class="article-byline">
+        <a href="/about/">골프채공작소 채기웅 공작소장</a>
+        {entry.data.updatedDate && <span> · 수정 <time datetime={entry.data.updatedDate.toISOString()}>{formatDate(entry.data.updatedDate)}</time></span>}
+      </p>
+
       {entry.data.tags && entry.data.tags.length > 0 && (
         <div class="article-tags">
           {entry.data.tags.map((tag) => (
@@ -312,6 +317,9 @@ const related = relatedPosts(entry, allEntries, 4);
     color: var(--ink-2);
     margin: 0 0 16px;
   }
+  .article-byline { font-size: 14px; color: var(--grey); margin: 0 0 16px; }
+  .article-byline a { color: var(--green); text-decoration: none; }
+  .article-byline a:hover { text-decoration: underline; }
   .article-tags {
     display: flex;
     flex-wrap: wrap;

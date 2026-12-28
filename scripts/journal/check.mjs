@@ -63,6 +63,18 @@ hit(/[™®]|최고의|완벽한|혁신적|강력 추천|샤프트 거동/, '쓰
 hit(/\d[\d,]*\s*만?\s*원(?![가-힣])/, '금액');
 hit(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/, '내부 번호');
 hit(/supabase|screenshots\//i, '내부 주소');
+// AI 검색(GEO): 첫 문단 수치, 질문·답변, 출처 표기, 헤드무게 실측표 연결
+no(/\d/.test(body.trim().split(/\n{2,}/)[0]), '첫 문단에 핵심 수치가 없습니다');
+const qa = (`${body}\n## `.match(/^## 자주 묻는 질문[^\n]*\n([\s\S]*?)(?=^## )/m)?.[1] ?? '').split(/^### /m).slice(1);
+no(qa.length >= 2, `자주 묻는 질문 ${qa.length}개 (2개 이상)`);
+for (const q of qa) no(q.split('\n').slice(1).join('\n').trim().length >= 10, `답이 없는 질문: ${q.split('\n')[0]}`);
+if (!report) {
+  no(body.includes('골프채공작소'), '본문에 "골프채공작소에서 잰"처럼 출처가 없습니다');
+  if (g('clubType') === 'iron' && /^\| *(번호|클럽) *\|.*헤드무게 *\|/m.test(body) && !g('headModel')) {
+    const same = readdirSync(dir).some((f) => f !== path.basename(file) && f.startsWith(name.slice(0, 10)) && /^headModel:/m.test(readFileSync(path.join(dir, f), 'utf8')));
+    no(same, '헤드무게 표가 있는데 머리말에 headModel 이 없습니다');
+  }
+}
 if (report) {
   no(/님\(가명\)/.test(body), '가명 표시가 없습니다');
   hit(/부상|수술|재활|통증|디스크|골절|관절염|엘보|진단서|질환|병원|복용|시니어|\d+\s*(세|살)(?![가-힣])|\d{2}대\s|신장|체중|키\s*\d{3}|직업|거주/, '건강·신상');

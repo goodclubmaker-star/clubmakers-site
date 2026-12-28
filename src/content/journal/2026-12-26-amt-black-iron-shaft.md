@@ -7,6 +7,7 @@ tags: ["아이언", "트루템퍼", "AMT 블랙", "S300", "아이언 샤프트",
 clubType: iron
 cover: "/images/journal/2026-12-26-amt-black-iron-shaft/01-swing-weight.jpg"
 naverMobile: true
+headModel: "로마로 RAY CX"
 draft: false
 ---
 

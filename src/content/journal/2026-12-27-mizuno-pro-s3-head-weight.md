@@ -7,6 +7,7 @@ tags: ["아이언", "미즈노", "미즈노 프로 S-3", "Mizuno Pro S-3", "헤�
 clubType: iron
 cover: "/images/journal/2026-12-27-mizuno-pro-s3-head-weight/01-head-weight.jpg"
 naverMobile: true
+headModel: "미즈노 프로 S-3"
 draft: false
 ---
 

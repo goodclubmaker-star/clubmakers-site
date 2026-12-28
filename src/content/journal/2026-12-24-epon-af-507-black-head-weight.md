@@ -7,6 +7,7 @@ tags: ["아이언", "에폰", "AF-507", "AF-507 블랙", "헤드무게", "스윙
 clubType: iron
 cover: "/images/journal/2026-12-24-epon-af-507-black-head-weight/01-head-weight.jpg"
 naverMobile: true
+headModel: "에폰 AF-507 블랙"
 draft: false
 ---
 

@@ -2,15 +2,17 @@
 title: "포틴 TB-7 아이언 스펙과 5번~PW 헤드무게 실측"
 description: "포틴 TB-7 포지드 아이언의 로프트·라이각과 5번부터 PW까지 헤드무게 실측값입니다. 7번은 264g, 로프트는 30도입니다. 스틸파이버 i95cw로 맞춘 완성 스윙웨이트도 적었습니다."
 pubDate: 2026-12-28T00:00:00+09:00
+updatedDate: 2026-12-29T00:00:00+09:00
 category: review
 tags: ["아이언", "포틴", "TB-7", "FOURTEEN TB-7", "헤드무게", "스윙웨이트", "스틸파이버 i95", "단조 아이언"]
 clubType: iron
 cover: "/images/journal/2026-12-28-fourteen-tb-7-head-weight/01-head-weight.jpg"
 naverMobile: true
+headModel: "포틴 TB-7"
 draft: false
 ---
 
-포틴 TB-7의 7번 헤드무게는 264g, 로프트는 30도입니다. 5번 250.3g부터 PW 285.9g까지 여섯 개를 하나씩 쟀습니다. 스틸파이버 i95cw로 조립했고, 완성 스윙웨이트는 5번 D0에서 PW D2.5까지입니다.
+포틴 TB-7의 7번 헤드무게는 264g, 로프트는 30도입니다. 골프채공작소에서 5번 250.3g부터 PW 285.9g까지 여섯 개를 하나씩 쟀습니다. 스틸파이버 i95cw로 조립했고, 완성 스윙웨이트는 5번 D0에서 PW D2.5까지입니다.
 
 ## 포틴 TB-7은 어떤 아이언인가
 

@@ -7,6 +7,7 @@ tags: ["아이언", "프로기어", "프로기어 00", "PRGR 00 BLACK", "헤드�
 clubType: iron
 cover: "/images/journal/2026-12-23-prgr-00-iron-black-spec/01-head-weight.jpg"
 naverMobile: true
+headModel: "프로기어 00 블랙"
 draft: false
 ---
 
