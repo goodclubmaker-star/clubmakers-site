@@ -7,6 +7,7 @@ tags: ["아이언", "트루템퍼", "프로젝트X", "Project X 6.0", "아이언
 clubType: iron
 cover: "/images/journal/2026-12-28-project-x-iron-shaft/01-flex-weight.jpg"
 naverMobile: true
+headModel: "윌슨 스태프"
 draft: false
 ---
 

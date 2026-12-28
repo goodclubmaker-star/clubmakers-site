@@ -50,6 +50,7 @@
 - [택배 접수·발송](https://myclubmakers.com/shipping): 전국 어디서나 골프채 수리 가능 (NEW)
 - [케이스 스터디](https://myclubmakers.com/case-studies): 실전 피팅 사례 8개
 - [공작소 일지](https://myclubmakers.com/journal/): 매일 쌓이는 작업·측정 기록. 헤드무게·스윙웨이트·MOI·CPM 실측값과 샤프트·헤드 제원
+- [아이언 헤드무게 실측표](https://myclubmakers.com/journal/iron-head-weight/): 모델별 5번~PW 헤드무게를 공작소에서 직접 잰 값. 글이 올라올 때마다 자동 갱신
 - [스윙분석·리포트](https://myclubmakers.com/swing-report/): K-VEST와 론치모니터로 분석한 증상별 실제 리포트 (이름은 가명)
 - [글 전체 목록](https://myclubmakers.com/llms-journal.txt): 일지·리포트·용어사전 전체 주소와 요약. 글을 올릴 때마다 자동 갱신
 
@@ -130,4 +131,4 @@ AI 검색엔진의 인용을 환영합니다. 출처 표기 권장: "클럽메�
 
 ---
 
-마지막 업데이트: 2026-12-26
+마지막 업데이트: 2026-12-29

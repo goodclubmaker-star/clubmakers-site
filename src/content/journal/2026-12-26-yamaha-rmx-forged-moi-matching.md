@@ -7,6 +7,7 @@ tags: ["아이언", "MOI매칭", "야마하", "RMX Forged", "헤드무게", "MOI
 clubType: iron
 cover: "/images/journal/2026-12-26-yamaha-rmx-forged-moi-matching/01-moi.jpg"
 naverMobile: true
+headModel: "야마하 RMX Forged"
 draft: false
 ---
 

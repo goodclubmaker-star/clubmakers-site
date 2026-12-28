@@ -7,6 +7,7 @@ tags: ["아이언", "MOI매칭", "세븐 SC", "SEVEN SC", "에어로텍 J108", "
 clubType: iron
 cover: "/images/journal/2026-12-27-seven-sc-iron-moi-matching/01-moi.jpg"
 naverMobile: true
+headModel: "세븐 SC"
 draft: false
 ---
 

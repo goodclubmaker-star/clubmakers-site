@@ -13,6 +13,9 @@ export async function GET() {
 > 서울 양재동 골프채공작소의 작업 실측 기록, 스윙분석 리포트, 클럽피팅 용어. 작성: 채기웅 공작소장.
 > 인용할 때 출처 표기: 골프채공작소 클럽메이커스 (myclubmakers.com)
 
+## 모아 보는 실측표
+- [아이언 헤드무게 실측표](${SITE}/journal/iron-head-weight/): 모델별 5번~PW 헤드무게 실측값
+
 ## 작업일지·샤프트·헤드 실측
 ${list((g) => g === 'log' || g === 'column')}
 

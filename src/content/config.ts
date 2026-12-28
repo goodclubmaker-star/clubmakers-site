@@ -37,6 +37,7 @@ const journalCollection = defineCollection({
     seriesPart: z.string().optional(),   // 'PART 1' 등 묶음 이름
     cover: z.string().optional(),        // 대표 사진 경로 (/images/journal/...)
     naverMobile: z.boolean().default(false), // 휴대폰에서 네이버 모바일 양식으로 보이기
+    headModel: z.string().optional(),    // 아이언 헤드 모델 — 적으면 헤드무게 실측표(/journal/iron-head-weight/)에 저절로 들어간다
     draft: z.boolean().default(false),
   }),
 });

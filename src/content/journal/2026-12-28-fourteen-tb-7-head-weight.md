@@ -7,6 +7,7 @@ tags: ["아이언", "포틴", "TB-7", "FOURTEEN TB-7", "헤드무게", "스윙�
 clubType: iron
 cover: "/images/journal/2026-12-28-fourteen-tb-7-head-weight/01-head-weight.jpg"
 naverMobile: true
+headModel: "포틴 TB-7"
 draft: false
 ---
 
