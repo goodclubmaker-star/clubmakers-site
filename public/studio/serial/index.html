@@ -148,6 +148,8 @@ pre.md{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
 .mini:hover{border-color:var(--gold);color:var(--ink)}
 .modes{display:flex;gap:4px;background:var(--line);padding:3px;border-radius:9px}
 .modes button{border:0;background:transparent;border-radius:7px;padding:6px 12px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.modes{max-width:100%;overflow-x:auto}.modes button,.modes a{flex:none;white-space:nowrap}.modes a{border-radius:7px;padding:6px 12px;font-size:13.5px;font-weight:500;color:var(--muted);text-decoration:none}
+@media (max-width:480px){.modes{gap:0}.modes button,.modes a{padding:6px 8px;font-size:13px}}
 .modes button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .pitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 6px;font-size:14px}
 .pitem:hover{background:var(--green-soft)}
@@ -244,7 +246,7 @@ pre.md{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
 <header class="top">
   <div class="brand"><small>골프채공작소 · 공작소 작업대</small><h1>실제적인 클럽피팅 연재실</h1></div>
   <button class="btn primary hdrnew" type="button" id="hdrNew" hidden>＋ 새 글 쓰기</button>
-  <nav class="modes" aria-label="작업 고르기"><button type="button" data-mode="serial" aria-pressed="true">원고 연재</button><button type="button" data-mode="posts" aria-pressed="false">작업일지 쓰기</button><button type="button" data-mode="audit" aria-pressed="false">SEO 점검</button></nav>
+  <nav class="modes" aria-label="작업 고르기"><button type="button" data-mode="serial" aria-pressed="true">원고 연재</button><button type="button" data-mode="posts" aria-pressed="false">작업일지 쓰기</button><button type="button" data-mode="audit" aria-pressed="false">SEO 점검</button><a href="/studio/naver/">네이버 올리기</a></nav>
   <div class="meter" id="meterBox" hidden>
     <div class="bar" aria-hidden="true"><i class="b-done" id="bDone"></i><i class="b-draft" id="bDraft"></i></div>
     <b id="meterTxt">0 / 0</b>
@@ -254,7 +256,7 @@ pre.md{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
 
 <section class="login" id="loginView" hidden>
   <h2>작업대 열기</h2>
-  <p class="note">공작소장 전용 작업대입니다. 비밀번호는 이 기기에 기억됩니다.</p>
+  <p class="note">공작소장 전용 작업대입니다. 비밀번호는 이 기기에 기억됩니다. 주소는 <b>myclubmakers.com/write</b> 하나만 기억하시면 됩니다.</p>
   <label class="f" for="pw">비밀번호<input class="t" id="pw" type="password" autocomplete="current-password"></label>
   <button class="btn primary" id="loginBtn" type="button">열기</button>
   <p class="err" id="loginErr" hidden></p>
@@ -1269,6 +1271,7 @@ async function openPost(id){
 function setTopH(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px')}
 window.addEventListener('resize',setTopH);setTopH();
 function routePosts(){const h=location.hash.slice(1);if(h==='audit'){setMode('audit');return true}if(h==='posts'||h.startsWith('post-')){setMode('posts');if(h.startsWith('post-'))openPost(h.slice(5));return true}return false}
+document.querySelector('.modes a').onclick=e=>{if(dirty&&!confirm('저장 안 된 내용이 있습니다. 그래도 옮길까요?'))e.preventDefault()};
 token=load('studioToken')||'';
 if(token)login(token);else show('loginView');
 </script>
