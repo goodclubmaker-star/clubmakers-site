@@ -12,22 +12,26 @@ const stat = (club: string) => {
   return { n: v.length, min: v[0], max: v[v.length - 1], avg: r1(v.reduce((s, x) => s + x.g, 0) / v.length) };
 };
 const seven = stat('7번');
+const modelCount = new Set(rows.map((r) => r.model)).size;
+const csvUrl = 'https://myclubmakers.com/journal/iron-head-weight.csv';
+const kstDate = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 const gaps = rows.flatMap((r) => CLUBS.slice(1).flatMap((c, i) => (r.weight[c] && r.weight[CLUBS[i]] ? [r1(r.weight[c] - r.weight[CLUBS[i]])] : [])));
 const gapAvg = r1(gaps.reduce((a, b) => a + b, 0) / gaps.length);
 const updated = new Date(Math.max(...rows.map((r) => r.date.valueOf())));
 const day = updated.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' });
 
 const title = '아이언 헤드무게 실측표｜모델별 5번~PW';
-const description = `아이언 ${rows.length}개 모델의 헤드무게를 공작소에서 직접 잰 표입니다. 7번은 ${seven.min.g}~${seven.max.g}g, 평균 ${seven.avg}g이었습니다. 번호별 무게와 7번 로프트를 함께 봅니다.`;
+const description = `아이언 ${modelCount}개 모델, ${rows.length}개 공개 작업 기록의 헤드무게를 공작소에서 직접 잰 표입니다. 7번은 ${seven.min.g}~${seven.max.g}g, 평균 ${seven.avg}g이었습니다. 번호별 무게와 7번 로프트를 함께 봅니다.`;
 const faq = [
-  { q: '7번 아이언 헤드무게는 보통 몇 g인가요', a: `골프채공작소에서 잰 ${seven.n}개 모델의 7번은 ${seven.min.g}g에서 ${seven.max.g}g 사이였고, 평균은 ${seven.avg}g이었습니다.` },
+  { q: '7번 아이언 헤드무게는 보통 몇 g인가요', a: `골프채공작소의 ${seven.n}개 공개 작업 기록에 있는 7번은 ${seven.min.g}g에서 ${seven.max.g}g 사이였고, 평균은 ${seven.avg}g이었습니다.` },
   { q: '아이언은 번호마다 헤드무게가 얼마나 차이 나나요', a: `이 표의 이웃한 번호끼리는 평균 ${gapAvg}g 차이였습니다. 가장 좁은 곳은 ${Math.min(...gaps)}g, 가장 넓은 곳은 ${Math.max(...gaps)}g이었습니다.` },
-  { q: '같은 모델이면 헤드무게가 모두 같은가요', a: '아닙니다. 헤드에는 제조 공차가 있어 세트마다 조금씩 다릅니다. 이 표는 모델마다 한 세트를 잰 값입니다.' },
+  { q: '같은 모델이면 헤드무게가 모두 같은가요', a: '아닙니다. 헤드에는 제조 공차가 있어 세트마다 조금씩 다릅니다. 각 행은 공개 작업 기록 한 건의 표본입니다. 제조사 공칭값이나 모델 전체의 평균이 아닙니다.' },
 ];
 const dataset = {
   '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${URL_}#dataset`, name: '아이언 헤드무게 실측표', description, url: URL_,
   inLanguage: 'ko-KR', isAccessibleForFree: true, creator: AUTHOR, publisher: { '@type': 'Organization', ...ORG, name: '골프채공작소 클럽메이커스' },
-  dateModified: updated.toISOString(), measurementTechnique: '조립 전 헤드를 저울로 하나씩 측정',
+  dateModified: updated.toISOString(), measurementTechnique: '가공 또는 추가 무게 적용 전 헤드를 개별 측정한 공개 작업 기록. 기기 및 측정일은 원문에 있는 경우만 확인 가능.',
+  distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: csvUrl }],
   variableMeasured: [{ '@type': 'PropertyValue', name: '아이언 헤드무게', unitText: 'g' }], keywords: ['아이언 헤드무게', '스윙웨이트', ...rows.map((r) => r.model)],
   isBasedOn: rows.map((r) => `https://myclubmakers.com${r.path}`),
 };
@@ -38,19 +42,20 @@ const dataset = {
     <a href="/journal/" class="back">← 공작소 일지</a>
     <h1>아이언 헤드무게 실측표</h1>
     <p class="by"><a href="/about/">골프채공작소 채기웅 공작소장</a> · {day} 기준</p>
-    <p>7번 아이언 헤드무게는 {seven.min.g}g에서 {seven.max.g}g 사이였고, 평균은 {seven.avg}g입니다. 골프채공작소에서 직접 잰 {seven.n}개 모델의 값입니다. 가장 가벼운 7번은 {seven.min.m}({seven.min.g}g), 가장 무거운 7번은 {seven.max.m}({seven.max.g}g)입니다.</p>
+    <p>7번 아이언 헤드무게는 {seven.min.g}g에서 {seven.max.g}g 사이였고, 평균은 {seven.avg}g입니다. 골프채공작소의 7번 실측 기록 {seven.n}건입니다. 전체 {modelCount}개 모델, {rows.length}개 공개 작업 기록으로 구성되며 시장 전체의 평균이 아닙니다. 가장 가벼운 7번은 {seven.min.m}({seven.min.g}g), 가장 무거운 7번은 {seven.max.m}({seven.max.g}g)입니다.</p>
 
+    <p><a href="/journal/iron-head-weight.csv" download>실측 데이터 CSV 내려받기</a> · <a href="/journal/measurements/">CPM·MOI·스윙웨이트 실측 자료실</a></p>
     <h2>모델별 헤드무게</h2>
     <div class="scroll" tabindex="0" role="region" aria-label="모델별 아이언 헤드무게 표">
       <table>
         <caption>단위 g. 모델 이름을 누르면 작업 기록이 열립니다.</caption>
-        <thead><tr><th scope="col">모델</th>{CLUBS.map((c) => <th scope="col">{c}</th>)}<th scope="col">7번 로프트</th></tr></thead>
-        <tbody>{rows.map((r) => <tr><th scope="row"><a href={r.path}>{r.model}</a></th>{CLUBS.map((c) => <td>{r.weight[c] ?? '-'}</td>)}<td>{r.loft['7번'] ? `${r.loft['7번']}°` : '-'}</td></tr>)}</tbody>
+        <thead><tr><th scope="col">모델</th>{CLUBS.map((c) => <th scope="col">{c}</th>)}<th scope="col">7번 로프트 (공개 제원)</th><th scope="col">원문 발행일</th></tr></thead>
+        <tbody>{rows.map((r) => <tr><th scope="row"><a href={r.path}>{r.model}</a></th>{CLUBS.map((c) => <td>{r.weight[c] ?? '-'}</td>)}<td>{r.loft['7번'] ? `${r.loft['7번']}°` : '-'}</td><td><time datetime={r.published.toISOString()}>{kstDate(r.published)}</time></td></tr>)}</tbody>
       </table>
     </div>
 
     <h2>어떻게 잰 값인가</h2>
-    <p>무게를 더하거나 깎기 전의 헤드를 하나씩 잰 값입니다. 모델마다 한 세트를 쟀습니다. 작업시트에 없는 번호는 비워 두었습니다. 로프트는 각 글에서 확인한 공개 제원입니다.</p>
+    <p>무게를 더하거나 깎기 전의 헤드를 하나씩 잰 값입니다. 각 행은 공개 작업 기록 한 건입니다. 측정 장비 모델과 정확한 측정일은 원문에 명시된 경우만 확인할 수 있으므로 발행일을 측정일로 간주하지 않습니다. 작업시트에 없는 번호는 비워 두었습니다. 로프트는 각 글에서 확인한 공개 제원이며 실측 헤드무게와 구분합니다.</p>
 
     <h2>헤드무게는 왜 재나</h2>
     <p>헤드무게와 길이가 <a href="/glossary/sw/">스윙웨이트</a>를 크게 좌우하기 때문입니다. 번호 사이 간격이 고르지 않으면 <a href="/glossary/re-shaft/">샤프트를 교체</a>할 때 헤드마다 더하는 무게가 달라집니다. 휘두를 때의 저항까지 맞추는 작업은 <a href="/glossary/moi-matching/">MOI 매칭</a>에서 설명합니다.</p>

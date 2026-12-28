@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { entryPath, publishedJournal } from './journalGroups';
 
 export const CLUBS = ['4번', '5번', '6번', '7번', '8번', '9번', 'PW'];
-export interface HeadRow { model: string; path: string; title: string; date: Date; weight: Record<string, number>; loft: Record<string, number> }
+export interface HeadRow { model: string; path: string; title: string; date: Date; published: Date; weight: Record<string, number>; loft: Record<string, number> }
 
 /** 첫 칸이 번호이고 머리글에 name 이 든 첫 번째 표의 그 열 */
 function column(body: string, name: string): Record<string, number> {
@@ -27,7 +27,7 @@ export async function headWeights(): Promise<HeadRow[]> {
   const rows = (await publishedJournal()).filter((e) => e.data.headModel).map((e: CollectionEntry<'journal'>) => {
     const weight = column(e.body, '헤드무게');
     if (!Object.keys(weight).length) throw new Error(`${e.slug}: headModel 이 있는데 헤드무게 표를 찾지 못했습니다`);
-    return { model: e.data.headModel!, path: entryPath(e), title: e.data.title, date: e.data.updatedDate ?? e.data.pubDate, weight, loft: column(e.body, '로프트') };
+    return { model: e.data.headModel!, path: entryPath(e), title: e.data.title, date: e.data.updatedDate ?? e.data.pubDate, published: e.data.pubDate, weight, loft: column(e.body, '로프트') };
   });
   return rows.sort((a, b) => a.model.localeCompare(b.model, 'ko'));
 }
