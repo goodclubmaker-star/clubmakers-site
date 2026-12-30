@@ -32,9 +32,11 @@ const g = (k) => (fm.match(new RegExp(`^${k}: *(.*)$`, 'm'))?.[1] ?? '').replace
 const report = g('category') === 'analysis';
 // 연재 「골프 스윙 바이오메카닉스」 — 기준은 docs/연재_바이오메카닉스_작성기준.md
 const mech = g('category') === 'series' && g('series') === 'swing-mechanics';
+// 연재 「피팅룸에서 읽는 키네마틱 체인」(실전편) — 기준은 docs/연재_실전편_작성기준.md
+const prac = g('category') === 'series' && g('series') === 'kinematic-practice';
 const name = path.basename(file, '.md'), title = g('title'), desc = g('description');
 no(/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(name), '파일 이름은 날짜-영문소문자');
-no(mech || ['log', 'review', 'analysis'].includes(g('category')), '분류는 log, review, analysis 중 하나');
+no(mech || prac || ['log', 'review', 'analysis'].includes(g('category')), '분류는 log, review, analysis 중 하나');
 no(title.length >= 10 && title.length <= 45, `제목 ${title.length}자 (10~45)`);
 no(!/^(골프채\s*공작소|클럽메이커스)/.test(title), '제목이 상호로 시작');
 no(desc.length >= 40 && desc.length <= 120, `요약 ${desc.length}자 (40~120)`);
@@ -60,7 +62,7 @@ for (const [, s] of body.matchAll(/\(\/(?:journal|swing-report)\/(\d{4}-[^/)]+)\
 for (const p of body.split('\n')) no((p.replace(/\\~/g, '').match(/~/g) ?? []).length < 2 || p.startsWith('|'), `물결표 두 개 — 취소선이 됩니다. \\~ 로: ${p.slice(0, 40)}`);
 const all = `${title}\n${desc}\n${fm}\n${body}`;
 // 연재는 논문 주소와 DOI 의 숫자가 전화번호로 잡히지 않게 주소를 빼고 본다
-const scan = mech ? all.replace(/https?:\/\/[^\s)]+|doi:\s*10\.\S+/g, '') : all;
+const scan = mech || prac ? all.replace(/https?:\/\/[^\s)]+|doi:\s*10\.\S+/g, '') : all;
 const hit = (re, why) => { const x = scan.match(re); no(!x, `${why}: ${x?.[0]}`); };
 hit(/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/, '전화번호');
 hit(/[™®]|최고의|완벽한|혁신적|강력 추천|샤프트 거동/, '쓰지 않는 표현');
@@ -91,6 +93,19 @@ if (mech) {
     no(/\]\(https?:\/\//.test(body), '원문 링크가 없습니다');
   }
   hit(/굿피팅|우리 샵|공작소 기준|공작소에서는/, '공작소 자료를 섞지 않습니다');
+}
+if (prac) {
+  const no_ = Number(g('seriesNo')), plan = readFileSync(path.join(ROOT, 'src/lib/kinematicPracticePlan.ts'), 'utf8');
+  no(plan.includes(`{ no: ${no_}, part: "${g('seriesPart')}"`), 'seriesNo 와 seriesPart 가 목차(kinematicPracticePlan.ts)와 다릅니다');
+  for (const f of readdirSync(dir)) if (f !== path.basename(file) && f.endsWith('.md')) { const t = readFileSync(path.join(dir, f), 'utf8'); no(!(/^series: kinematic-practice$/m.test(t) && new RegExp(`^seriesNo: ${no_}$`, 'm').test(t)), `같은 회차가 있음: ${f}`); }
+  for (const h of ['먼저 시험할 한 가지', '한계', '자주 묻는 질문', '참고문헌']) no(new RegExp(`^## .*${h}`, 'm').test(body), `소제목이 없음: ${h}`);
+  no(body.replace(/\s|[|#*-]/g, '').length >= 2500, '본문 2,500자 이상');
+  no(imgs.length >= 3, `그림 ${imgs.length}개 (3개 이상)`);
+  no(/교육용 합성/.test(body.trim().split(/\n## /)[0]), '첫 소제목 전에 "교육용 합성" 사례임을 밝혀야 합니다');
+  no((body.match(/^## 참고문헌[\s\S]*/m)?.[0].match(/^- /gm) ?? []).length >= 2, '참고문헌 2개 이상');
+  no(/\]\(https?:\/\//.test(body), '원문 링크가 없습니다');
+  hit(/님\(가명\)|실제 (손님|고객)의|세션\s*코드|P[0-4]\s*(등급|재측정|우선|연관|독립|유지)|\[운영\]|매뉴얼\s*\d+쪽/, '손님 기록이나 내부 문서 표기');
+  hit(/(비거리|헤드스피드|볼스피드)[가-힣 ]{0,12}(늘어납니다|빨라집니다|보장)/, '결과 약속');
 }
 if (report) {
   no(/님\(가명\)/.test(body), '가명 표시가 없습니다');
