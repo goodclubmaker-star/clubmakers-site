@@ -8,6 +8,12 @@ export const SERIES: Record<string, { name: string; short: string; path: string;
     path: '/journal/series/practical-fitting/',
     lead: '『실제적인 클럽피팅』 원고를 처음부터 다시 읽으며 한 편씩 손보아 올립니다. 인터뷰에서 시작해 판단 구조, 볼 비행, 헤드와 샤프트, 론치모니터 해석까지 책의 순서를 따라갑니다.',
   },
+  'swing-mechanics': {
+    name: '골프 스윙 바이오메카닉스',
+    short: '스윙 바이오메카닉스',
+    path: '/journal/series/swing-mechanics/',
+    lead: '키네마틱 시퀀스와 스트레칭·라이딩·패닝을 출발점으로, 골반에서 클럽까지 힘과 에너지가 전달되는 과정을 논문으로 검토합니다. 널리 알려진 설명 가운데 확인된 것과 아직 가설인 것을 나누고, 교정 방법에는 근거의 수준을 함께 적습니다.',
+  },
 };
 
 // 발행된 연재 글을 원고 순서대로
