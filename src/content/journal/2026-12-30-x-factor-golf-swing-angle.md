@@ -4,11 +4,10 @@ description: "엑스팩터(X-Factor)는 백스윙에서 상체와 골반이 벌�
 pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
-seriesNo: 1
-seriesPart: "몸의 꼬임"
+seriesNo: 6
+seriesPart: "PART 2. 연결고리별 진단"
 tags: ["엑스팩터", "X-Factor", "골프 스윙 역학", "골반 회전", "상체 회전", "비거리", "K-VEST"]
 cover: "/images/journal/2026-12-30-x-factor-golf-swing-angle/01-method.jpg"
-relatedSymptom: "/swing-analysis/"
 naverMobile: true
 draft: false
 ---
@@ -46,6 +45,7 @@ draft: false
 |---|---|---|
 | Cheetham 등, 2001 | 숙련 10명, 비숙련 9명 | 탑의 엑스팩터는 두 집단이 비슷함 |
 | Sorbie 등, 2018 | 핸디캡 3.3 안팎 남성 15명 | 100구 연습 뒤 엑스팩터와 헤드스피드가 함께 조금 늘어남 |
+| Madrid 등, 2020 | 숙련 남성 66명 | 스트레치는 관계가 뚜렷하지 않음, 임팩트의 분리 각도는 클수록 빠름 |
 | Gryc 등, 2023 | 국가대표급 주니어 14명 | 남자 6명은 클수록 오히려 느림, 여자 8명은 관계없음 |
 
 [Sorbie 연구](https://rke.abertay.ac.uk/ws/portalfiles/portal/15800274/Sorbie_AnalysisOfTheX_FactorAndX_FactorStretch_Author_2018.pdf)에서 늘어난 각도는 52.8°에서 54.1°로 1.3°였습니다. 연습하지 않은 비교 집단이 없어 원인을 단정할 수 없습니다.
@@ -62,16 +62,24 @@ draft: false
 
 이 연구는 헤드스피드를 재지 않았습니다. 스트레치가 크면 멀리 간다는 증거로 쓰기는 어렵습니다. 숙련 골퍼와 비숙련 골퍼는 [다운스윙을 시작하는 방식](/glossary/kinematic-sequence/)이 달랐다는 정도로 읽습니다.
 
-## 공작소에서는 이렇게 읽습니다
+## 꼬임의 역학: 왜 늘어나면 유리하다고 보나
 
-골프채공작소는 엑스팩터 숫자 하나로 스윙을 판정하지 않습니다.
+세 가지 설명이 있습니다.
 
-- **두 각도를 따로 봅니다.** 차이가 45°여도 상체가 덜 돈 경우와 골반이 너무 돈 경우는 연습이 다릅니다.
-- **탑과 임팩트를 함께 봅니다.** 많이 꼬았어도 임팩트에서 상체가 열리지 않으면 손이 앞섭니다.
-- **같은 장비, 같은 클럽으로 잰 값끼리 비교합니다.** 다른 장비의 숫자를 목표로 삼지 않습니다.
-- **꼬임을 억지로 키우지 않습니다.** 몸이 도는 범위를 먼저 확인합니다.
+- **신장-단축 주기**: 근육이 늘어났다 곧바로 줄 때 더 큰 힘을 냅니다.
+- **일의 거리**: 힘을 내는 각도 범위가 길어져 일이 커집니다.
+- **전달 시간**: 골반에서 흉곽으로 힘을 넘길 시간이 생깁니다.
 
-실제 예로, [상체 회전이 부족했던 슬라이스 리포트](/swing-report/2026-12-27-driver-slice-short-shoulder-turn-report/)와 [상체가 지나치게 돈 훅 리포트](/swing-report/2026-12-30-iron-hook-reverse-spine-report/)를 견주어 보면 연습 방향이 반대입니다.
+어느 쪽이 맞는지는 정해지지 않았습니다. [Lamb과 Glazier의 정리](https://www.researchgate.net/publication/311952847_The_sequence_of_body_segment_interactions_in_the_golf_swing)도 스트레치의 원리가 아직 풀리지 않았다고 적었습니다.
+
+## 진단에 쓰려면
+
+- **각도 하나를 둘로 나눕니다.** 차이가 45°여도 흉곽이 덜 돈 경우와 골반이 더 돈 경우는 역학이 다릅니다.
+- **탑과 임팩트를 함께 봅니다.** [Madrid 등](https://www.mdpi.com/2076-3417/10/17/5728)에서 헤드스피드와 관련된 것은 스트레치보다 임팩트의 골반-어깨 분리였습니다.
+- **각도와 토크를 구분합니다.** 많이 벌어져도 되돌리는 토크가 작으면 흉곽의 속도 이득은 작습니다. 골반에서 흉곽으로의 이득과 함께 읽습니다.
+- **측정 오차보다 큰 변화만 봅니다.** 센서와 광학 장비를 비교한 [연구](https://pmc.ncbi.nlm.nih.gov/articles/PMC10611231)에서 엑스팩터는 스윙마다 약 -21°에서 +19°까지 어긋났습니다.
+
+약한 고리를 찾는 전체 순서는 [끊긴 연결고리를 찾는 법](/journal/2026-12-30-kinematic-chain-weak-link-diagnosis/)에 있습니다.
 
 ## 자주 묻는 질문
 
@@ -93,5 +101,8 @@ draft: false
 - Gryc 등(2023), Do the Pelvic and Thorax Movements Differ between the Sexes and Influence Golf Club Velocity in Junior Golfers?, Sports 11(3):60, CC BY 4.0
 - Sorbie 등(2018), Analysis of the X-Factor and X-Factor stretch during the completion of a golf practice session in low-handicap golfers
 - Cheetham 등(2001), The importance of stretching the X-Factor in the downswing of golf
+- Madrid 등(2020), Association between the On-Plane Angular Motions of the Axle-Chain System and Clubhead Speed in Skilled Male Golfers, Applied Sciences 10(17):5728
+- Kim 등(2023), Validation of Inertial Measurement Units for Analyzing Golf Swing Rotational Biomechanics, Sensors 23(20):8433, CC BY 4.0
+- Lamb PF, Glazier PS(2017), The sequence of body segment interactions in the golf swing, Routledge International Handbook of Golf Science
 
 그래프는 논문의 수치로 공작소가 새로 그렸습니다.

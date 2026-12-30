@@ -5,10 +5,9 @@ pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
 seriesNo: 2
-seriesPart: "힘의 순서"
+seriesPart: "PART 1. 역학의 기초"
 tags: ["키네마틱 시퀀스", "키네마틱 체인", "Kinematic Sequence", "골프 스윙 역학", "다운스윙 순서", "헤드스피드", "K-VEST"]
 cover: "/images/journal/2026-12-30-kinematic-sequence-golf-swing-order/01-peak-speed.jpg"
-relatedSymptom: "/swing-analysis/"
 naverMobile: true
 draft: false
 ---
@@ -48,25 +47,29 @@ draft: false
 
 같은 문헌고찰은 계산 방법에 따라 순서가 바뀔 수 있고, 지금의 기술로 이 순서를 정확히 계산하기에는 부족하다고 결론지었습니다. 그래프에서 두 봉우리가 겹쳤다는 이유만으로 잘못된 스윙이라고 말하기 어렵습니다.
 
-## 공작소에서는 이렇게 읽습니다
+## 연구들은 왜 서로 다른 결론을 내나
 
-골프채공작소는 K-Vest로 골반, 상체, 팔, 손의 움직임을 잽니다. 네 번째 곡선은 클럽이 아니라 손입니다. 위 논문의 클럽 속도와 바로 비교하지 않습니다.
+| 연구 | 대상 | 무엇을 쟀나 | 결과 |
+|---|---|---|---|
+| Tinmark, 2007 | 47명 | 각속도의 크기 | 골반 → 상체 → 손 순서 |
+| Cheetham 등, 2008 | 38명 | 축을 정한 각속도 | 프로 평균은 순차적, 상체와 팔은 0.003초 차이 |
+| Kenny 등, 2008 | 1명, 모델 | 운동에너지 | 크기는 순차적, 시점은 아님 |
+| Takagi, 2018 | 16명 | 클럽으로 가는 파워 | 골반부터 어깨까지 거의 동시 |
 
-- **시작 순서와 정점 순서를 나눠 봅니다.** 골반이 먼저 출발했는지와 먼저 가장 빨라졌는지는 다른 질문입니다.
-- **겹침 하나로 판정하지 않습니다.** 앞 부위가 느려지는지, 다음 부위가 얼마나 더 빨라지는지를 함께 봅니다.
-- **한 번이 아니라 되풀이되는 모양을 봅니다.** 여러 스윙에서 같은 모양이 나올 때 특징으로 봅니다.
-- **임팩트 자세로 확인합니다.** 임팩트에서 골반과 상체가 얼마나 열렸는지가 곡선 해석을 뒷받침해야 합니다.
-- **앞에서 뒤로 이어서 풉니다.** 손이 문제로 보여도 골반과 상체부터 살핍니다.
+[Tinmark의 연구](https://www.diva-portal.org/smash/get/diva2:25224/FULLTEXT01.pdf)는 짧은 웨지 샷에서도 순차적인 순서를 확인했습니다. 헤드스피드를 최대로 내지 않을 때도 나타나는 협응이라는 뜻입니다.
 
-손이 임팩트 직전에 느려지는 것도 그 자체로는 결점이 아닙니다. 앞 부위가 느려지면서 다음 부위로 힘을 넘기는 모습일 수 있습니다.
+[Kenny 등](https://pure.ulster.ac.uk/en/publications/segmental-sequencing-of-kinetic-energy-in-a-computer-simulated-go-3/)과 [Takagi](https://commons.nmu.edu/cgi/viewcontent.cgi?article=1414&context=isbs)는 에너지와 파워를 봤습니다. 크기는 끝으로 갈수록 커졌지만 시점은 차례대로가 아니었습니다.
 
-## 실제 스윙에서는 어떻게 보이나
+속도, 에너지, 파워는 서로 다른 양입니다. 각속도가 차례로 정점에 이르러도 파워는 동시에 정점일 수 있습니다. 어느 쪽이 틀렸다기보다 다른 질문에 답한 것입니다.
 
-순서보다 임팩트 각도가 더 분명한 단서가 될 때가 많습니다. [골반이 멈춘 훅 리포트](/swing-report/2026-12-26-driver-hook-pelvis-stall-report/)에서는 임팩트 때 골반이 열리지 않고 팔이 앞섰습니다.
+## 진단에 쓰려면
 
-반대로 [골반은 돌았는데 상체가 멈춘 리포트](/swing-report/2026-12-29-driver-direction-impact-shoulder-turn-report/)도 있습니다. 둘 다 팔에 의존하지만 연습은 서로 다릅니다.
+- **무엇의 정점인지 확인합니다.** 각속도인지, 운동에너지인지, 파워인지에 따라 순서가 달라집니다.
+- **정점의 시각보다 크기와 감속을 봅니다.** Cheetham의 연구에서 두 집단을 가른 것은 시각이 아니라 크기였습니다.
+- **여러 스윙의 흩어짐을 봅니다.** 같은 연구에서 정점 시각의 표준편차는 아마추어가 프로의 두 배 이상이었습니다.
+- **표본 속도를 확인합니다.** 초당 200번 재는 장비의 한 칸은 0.005초입니다. 그보다 작은 차이는 해석하지 않습니다.
 
-골반과 상체가 벌어지는 정도는 [엑스팩터 글](/journal/2026-12-30-x-factor-golf-swing-angle/)에서 다뤘습니다.
+분절별로 약한 고리를 찾는 순서는 [끊긴 연결고리를 찾는 법](/journal/2026-12-30-kinematic-chain-weak-link-diagnosis/)에 정리했습니다. 골반과 상체가 벌어지는 정도는 [엑스팩터 글](/journal/2026-12-30-x-factor-golf-swing-angle/)에서 다뤘습니다.
 
 ## 자주 묻는 질문
 
@@ -86,5 +89,9 @@ draft: false
 
 - Liu 등(2025), Biomechanical characteristics of swing techniques using different clubs in college male golfers, PLOS ONE 20(9):e0331051, CC BY 4.0
 - Bourgain 등(2022), Golf Swing Biomechanics: A Systematic Review and Methodological Recommendations for Kinematics, Sports 10(6):91, CC BY 4.0
+- Tinmark F(2007), Analysis of elite golfers' kinematic sequence in full and partial shots, 스웨덴 GIH 석사 논문
+- Cheetham 등(2008), Comparison of Kinematic Sequence Parameters between Amateur and Professional Golfers, Science and Golf V
+- Kenny 등(2008), Segmental sequencing of kinetic energy in a computer-simulated golf swing, Sports Engineering 11(1):37-45. 초록만 확인했습니다
+- Takagi(2018), Joint motions affecting the energy transfer to the club during the golf swing, ISBS Proceedings 36
 
 그래프는 논문의 수치로 공작소가 새로 그렸습니다.
