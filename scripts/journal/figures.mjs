@@ -5,6 +5,10 @@
 //   그래프   { file, type:"line"|"bar", title, sub, foot?, cols:[], min, max, ticks:[], sw?:true, series:[{name?, values:[]}] }
 //            sw:true 면 values 는 "D0.5" 같은 스윙웨이트. 막대는 min 을 0 으로.
 //   작업시트 { file, type:"sheet", title, club, date, cols:[], rows:[{label, cells:[]}], points?:[], grips?:[], last?:true }
+//   곡선     { file, type:"curves", title, sub, foot, kind, xlabel, ylabel, x:[min,max], y:[min,max], xticks:[[값,글자]], yticks:[값],
+//              lines:[{ name, seg:"pelvis|thorax|arm|club"(또는 color), dash?, points:[[x,y],…], label?:[x,y] }], marks?:[[x,글자]], bands?:[[x0,x1,글자]] }
+//   그림     { file, type:"svg", title, sub, foot, kind, body:"<svg 안쪽 요소>" }  1200x800, 본문은 y 170~740 안에 그린다. 화살표는 marker-end="url(#a)"
+//   kind 는 "논문 수치" | "논문 재구성" | "설명용" — 오른쪽 위에 표시된다.
 import { mkdirSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
@@ -51,6 +55,31 @@ function chart(f) {
   return s + `<text x="60" y="775" font-size="20" fill="#6B6B64">${esc(f.foot || '골프채공작소 작업시트 실측')}</text></svg>`;
 }
 
+const SEG = { pelvis: '#C0392B', thorax: '#1E8449', arm: '#1F5FA8', club: '#D9730D' };
+const KINDS = ['논문 수치', '논문 재구성', '설명용'];
+function frame(f, inner) {
+  if (!KINDS.includes(f.kind)) throw new Error(`${f.file}: kind 는 ${KINDS.join(' | ')} 중 하나`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" font-family="${SANS}" fill="#0F0F0E"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect width="1200" height="800" fill="#FAFAF6"/><rect width="1200" height="10" fill="#0F2922"/><text x="60" y="84" font-size="40" font-weight="700" font-family="'Noto Serif CJK KR',serif">${esc(f.title)}</text><text x="60" y="130" font-size="24" fill="#6B6B64">${esc(f.sub)}</text><rect x="${1140 - f.kind.length * 22 - 28}" y="106" width="${f.kind.length * 22 + 28}" height="38" rx="19" fill="${f.kind === '설명용' ? '#F3E3C3' : '#D8EBE2'}"/><text x="1126" y="132" text-anchor="end" font-size="20" font-weight="600">${esc(f.kind)}</text>${inner}<text x="60" y="778" font-size="19" fill="#6B6B64">${esc(f.foot)}</text></svg>`;
+}
+function curves(f) {
+  const L = 130, R = 190, T = 190, B = 670, [x0, x1] = f.x, [y0, y1] = f.y;
+  const X = (v) => L + ((v - x0) / (x1 - x0)) * (1200 - L - R), Y = (v) => B - ((v - y0) / (y1 - y0)) * (B - T);
+  let s = '';
+  for (const [a, b, t] of f.bands || []) s += `<rect x="${X(a)}" y="${T}" width="${X(b) - X(a)}" height="${B - T}" fill="#EDE8DA"/><text x="${(X(a) + X(b)) / 2}" y="${T + 26}" text-anchor="middle" font-size="19" fill="#6B6B64">${esc(t)}</text>`;
+  for (const t of f.yticks) s += `<line x1="${L}" x2="${1200 - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t === 0 ? '#8A8A82' : '#DEDDD3'}"/><text x="${L - 12}" y="${Y(t) + 7}" text-anchor="end" font-size="20" fill="#6B6B64">${t}</text>`;
+  for (const [v, t] of f.xticks) s += `<text x="${X(v)}" y="${B + 32}" text-anchor="middle" font-size="20" fill="#6B6B64">${esc(t)}</text>`;
+  for (const [v, t] of f.marks || []) s += `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${B}" stroke="#0F0F0E" stroke-dasharray="6 6"/><text x="${X(v)}" y="${T - 10}" text-anchor="middle" font-size="20" font-weight="600">${esc(t)}</text>`;
+  for (const l of f.lines) {
+    const c = SEG[l.seg] || l.color; if (!c) throw new Error(`${f.file}: ${l.name} 의 색이 없습니다`);
+    for (const [a, b] of l.points) if (a < x0 || a > x1 || b < y0 || b > y1) throw new Error(`${f.file}: ${l.name} 이 축을 벗어납니다`);
+    s += `<polyline fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" ${l.dash ? 'stroke-dasharray="12 8"' : ''} points="${l.points.map(([a, b]) => `${X(a)},${Y(b)}`).join(' ')}"/>`;
+    const [a, b] = l.label || l.points.at(-1);
+    s += `<text x="${X(a) + 12}" y="${Y(b) + 7}" font-size="22" font-weight="700" fill="${c}" stroke="#FAFAF6" stroke-width="5" paint-order="stroke">${esc(l.name)}</text>`;
+  }
+  s += `<text x="${(L + 1200 - R) / 2}" y="${B + 66}" text-anchor="middle" font-size="21">${esc(f.xlabel)}</text><text transform="translate(44 ${(T + B) / 2}) rotate(-90)" text-anchor="middle" font-size="21">${esc(f.ylabel)}</text>`;
+  return frame(f, s);
+}
+
 // 굿피팅 작업시트의 '이미지로 저장' 모양. 손님 이름 자리에는 상호가 들어간다.
 function sheet(f) {
   const line = 'border-bottom:1px solid #efece5;';
@@ -81,7 +110,7 @@ mkdirSync(OUT, { recursive: true });
 for (const f of figures) {
   if (!/^\d\d-[a-z0-9-]+\.jpg$/.test(f.file)) throw new Error('file 형식: 01-이름.jpg');
   const p = await b.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: f.type === 'sheet' ? 2 : 1.25 });
-  await p.setContent(`<body style="margin:0"><div id="f" style="display:inline-block;vertical-align:top;line-height:${f.type === 'sheet' ? 1.35 : 0}">${f.type === 'sheet' ? sheet(f) : chart(f)}</div>`);
+  await p.setContent(`<body style="margin:0"><div id="f" style="display:inline-block;vertical-align:top;line-height:${f.type === 'sheet' ? 1.35 : 0}">${f.type === 'sheet' ? sheet(f) : f.type === 'curves' ? curves(f) : f.type === 'svg' ? frame(f, f.body) : chart(f)}</div>`);
   await p.locator('#f').screenshot({ path: path.join(OUT, f.file), type: 'jpeg', quality: 88 });
   await p.close();
   console.log(`/images/journal/${slug}/${f.file}`);

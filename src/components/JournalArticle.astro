@@ -143,7 +143,7 @@ const related = relatedPosts(entry, allEntries, 4);
     {series && sn && (
       <a href={series.path} class="series-chip">
         <span>연재 · {series.name}</span>
-        {sn.index >= 0 && <span class="series-chip-no">{sn.index + 1}편 / {seriesList.length}</span>}
+        {sn.index >= 0 && <span class="series-chip-no">{series.plan ? entry.data.seriesNo : sn.index + 1}편 / {series.plan ? series.plan.length : seriesList.length}</span>}
       </a>
     )}
 

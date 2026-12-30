@@ -1,7 +1,8 @@
 // 공작소 일지 연재 정의
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { SWING_MECHANICS_PLAN } from './swingMechanicsPlan';
 
-export const SERIES: Record<string, { name: string; short: string; path: string; lead: string }> = {
+export const SERIES: Record<string, { name: string; short: string; path: string; lead: string; plan?: { no: number; part: string; title: string }[] }> = {
   'practical-fitting': {
     name: '새로 쓰는 『실제적인 클럽피팅』',
     short: '실제적인 클럽피팅',
@@ -12,6 +13,7 @@ export const SERIES: Record<string, { name: string; short: string; path: string;
     name: '골프 스윙 바이오메카닉스',
     short: '스윙 바이오메카닉스',
     path: '/journal/series/swing-mechanics/',
+    plan: SWING_MECHANICS_PLAN,
     lead: '키네마틱 시퀀스와 스트레칭·라이딩·패닝을 출발점으로, 골반에서 클럽까지 힘과 에너지가 전달되는 과정을 논문으로 검토합니다. 널리 알려진 설명 가운데 확인된 것과 아직 가설인 것을 나누고, 교정 방법에는 근거의 수준을 함께 적습니다.',
   },
 };

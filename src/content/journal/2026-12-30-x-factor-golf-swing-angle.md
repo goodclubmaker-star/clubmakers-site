@@ -4,8 +4,8 @@ description: "엑스팩터(X-Factor)는 백스윙에서 상체와 골반이 벌�
 pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
-seriesNo: 13
-seriesPart: "PART 3. 스트레칭·라이딩·패닝"
+seriesNo: 19
+seriesPart: "PART 4. 다운스윙의 세 가지 메카닉"
 tags: ["엑스팩터", "X-Factor", "골프 스윙 역학", "골반 회전", "상체 회전", "비거리", "K-VEST"]
 cover: "/images/journal/2026-12-30-x-factor-golf-swing-angle/01-method.jpg"
 naverMobile: true
@@ -92,6 +92,12 @@ draft: false
 
 약한 고리를 찾는 전체 순서는 [끊긴 연결고리를 찾는 법](/journal/2026-12-30-kinematic-chain-weak-link-diagnosis/)에 있습니다.
 
+## 한계
+
+- 연구 대부분이 10\~20명 규모이고, 숙련 남성에 치우쳐 있습니다.
+- 각도를 재는 방법이 달라 연구끼리 값을 바로 비교할 수 없습니다.
+- 상관관계만으로는 엑스팩터를 키웠을 때 헤드스피드가 빨라지는지 알 수 없습니다.
+
 ## 자주 묻는 질문
 
 ### 엑스팩터는 몇 도가 좋은가요
@@ -106,7 +112,7 @@ draft: false
 
 엑스팩터는 백스윙 탑에서 상체와 골반이 벌어진 각도입니다. 스트레치는 다운스윙을 시작할 때 그 각도가 더 커진 양입니다.
 
-## 참고한 자료
+## 참고문헌
 
 - Bourgain 등(2022), Golf Swing Biomechanics: A Systematic Review and Methodological Recommendations for Kinematics, Sports 10(6):91, CC BY 4.0
 - Gryc 등(2023), Do the Pelvic and Thorax Movements Differ between the Sexes and Influence Golf Club Velocity in Junior Golfers?, Sports 11(3):60, CC BY 4.0

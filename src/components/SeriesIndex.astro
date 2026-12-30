@@ -8,12 +8,16 @@ const S = SERIES[seriesKey];
 const entries = await seriesEntries(seriesKey);
 
 // PART별로 묶기 (원고 순서 유지)
-const parts: { name: string; items: typeof entries }[] = [];
-for (const e of entries) {
-  const name = e.data.seriesPart || '기타';
+// 전체 목차(plan)가 있는 연재는 아직 안 쓴 편도 '예정'으로 보여 준다.
+type Row = { no: number; title: string; entry?: (typeof entries)[number] };
+const rows: { part: string; row: Row }[] = S.plan
+  ? S.plan.map((p) => ({ part: p.part, row: { no: p.no, title: p.title, entry: entries.find((e) => e.data.seriesNo === p.no) } }))
+  : entries.map((e, i) => ({ part: e.data.seriesPart || '기타', row: { no: i + 1, title: e.data.title, entry: e } }));
+const parts: { name: string; items: Row[] }[] = [];
+for (const { part, row } of rows) {
   let g = parts[parts.length - 1];
-  if (!g || g.name !== name) { g = { name, items: [] }; parts.push(g); }
-  g.items.push(e);
+  if (!g || g.name !== part) { g = { name: part, items: [] }; parts.push(g); }
+  g.items.push(row);
 }
 
 function formatDate(date: Date) {
@@ -46,7 +50,7 @@ const collectionSchema = {
       <div class="page-hero-eyebrow">SERIES · 공작소 일지 연재</div>
       <h1>{S.name}</h1>
       <p class="page-hero-subtitle">{S.lead}</p>
-      {entries.length > 0 && <p class="series-count">지금까지 {entries.length}편</p>}
+      {entries.length > 0 && <p class="series-count">지금까지 {entries.length}편{S.plan && ` / 전체 ${S.plan.length}편`}</p>}
     </div>
   </section>
 
@@ -61,16 +65,24 @@ const collectionSchema = {
           <div class="series-part">
             <h2 class="series-part-name">{g.name}</h2>
             <ol class="series-list">
-              {g.items.map((e) => (
+              {g.items.map(({ no, title, entry: e }) => (
                 <li>
-                  <a href={`/journal/${e.slug}/`} class="series-item">
-                    <span class="series-no">{entries.indexOf(e) + 1}</span>
-                    <span class="series-text">
-                      <span class="series-title">{e.data.title.replace(/^『실제적인 클럽피팅』\s*/, '')}</span>
-                      {e.data.description && <span class="series-desc">{e.data.description}</span>}
-                    </span>
-                    <span class="series-date">{formatDate(e.data.pubDate)}</span>
-                  </a>
+                  {e ? (
+                    <a href={`/journal/${e.slug}/`} class="series-item">
+                      <span class="series-no">{no}</span>
+                      <span class="series-text">
+                        <span class="series-title">{e.data.title.replace(/^『실제적인 클럽피팅』\s*/, '')}</span>
+                        {e.data.description && <span class="series-desc">{e.data.description}</span>}
+                      </span>
+                      <span class="series-date">{formatDate(e.data.pubDate)}</span>
+                    </a>
+                  ) : (
+                    <div class="series-item series-soon">
+                      <span class="series-no">{no}</span>
+                      <span class="series-text"><span class="series-title">{title}</span></span>
+                      <span class="series-date">예정</span>
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>
@@ -99,6 +111,7 @@ const collectionSchema = {
     padding: 16px 4px; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit;
   }
   .series-item:hover .series-title { color: var(--green); }
+  .series-soon .series-title, .series-soon:hover .series-title { color: var(--grey); font-weight: 500; }
   .series-no { font-family: var(--font-serif); font-size: 18px; color: var(--gold); font-variant-numeric: tabular-nums; }
   .series-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .series-title { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.5; transition: color .2s; }

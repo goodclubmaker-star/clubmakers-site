@@ -4,8 +4,8 @@ description: "프로와 아마추어의 분절별 각속도 이득과 감속을 
 pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
-seriesNo: 19
-seriesPart: "PART 5. 이상 패턴과 원인 분석"
+seriesNo: 33
+seriesPart: "PART 7. 키네마틱 그래프의 이상 패턴"
 tags: ["키네마틱 시퀀스", "키네마틱 체인", "골프 바이오메카닉스", "각속도", "관절 토크", "에너지 전달", "헤드스피드"]
 cover: "/images/journal/2026-12-30-kinematic-chain-weak-link-diagnosis/01-deficit.jpg"
 naverMobile: true

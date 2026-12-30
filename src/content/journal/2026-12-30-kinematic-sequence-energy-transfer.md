@@ -4,8 +4,8 @@ description: "키네마틱 시퀀스 그래프의 세로축은 각속도이지 �
 pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
-seriesNo: 1
-seriesPart: "PART 1. 운동역학의 기초"
+seriesNo: 23
+seriesPart: "PART 5. 에너지의 생성과 전달"
 tags: ["키네마틱 시퀀스", "에너지 전달", "관절 토크", "관절 파워", "운동에너지", "골프 바이오메카닉스", "역동역학"]
 cover: "/images/journal/2026-12-30-kinematic-sequence-energy-transfer/01-energy-share.jpg"
 naverMobile: true

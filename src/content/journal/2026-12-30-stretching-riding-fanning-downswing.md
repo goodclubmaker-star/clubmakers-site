@@ -4,8 +4,8 @@ description: "골반과 흉곽 가운데 누가 먼저 빨라지는지에 따라
 pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
-seriesNo: 9
-seriesPart: "PART 3. 스트레칭·라이딩·패닝"
+seriesNo: 15
+seriesPart: "PART 4. 다운스윙의 세 가지 메카닉"
 tags: ["스트레칭", "라이딩", "패닝", "키네마틱 시퀀스", "상대각속도", "엑스팩터 스트레치", "골프 바이오메카닉스", "다운스윙"]
 cover: "/images/journal/2026-12-30-stretching-riding-fanning-downswing/01-power.jpg"
 naverMobile: true

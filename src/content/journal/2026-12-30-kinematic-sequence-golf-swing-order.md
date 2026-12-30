@@ -4,8 +4,8 @@ description: "키네마틱 시퀀스는 골반, 상체, 팔, 클럽이 차례로
 pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
-seriesNo: 5
-seriesPart: "PART 2. 키네마틱 시퀀스의 해석"
+seriesNo: 9
+seriesPart: "PART 3. 키네마틱 시퀀스"
 tags: ["키네마틱 시퀀스", "키네마틱 체인", "Kinematic Sequence", "골프 스윙 역학", "다운스윙 순서", "헤드스피드", "K-VEST"]
 cover: "/images/journal/2026-12-30-kinematic-sequence-golf-swing-order/01-peak-speed.jpg"
 naverMobile: true
@@ -72,6 +72,12 @@ draft: false
 
 분절별로 약한 고리를 찾는 순서는 [끊긴 연결고리를 찾는 법](/journal/2026-12-30-kinematic-chain-weak-link-diagnosis/)에 정리했습니다. 골반과 상체가 벌어지는 정도는 [엑스팩터 글](/journal/2026-12-30-x-factor-golf-swing-angle/)에서 다뤘습니다.
 
+## 한계
+
+- Liu 연구는 남자 대학 선수 10명의 값입니다. 여성이나 일반 골퍼에게 그대로 적용할 수 없습니다.
+- 연구마다 회전축, 장비, 필터가 달라 표의 결과를 하나의 숫자로 합칠 수 없습니다.
+- Han 연구와 Kenny 연구는 초록만 확인했습니다.
+
 ## 자주 묻는 질문
 
 ### 키네마틱 시퀀스의 올바른 순서는 무엇인가요
@@ -86,7 +92,7 @@ draft: false
 
 그것만으로는 알 수 없습니다. 간격이 0.004초로 보고된 연구도 있습니다. 감속하는 모양과 임팩트 각도를 함께 봐야 합니다.
 
-## 참고한 자료
+## 참고문헌
 
 - Liu 등(2025), Biomechanical characteristics of swing techniques using different clubs in college male golfers, PLOS ONE 20(9):e0331051, CC BY 4.0
 - Bourgain 등(2022), Golf Swing Biomechanics: A Systematic Review and Methodological Recommendations for Kinematics, Sports 10(6):91, CC BY 4.0

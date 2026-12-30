@@ -30,9 +30,11 @@ no(m, '머리말이 없습니다');
 const fm = m?.[1] ?? '', body = m?.[2] ?? '';
 const g = (k) => (fm.match(new RegExp(`^${k}: *(.*)$`, 'm'))?.[1] ?? '').replace(/^"|"$/g, '');
 const report = g('category') === 'analysis';
+// 연재 「골프 스윙 바이오메카닉스」 — 기준은 docs/연재_바이오메카닉스_작성기준.md
+const mech = g('category') === 'series' && g('series') === 'swing-mechanics';
 const name = path.basename(file, '.md'), title = g('title'), desc = g('description');
 no(/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(name), '파일 이름은 날짜-영문소문자');
-no(['log', 'review', 'analysis'].includes(g('category')), '분류는 log, review, analysis 중 하나');
+no(mech || ['log', 'review', 'analysis'].includes(g('category')), '분류는 log, review, analysis 중 하나');
 no(title.length >= 10 && title.length <= 45, `제목 ${title.length}자 (10~45)`);
 no(!/^(골프채\s*공작소|클럽메이커스)/.test(title), '제목이 상호로 시작');
 no(desc.length >= 40 && desc.length <= 120, `요약 ${desc.length}자 (40~120)`);
@@ -57,7 +59,9 @@ for (const [, s] of body.matchAll(/\(\/glossary\/([a-z0-9-]+)\/\)/g)) no(existsS
 for (const [, s] of body.matchAll(/\(\/(?:journal|swing-report)\/(\d{4}-[^/)]+)\/\)/g)) no(existsSync(path.join(dir, s + '.md')), `연결한 글 없음: ${s}`);
 for (const p of body.split('\n')) no((p.replace(/\\~/g, '').match(/~/g) ?? []).length < 2 || p.startsWith('|'), `물결표 두 개 — 취소선이 됩니다. \\~ 로: ${p.slice(0, 40)}`);
 const all = `${title}\n${desc}\n${fm}\n${body}`;
-const hit = (re, why) => { const x = all.match(re); no(!x, `${why}: ${x?.[0]}`); };
+// 연재는 논문 주소와 DOI 의 숫자가 전화번호로 잡히지 않게 주소를 빼고 본다
+const scan = mech ? all.replace(/https?:\/\/[^\s)]+|doi:\s*10\.\S+/g, '') : all;
+const hit = (re, why) => { const x = scan.match(re); no(!x, `${why}: ${x?.[0]}`); };
 hit(/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/, '전화번호');
 hit(/[™®]|최고의|완벽한|혁신적|강력 추천|샤프트 거동/, '쓰지 않는 표현');
 hit(/\d[\d,]*\s*만?\s*원(?![가-힣])/, '금액');
@@ -68,12 +72,25 @@ no(/\d/.test(body.trim().split(/\n{2,}/)[0]), '첫 문단에 핵심 수치가 �
 const qa = (`${body}\n## `.match(/^## 자주 묻는 질문[^\n]*\n([\s\S]*?)(?=^## )/m)?.[1] ?? '').split(/^### /m).slice(1);
 no(qa.length >= 2, `자주 묻는 질문 ${qa.length}개 (2개 이상)`);
 for (const q of qa) no(q.split('\n').slice(1).join('\n').trim().length >= 10, `답이 없는 질문: ${q.split('\n')[0]}`);
-if (!report) {
+if (!report && !mech) {
   no(body.includes('골프채공작소'), '본문에 "골프채공작소에서 잰"처럼 출처가 없습니다');
   if (g('clubType') === 'iron' && /^\| *(번호|클럽) *\|.*헤드무게 *\|/m.test(body) && !g('headModel')) {
     const same = readdirSync(dir).some((f) => f !== path.basename(file) && f.startsWith(name.slice(0, 10)) && /^headModel:/m.test(readFileSync(path.join(dir, f), 'utf8')));
     no(same, '헤드무게 표가 있는데 머리말에 headModel 이 없습니다');
   }
+}
+if (mech) {
+  const no_ = Number(g('seriesNo')), plan = readFileSync(path.join(ROOT, 'src/lib/swingMechanicsPlan.ts'), 'utf8');
+  no(plan.includes(`{ no: ${no_}, part: "${g('seriesPart')}"`), 'seriesNo 와 seriesPart 가 목차(swingMechanicsPlan.ts)와 다릅니다');
+  for (const f of readdirSync(dir)) if (f !== path.basename(file) && f.endsWith('.md')) { const t = readFileSync(path.join(dir, f), 'utf8'); no(!(/^series: swing-mechanics$/m.test(t) && new RegExp(`^seriesNo: ${no_}$`, 'm').test(t)), `같은 회차가 있음: ${f}`); }
+  for (const h of ['한계', '자주 묻는 질문', '참고문헌']) no(new RegExp(`^## .*${h}`, 'm').test(body), `소제목이 없음: ${h}`);
+  if (g('pubDate').slice(0, 10) > '2026-12-30') {
+    no(body.replace(/\s|[|#*-]/g, '').length >= 3500, '본문 3,500자 이상');
+    no(imgs.length >= 3, `그림 ${imgs.length}개 (3개 이상)`);
+    no((body.match(/^## 참고문헌[\s\S]*/m)?.[0].match(/^- /gm) ?? []).length >= 4, '참고문헌 4개 이상');
+    no(/\]\(https?:\/\//.test(body), '원문 링크가 없습니다');
+  }
+  hit(/굿피팅|우리 샵|공작소 기준|공작소에서는/, '공작소 자료를 섞지 않습니다');
 }
 if (report) {
   no(/님\(가명\)/.test(body), '가명 표시가 없습니다');
