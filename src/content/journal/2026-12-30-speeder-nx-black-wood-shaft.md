@@ -1,22 +1,25 @@
 ---
 title: "스피더 NX 블랙 샤프트 스펙｜50S·60S 무게와 우드 조립 기록"
-description: "후지쿠라 스피더 NX 블랙의 40부터 70까지 무게와 토크를 정리했습니다. 테일러메이드 Qi4D 3번 우드에 50S, 7번 우드에 60S를 조립한 길이와 스윙웨이트도 함께 적었습니다."
+description: "후지쿠라 스피더 NX 블랙의 40부터 70까지 무게와 토크를 정리했습니다. 테일러메이드 Qi4D MAX 3번 우드에 50S, 7번 우드에 60S를 조립한 길이와 스윙웨이트도 함께 적었습니다."
 pubDate: 2026-12-30T00:00:00+09:00
+updatedDate: 2026-12-30T00:00:00+09:00
 category: review
-tags: ["우드", "스피더 NX 블랙", "SPEEDER NX BLACK", "후지쿠라", "우드 샤프트", "테일러메이드 Qi4D", "7번 우드", "스윙웨이트"]
+tags: ["우드", "스피더 NX 블랙", "SPEEDER NX BLACK", "후지쿠라", "우드 샤프트", "테일러메이드 Qi4D MAX", "7번 우드", "스윙웨이트"]
 clubType: fairway
-cover: "/images/journal/2026-12-30-speeder-nx-black-wood-shaft/01-weight.jpg"
+cover: "/images/journal/2026-12-30-speeder-nx-black-wood-shaft/04-qi4d-max-3w.jpg"
 naverMobile: true
 draft: false
 ---
 
-스피더 NX 블랙 S의 무게는 50이 56.5g, 60이 65.5g입니다. 골프채공작소에서 테일러메이드 Qi4D 3번 우드에 50S, 7번 우드에 60S를 조립했습니다. 스윙웨이트는 3번 우드가 D1.5, 7번 우드가 D2.5입니다.
+스피더 NX 블랙 S의 무게는 50이 56.5g, 60이 65.5g입니다. 골프채공작소에서 테일러메이드 Qi4D MAX 3번 우드에 50S, 7번 우드에 60S를 조립했습니다. 스윙웨이트는 3번 우드가 D1.5, 7번 우드가 D2.5입니다.
 
 ## 스피더 NX 블랙은 어떤 샤프트인가
 
 후지쿠라의 드라이버·우드용 [그라파이트 샤프트](/glossary/graphite/)입니다. 영문 이름은 SPEEDER NX BLACK입니다.
 
 제조사는 샤프트 중간부터 팁까지 비틀림을 줄였다고 설명합니다. 볼 스피드를 잃지 않으면서 임팩트의 정확성과 안정성을 높이는 것이 목적입니다.
+
+![후지쿠라 스피더 NX 블랙 50S 샤프트의 로고와 플렉스 표기](/images/journal/2026-12-30-speeder-nx-black-wood-shaft/05-nx-black-50s.jpg)
 
 ## 무게와 토크
 
@@ -42,11 +45,13 @@ draft: false
 
 무거운 모델일수록 [토크](/glossary/torque/)가 작습니다. 50과 60은 S 무게가 9g, 토크가 1.1 차이 납니다. [킥포인트](/glossary/kick-point/)는 중간으로 표기되어 있습니다.
 
-## Qi4D 3번 우드와 7번 우드에 조립한 결과
+![후지쿠라 스피더 NX 블랙 60S 샤프트의 로고와 플렉스 표기](/images/journal/2026-12-30-speeder-nx-black-wood-shaft/06-nx-black-60s.jpg)
 
-3번 우드는 43인치에 D1.5, 7번 우드는 41.5인치에 D2.5입니다. 두 헤드는 모두 테일러메이드 Qi4D입니다.
+## Qi4D MAX 3번 우드와 7번 우드에 조립한 결과
 
-![테일러메이드 Qi4D 3번 우드와 7번 우드, P·DHY 드라이빙 아이언 조립 작업시트](/images/journal/2026-12-30-speeder-nx-black-wood-shaft/02-worksheet.jpg)
+3번 우드는 43인치에 D1.5, 7번 우드는 41.5인치에 D2.5입니다. 두 헤드는 모두 테일러메이드 Qi4D MAX입니다.
+
+![테일러메이드 Qi4D MAX 3번 우드와 7번 우드, P·DHY 드라이빙 아이언 조립 작업시트](/images/journal/2026-12-30-speeder-nx-black-wood-shaft/02-worksheet.jpg)
 
 | 클럽 | 샤프트 | 길이 | 스윙웨이트 |
 |---|---|---|---|
@@ -62,9 +67,7 @@ draft: false
 
 골프채공작소에서 잰 헤드무게는 3번 우드 213.2g, 7번 우드 226.4g입니다. 7번 우드 헤드가 13.2g 무겁습니다.
 
-![Qi4D 3번 우드와 7번 우드, P·DHY 드라이빙 아이언의 헤드무게 실측 그래프](/images/journal/2026-12-30-speeder-nx-black-wood-shaft/03-head-weight.jpg)
-
-드라이빙 아이언 헤드는 247g으로 셋 가운데 가장 무겁습니다. 길이는 39.25인치로 가장 짧습니다.
+![테일러메이드 Qi4D MAX 헤드의 솔과 무게추](/images/journal/2026-12-30-speeder-nx-black-wood-shaft/07-qi4d-max-head.jpg)
 
 클럽이 짧아지면 헤드가 무거워야 [스윙웨이트](/glossary/sw/)가 유지됩니다. 7번 우드는 3번 우드보다 1.5인치 짧고, 스윙웨이트는 1포인트 높게 나왔습니다.
 
@@ -80,6 +83,6 @@ draft: false
 
 S끼리 비교하면 60이 9g 무겁고 토크는 1.1 작습니다. 50S는 56.5g에 토크 4.9, 60S는 65.5g에 토크 3.8입니다.
 
-### 테일러메이드 Qi4D 7번 우드 헤드무게는 얼마인가요
+### 테일러메이드 Qi4D MAX 7번 우드 헤드무게는 얼마인가요
 
-골프채공작소에서 잰 한 개는 226.4g이었습니다. 함께 조립한 Qi4D 3번 우드는 213.2g입니다.
+골프채공작소에서 잰 한 개는 226.4g이었습니다. 함께 조립한 Qi4D MAX 3번 우드는 213.2g입니다.
