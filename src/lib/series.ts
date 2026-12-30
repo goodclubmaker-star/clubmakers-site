@@ -8,6 +8,12 @@ export const SERIES: Record<string, { name: string; short: string; path: string;
     path: '/journal/series/practical-fitting/',
     lead: '『실제적인 클럽피팅』 원고를 처음부터 다시 읽으며 한 편씩 손보아 올립니다. 인터뷰에서 시작해 판단 구조, 볼 비행, 헤드와 샤프트, 론치모니터 해석까지 책의 순서를 따라갑니다.',
   },
+  'swing-mechanics': {
+    name: '논문으로 읽는 골프 스윙 역학',
+    short: '골프 스윙 역학',
+    path: '/journal/series/swing-mechanics/',
+    lead: '엑스팩터, 키네마틱 시퀀스, 지면반력을 공개된 연구 논문으로 풀어 봅니다. 연구가 밝힌 것과 아직 모르는 것을 나누고, 공작소가 스윙 데이터를 읽는 원칙을 함께 적습니다.',
+  },
 };
 
 // 발행된 연재 글을 원고 순서대로

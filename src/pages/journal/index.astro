@@ -11,15 +11,16 @@ const logEntries = entries.filter((e) => groupOf(e) === 'log');
 const columnEntries = entries.filter((e) => groupOf(e) === 'column');
 
 // 연재
-const pf = SERIES['practical-fitting'];
-const pfEntries = await seriesEntries('practical-fitting');
-const pfRecent = [...pfEntries].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3);
+const seriesList = await Promise.all(Object.keys(SERIES).map(async (key) => {
+  const list = await seriesEntries(key);
+  return { ...SERIES[key], count: list.length, recent: [...list].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3) };
+}));
 
 const SHOW = 6;
 const tabs = [
   { key: 'log', ...GROUPS.log, count: logEntries.length, anchor: '#log' },
   { key: 'column', ...GROUPS.column, count: columnEntries.length, anchor: '#column' },
-  { key: 'series', ...GROUPS.series, count: pfEntries.length, anchor: '#series' },
+  { key: 'series', ...GROUPS.series, count: seriesList.reduce((n, x) => n + x.count, 0), anchor: '#series' },
 ];
 ---
 
@@ -104,18 +105,22 @@ const tabs = [
       <section class="section jsec" id="series">
         <div class="section-content-narrow">
           <p class="section-eyebrow">{GROUPS.series.en} · {GROUPS.series.name}</p>
-          <a href={pf.path} class="series-banner">
-            <span class="series-banner-eyebrow">연재</span>
-            <span class="series-banner-title">{pf.name}</span>
-            <span class="series-banner-lead">{pf.lead}</span>
-            <span class="series-banner-foot">
-              {pfEntries.length > 0 ? <>지금까지 {pfEntries.length}편</> : <>첫 편 준비 중</>}
-              <span class="series-banner-go">연재 모아 보기 →</span>
-            </span>
-          </a>
-          {pfRecent.length > 0 && (
-            <div style="margin-top:20px"><JournalList entries={pfRecent} headingTag="h3" /></div>
-          )}
+          {seriesList.map((x) => (
+            <div class="series-block">
+              <a href={x.path} class="series-banner">
+                <span class="series-banner-eyebrow">연재</span>
+                <span class="series-banner-title">{x.name}</span>
+                <span class="series-banner-lead">{x.lead}</span>
+                <span class="series-banner-foot">
+                  {x.count > 0 ? <>지금까지 {x.count}편</> : <>첫 편 준비 중</>}
+                  <span class="series-banner-go">연재 모아 보기 →</span>
+                </span>
+              </a>
+              {x.recent.length > 0 && (
+                <div style="margin-top:20px"><JournalList entries={x.recent} headingTag="h3" /></div>
+              )}
+            </div>
+          ))}
         </div>
       </section>
     </>
@@ -180,6 +185,7 @@ const tabs = [
 
   /* 연재 배너 */
   .series-banner-wrap { padding-bottom: 0; }
+  .series-block + .series-block { margin-top: 40px; }
   .series-banner {
     display: flex; flex-direction: column; gap: 8px;
     padding: 24px 26px; border-radius: 10px; text-decoration: none; color: inherit;
