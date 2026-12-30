@@ -2,6 +2,7 @@
 title: "키네마틱 시퀀스 그래프, 끊긴 연결고리를 찾는 법"
 description: "프로와 아마추어의 분절별 각속도 이득과 감속을 비교해, 골반·흉곽·팔·클럽 가운데 어느 연결고리가 약한지 찾는 순서를 정리했습니다. 관절 일과 에너지 전달 연구, 개선 근거와 한계를 함께 다룹니다."
 pubDate: 2026-12-30T00:00:00+09:00
+updatedDate: 2026-12-31T00:00:00+09:00
 category: series
 series: swing-mechanics
 seriesNo: 33
@@ -40,7 +41,25 @@ draft: false
 
 감속은 더 크게 갈립니다. 흉곽의 평균 감속은 2.6과 1.6, 팔은 7.0과 3.0(k°/s²)이었습니다. 프로는 모두 임팩트 전에 골반이 느려졌지만, 아마추어는 그렇지 않은 사람이 있었습니다.
 
-반면 최고 속도에 이르는 평균 시각은 두 집단이 통계로 다르지 않았습니다. 봉우리의 순서만 봐서는 두 집단을 가르기 어렵다는 뜻입니다.
+반면 최고 속도에 이르는 평균 시각은 두 집단이 통계로 다르지 않았습니다. 봉우리의 시각만 봐서는 두 집단을 가르기 어렵다는 뜻입니다.
+
+## 순서보다 크기를 먼저 보는 이유
+
+숙련 골퍼끼리 비교해도 비슷합니다. [Madrid 등(2020)](https://www.mdpi.com/2076-3417/10/17/5728)은 핸디캡 3 이하 남성 66명에서 정점의 시각과 크기가 드라이버 헤드스피드와 얼마나 관련되는지 나눠 봤습니다.
+
+![숙련 골퍼 66명의 헤드스피드와 정점 시각, 정점 크기의 상관 비교, 크기의 상관이 더 큼](/images/journal/2026-12-30-kinematic-chain-weak-link-diagnosis/04-time-vs-size.jpg)
+
+| 헤드스피드와의 상관 | 골반선 | 어깨선 | 팔 |
+|---|---|---|---|
+| 정점의 시각 | -0.01 | 0.18 | 0.08 |
+| 정점의 크기 | 0.45 | 0.46 | 0.55 |
+| 정점 이후 줄어든 양 | 0.48 | 0.15 | 0.10 |
+
+시각은 셋 다 통계로 의미가 없었고, 크기는 셋 다 의미가 있었습니다. 줄어든 양은 골반만 의미가 있었습니다. 줄어든 양은 많이 줄수록 양수가 되도록 부호를 바꿔 적었습니다.
+
+순서를 버리자는 말은 아닙니다. 정상급 14명을 잰 [Lee 등(2026)](https://doi.org/10.1177/17479541261429479)에서는 다운스윙이 골반 → 몸통 → 팔 → 클럽 순서일 때 헤드스피드가 약 7.5km/h 높았습니다. 뚜렷하게 느린 두 순서는 모두 몸통이 가장 먼저였습니다.
+
+다만 그 순서가 나온 스윙은 42번 중 13번뿐이었고, 느린 두 순서는 4번과 3번이었습니다. 순서는 몸통이 가장 먼저인지 보는 데 쓰고, 고리의 세기는 크기로 봅니다. 순서의 자세한 결과는 [키네마틱 시퀀스 글](/journal/2026-12-30-kinematic-sequence-golf-swing-order/)에 있습니다.
 
 ## 감속은 원인인가 결과인가
 
@@ -50,7 +69,7 @@ draft: false
 
 투수 16명을 분석한 [Naito(2021)](https://doi.org/10.1242/jeb.227207)는 근육의 역할을 더했습니다. 어깨 관절의 근육 토크가 통로가 되어 몸통의 에너지를 팔로 넘기고, 그 과정에서 몸통이 느려집니다. 몸통의 감속은 어깨가 제대로 일한 흔적인 셈입니다.
 
-골프에서도 골반의 감속은 헤드스피드와 관련이 있었습니다. 숙련 골퍼 66명을 잰 [Madrid 등(2020)](https://www.mdpi.com/2076-3417/10/17/5728)에서 골반이 많이 느려진 골퍼일수록 드라이버 헤드스피드가 빨랐습니다. 상관은 약 0.48입니다.
+골프에서도 골반의 감속은 헤드스피드와 관련이 있었습니다. 앞의 Madrid 연구에서 골반이 많이 느려진 골퍼일수록 드라이버 헤드스피드가 빨랐습니다. 상관은 약 0.48입니다.
 
 팔의 감속은 드라이버 헤드스피드와 뚜렷한 관계가 없었습니다. 키를 보정한 속도에서만 약한 관계가 나왔습니다. 프로와 아마추어를 가르는 신호가 숙련자들 사이의 차이까지 설명하지는 않습니다.
 
@@ -120,7 +139,7 @@ draft: false
 
 ## 훈련은 실제로 어느 고리를 바꿨나
 
-훈련 전후의 분절 속도를 잰 연구가 두 편 있습니다. 그 표에서 속도 이득을 다시 계산하면 어느 고리가 달라졌는지 볼 수 있습니다.
+훈련 전후의 분절 속도를 표로 보고한 연구 두 편을 먼저 봅니다. 그 표에서 속도 이득을 다시 계산하면 어느 고리가 달라졌는지 볼 수 있습니다.
 
 [Bull과 Bridge(2012)](https://www.golfsciencejournal.org/api/v1/articles/4948-the-effect-of-an-8-week-plyometric-exercise-program-on-golf-swing-kinematics.pdf)는 핸디캡 5 미만 남성 16명을 무작위로 나눴습니다. 훈련군은 점프와 4kg 메디신볼 던지기를 8주 동안 주 2회 했습니다.
 
@@ -141,6 +160,10 @@ draft: false
 
 헤드스피드까지 이어졌는지는 분명하지 않습니다. Bull 연구는 클럽을 재지 않았습니다. Parker 연구에서 헤드스피드는 두 집단 모두 1m/s도 늘지 않았고, 저자들도 향상으로 보지 않았습니다.
 
+초보자에게는 무거운 도구를 휘두르는 훈련이 있습니다. [안종성(2025)](https://ijass.sports.re.kr/v.37/1/35/935)은 구력 1년 이하 남성 24명을 둘로 나눠 4주 동안 비교했습니다. 5kg 클럽벨을 더한 집단은 스윙만 한 집단보다 골반, 몸통, 손목의 최고 속도가 더 좋아졌습니다.
+
+같은 저자의 [12주 연구](https://kjss.sports.re.kr/assets/pdf/395/journal-29-1-63.pdf)에서는 골반의 정점 시점도 집단에 따라 다르게 변했습니다. 두 연구 모두 초보자가 대상이고 무작위 배정이 적혀 있지 않아, 숙련 골퍼에게 넓히기는 어렵습니다.
+
 ## 원인별 개선 방법과 근거의 세기
 
 | 원인 | 개입 | 근거의 세기 |
@@ -148,7 +171,7 @@ draft: false
 | 빠르게 내는 회전력 부족 | 메디신볼 던지기, 점프 | 중간: 팔 고리의 변화를 직접 잼 |
 | 전신의 힘 부족 | 저항 훈련 6~12주 | 중간: 헤드스피드 연구 여럿, 고리는 안 잼 |
 | 고관절 범위 부족 | 폼롤러, 동적 스트레칭 | 약함: 즉시 효과만 확인 |
-| 시점과 협응 | 순서 연습, 피드백 | 약함: 풀스윙 연구 부족 |
+| 시점과 협응 | 무거운 클럽벨 휘두르기 | 약함: 초보자 연구 두 편, 무작위 배정 미기재 |
 
 **신체 훈련 전체.** 33개 연구, 798명을 모은 [Johansen 등(2026)](https://repository.mdx.ac.uk/item/368zvz)에서 훈련군은 비교군보다 헤드스피드가 평균 1.05m/s, 캐리가 9.33m 더 늘었습니다. 저자들은 근거의 확실성을 낮음으로 평가했습니다.
 
@@ -164,7 +187,7 @@ draft: false
 
 ## 이 진단의 한계
 
-- **순서 자체가 논쟁 중입니다.** Takagi의 연구에서는 골반부터 어깨까지의 파워가 거의 동시에 정점에 이르렀습니다. 차례로 터져야만 효율적이라고 단정할 수 없습니다.
+- **순서 자체가 논쟁 중입니다.** Madrid와 Lee의 결과는 상관과 관찰이라 원인을 말해 주지 않습니다. Lee 연구는 14명이 세 번씩 친 결과이고, 표에 오기로 보이는 값도 있습니다. Takagi의 연구에서는 골반부터 어깨까지의 파워가 거의 동시에 정점에 이르렀습니다. 차례로 터져야만 효율적이라고 단정할 수 없습니다.
 - **프로의 값은 정답이 아닙니다.** Cheetham의 두 집단은 실력과 헤드스피드가 함께 달라, 무엇 때문에 생긴 차이인지 나눌 수 없습니다. 한 사람당 스윙도 하나였습니다.
 - **관절 일은 직접 잰 값이 아닙니다.** 신체 질량과 관절 중심을 가정한 모델의 계산값입니다. Nesbit 연구는 4명, 한 스윙씩입니다.
 - **장비가 다르면 비교할 수 없습니다.** 회전축을 정하는 방법과 필터에 따라 각속도와 시점이 바뀝니다.
@@ -193,6 +216,7 @@ draft: false
 
 - Cheetham PJ 등(2008). Comparison of Kinematic Sequence Parameters between Amateur and Professional Golfers. Science and Golf V, 30-36.
 - Madrid MV 등(2020). Association between the On-Plane Angular Motions of the Axle-Chain System and Clubhead Speed in Skilled Male Golfers. Applied Sciences 10(17):5728.
+- Lee J, Ehrlich J, Cain C(2026). The effects of different kinematic sequences of the elite golf swing on clubhead speed. Int J Sports Sci Coach. doi:10.1177/17479541261429479
 - Nesbit SM, Serrano M(2005). Work and power analysis of the golf swing. J Sports Sci Med 4:520-533.
 - Nesbit SM, McGinnis R(2009). Kinematic analyses of the golf swing hub path. J Sports Sci Med 8:235-246.
 - Takagi T(2018). Joint motions affecting the energy transfer to the club during the golf swing. ISBS Proceedings 36:972-975.
@@ -202,6 +226,8 @@ draft: false
 - Okamoto A(2017). The contribution of joint torque to the acceleration of the clubhead during the downswing phase in golf. ISBS Proceedings 35:1016-1019.
 - Bull M, Bridge MW(2012). The Effect of an 8-Week Plyometric Exercise Program on Golf Swing Kinematics. Int J Golf Sci 1:42-53.
 - Parker J 등(2017). Effects of nine weeks isokinetic training on power, golf kinematics, and driver performance in pre-elite golfers. BMC Sports Sci Med Rehabil 9:21.
+- An J(2025). The Effect of Reactive Neuromuscular Training on Golf Swing Kinematic Sequence. Int J Appl Sports Sci 37(1):35-45.
+- 안종성(2018). 관성 과부하 원리를 접목한 12주간의 반응 신경계 훈련에 따른 골프 스윙 협응 패턴의 변화. 체육과학연구 29(1):63-75.
 - Langdown BL 등(2022). The influence of an eight-week strength and corrective exercise intervention on the overhead deep squat and golf swing kinematics. J Strength Cond Res.
 - Watson A 등(2026). Ground Reaction Force and Centre of Pressure During the Golf Swing. Sports Medicine 56:1191-1212.
 - Brennan A 등(2024). Associations Between Physical Characteristics and Golf Clubhead Speed. Sports Medicine 54:1553-1577.
