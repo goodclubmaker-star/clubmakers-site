@@ -1,13 +1,14 @@
 ---
 title: "스트레칭·라이딩·패닝"
 koreanTitle: "스트레칭·라이딩·패닝"
-shortDef: "트랜지션 품질의 3단계 분류 (클럽메이커스 자체 용어)."
+shortDef: "트랜지션 품질의 3단계 분류 (Phil Cheetham이 설명한 분류)."
 letter: "ㅅ"
 category: "lie-loft"
 pubDate: 2026-05-10
+updatedDate: 2026-12-30
 ---
 
-> 트랜지션 품질의 3단계 분류 (클럽메이커스 자체 용어).
+> 트랜지션 품질의 3단계 분류 (Phil Cheetham이 설명한 분류).
 
 | 타입 | 특징 | 효율 | 피팅 가능성 |
 |---|---|---|---|
@@ -19,6 +20,8 @@ pubDate: 2026-05-10
 
 
 
+
+세 가지를 상대각속도와 파워로 계산하고 연구를 검토한 글: [스트레칭·라이딩·패닝, 다운스윙의 세 가지 메카닉](/journal/2026-12-30-stretching-riding-fanning-downswing/)
 
 **→ 공작소 작업: [라이 · 로프트](/workshop#lie-loft)**
 
