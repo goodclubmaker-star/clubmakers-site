@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>네이버에 올릴 글 — 골프채공작소</title>
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/studio/serial/manifest.webmanifest"><title>네이버에 올릴 글 — 골프채공작소</title>
 <style>
 :root{--ink:#17211d;--muted:#5d6a64;--line:#dce3df;--green:#0F2922;--nv:#03A64A;--bg:#f5f7f6}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -16,12 +16,16 @@ h1{font-size:22px;margin:8px 0 4px}h2{font-size:16px;margin:0 0 8px}
 button:focus-visible,a:focus-visible{outline:3px solid #B8985C;outline-offset:2px}
 .prev{margin-top:14px;padding:18px 14px;border:1px solid var(--line);border-radius:10px;color:#222;font:15px/1.8 "Nanum Gothic","Apple SD Gothic Neo",sans-serif;max-height:70vh;overflow:auto}
 .prev p{margin:0;min-height:1.8em}.prev img{max-width:100%;height:auto}
+#memo dl{margin:0;font-size:14px}#memo dt{color:var(--muted);margin-top:10px}#memo dt:first-child{margin-top:0}#memo dd{margin:0;white-space:pre-line}#memo .btn{margin-top:14px}
+.modes{display:flex;gap:4px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}.modes a{flex:none;padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;text-decoration:none;font-size:13px;white-space:nowrap}.modes a[aria-current]{background:var(--green);border-color:var(--green);color:#fff}
 #toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:528px;margin:auto;background:#17211d;color:#fff;border-radius:8px;padding:12px 16px;text-align:center}
 </style></head><body><main>
-<section id="list"><a href="/write">← 작업판</a><h1>네이버에 올릴 글</h1><p class="note">홈페이지에 올라간 글입니다. 고르면 네이버 모바일 양식으로 바꿔 드립니다.</p><div id="items"><p class="note">글을 불러오는 중입니다.</p></div><button class="btn" id="more" type="button" hidden>더 보기</button></section>
+<nav class="modes" aria-label="작업 고르기"><a href="/studio/serial/">원고 연재</a><a href="/studio/serial/#posts">작업일지 쓰기</a><a href="/studio/serial/#audit">SEO 점검</a><a href="/studio/naver/" aria-current="page">네이버 올리기</a></nav>
+<section id="list"><h1>네이버에 올릴 글</h1><p class="note">홈페이지에 올라간 글입니다. 고르면 네이버 모바일 양식으로 바꿔 드립니다. 주소는 <b>myclubmakers.com/write</b> 하나만 기억하시면 위 메뉴로 모두 갈 수 있습니다.</p><div id="items"><p class="note">글을 불러오는 중입니다.</p></div><button class="btn" id="more" type="button" hidden>더 보기</button></section>
 <section id="post" hidden><a href="#">← 글 목록</a><h1 id="t"></h1><p class="note"><a id="src" target="_blank" rel="noopener">홈페이지 글 보기</a></p>
-<div class="card"><h2>1. 제목</h2><button class="btn" id="cT" type="button">제목 복사</button></div>
-<div class="card"><h2>2. 본문</h2><p class="note">해시태그와 원문 링크까지 함께 복사됩니다.</p><button class="btn main" id="cB" type="button">모바일 양식으로 복사</button><button class="btn" id="cP" type="button">글자만 복사</button><div class="prev" id="prev"></div></div>
+<div class="card" id="memo" hidden><h2>검색 메모</h2><dl id="mD"></dl><button class="btn" id="mT" type="button"></button></div>
+<div class="card"><h2>1. 제목</h2><p id="nt" style="margin:0 0 10px;font-weight:700"></p><button class="btn" id="cT" type="button">제목 복사</button></div>
+<div class="card"><h2>2. 본문</h2><p class="note">참고 자료, 함께 볼 글, 홈페이지 원문 링크와 해시태그까지 함께 복사됩니다.</p><button class="btn main" id="cB" type="button">모바일 양식으로 복사</button><button class="btn" id="cP" type="button">글자만 복사</button><div class="prev" id="prev"></div></div>
 <div class="card" id="phC"><h2>3. 사진</h2><p class="note">붙여 넣은 글에 사진이 안 보일 때만 쓰세요. 글자만 복사하면 사진 자리가 [사진 1]처럼 표시됩니다.</p><button class="btn" id="ph" type="button"></button></div>
 <div class="card"><h2>4. 네이버에 올리기</h2><a class="btn nv" href="https://blog.naver.com/clubmakers/postwrite" target="_blank" rel="noopener">네이버 글쓰기 열기</a><button class="btn" id="done" type="button"></button></div>
 </section></main><div id="toast" role="status" hidden></div>
@@ -29,24 +33,47 @@ button:focus-visible,a:focus-visible{outline:3px solid #B8985C;outline-offset:2p
 <script src="/studio/naver-format.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s),SITE='https://myclubmakers.com';
-let posts=[],shown=20,cur=null,out=null,files=null;
+let posts=[],memos={},useMemo=true,shown=20,cur=null,out=null,files=null;
 const doneSet=()=>{try{return new Set(JSON.parse(localStorage.getItem('nvDone')||'[]'))}catch(_){return new Set()}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)};
 const kind=p=>p.category==='analysis'?'스윙 리포트':p.category==='series'?'연재':'작업일지';
 function list(){
-  const d=doneSet();$('#items').innerHTML=posts.slice(0,shown).map(p=>`<button class="item" type="button" data-s="${nvEsc(p.slug)}"><b>${nvEsc(p.title)}</b><span>${kind(p)} · ${new Date(p.pubDate).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}${d.has(p.slug)?' · <i class="ok">네이버에 올림</i>':''}</span></button>`).join('')||'<p class="note">올라간 글이 없습니다.</p>';
+  const d=doneSet();$('#items').innerHTML=posts.slice(0,shown).map(p=>`<button class="item" type="button" data-s="${nvEsc(p.slug)}"><b>${nvEsc(p.title)}</b><span>${kind(p)} · ${new Date(p.pubDate).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}${d.has(p.slug)?' · <i class="ok">네이버에 올림</i>':''}${memos[p.slug]?' · 메모: '+nvEsc(memos[p.slug].key):''}</span></button>`).join('')||'<p class="note">올라간 글이 없습니다.</p>';
   $('#more').hidden=posts.length<=shown;
 }
+// 본문에 있는 바깥 자료와 관련 글을 끝에 한 번 더 모은다
+function links(p){
+  const all=[...p.body.matchAll(/(?<!!)\[([^\]]+)\]\(([^)\s]+)\)/g)],seen=new Set(),ref=[],rel=[];
+  for(const [,t,u] of all){
+    if(seen.has(u))continue;seen.add(u);
+    if(/^https?:/.test(u)&&!u.startsWith(SITE))ref.push([t,u]);
+    else if(/^\/(journal|swing-report)\/./.test(u)){const q=posts.find(x=>x.url===u);rel.push([q?q.title:t,SITE+u])}
+  }
+  return{ref:ref.slice(0,p.series==='swing-mechanics'?8:3),rel:rel.slice(0,2)};
+}
 function build(p){
-  let body=p.body;if(p.cover&&!body.includes(p.cover))body=`![${p.title.replace(/[\[\]]/g,'')}](${p.cover})\n\n`+body;
-  const o=nvOpts(),url=SITE+p.url,tags=[...new Set([...p.tags.map(t=>t.replace(/\s+/g,'')),'골프채공작소','양재골프피팅','클럽메이커스'])].slice(0,30).map(t=>'#'+t).join(' ');
-  const lead='측정 수치와 작업 사양은 홈페이지에 정리해 두었습니다.',st=`style="text-align:${o.align}"`,sp='<p><br></p>';
-  const html=naverHtml(body,{},o).html+sp+`<p ${st}>${lead}</p><p ${st}><a href="${nvEsc(url)}">${nvEsc(url)}</a></p>`+sp+`<p ${st}>${nvEsc(tags)}</p>`;
-  return{html,plain:naverPlain(body,o)+`\n\n${lead}\n${url}\n\n${tags}`,imgs:[...body.matchAll(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/g)].map(m=>m[1])};
+  const m=useMemo&&memos[p.slug];
+  let body=p.body;
+  // 메모의 첫 문단으로 바꾼다 (홈페이지와 첫머리가 똑같지 않게)
+  if(m)body=body.trim().replace(/^(?![#!>|])[\s\S]*?(?=\n\s*\n|$)/,()=>m.intro.replace(/~/g,'\\~'));
+  if(p.cover&&!body.includes(p.cover))body=`![${p.title.replace(/[\[\]]/g,'')}](${p.cover})\n\n`+body;
+  const o=nvOpts(),url=SITE+p.url,tags=[...new Set([...(m?m.tags:p.tags.map(t=>t.replace(/\s+/g,''))),'골프채공작소','양재골프피팅','클럽메이커스'])].slice(0,30).map(t=>'#'+t).join(' ');
+  const sci=p.series==='swing-mechanics',{ref,rel}=links(p),groups=[['참고 자료',ref],['함께 보면 좋은 글',rel],['홈페이지 원문',[[sci?'그림과 논문 원문 주소는 홈페이지에 정리해 두었습니다.':'측정 수치와 작업 사양은 홈페이지에 정리해 두었습니다.',url]]]].filter(g=>g[1].length);
+  const close=['골프채공작소 클럽메이커스','서울 서초구 양재동','네이버 톡톡이나 댓글로 문의주세요!'];
+  const st=`style="text-align:${o.align}"`,sp='<p><br></p>';
+  const html=naverHtml(body,{},o).html+groups.map(([h,l])=>sp+`<p ${st}><b>${h}</b></p>`+l.map(([t,u])=>`<p ${st}>${nvEsc(t)}<br><a href="${nvEsc(u)}">${nvEsc(u)}</a></p>`).join(sp)).join('')+sp+`<p ${st}>${close.map(nvEsc).join('<br>')}</p>`+sp+`<p ${st}>${nvEsc(tags)}</p>`;
+  const plain=naverPlain(body,o).replace(/\\~/g,'~')+groups.map(([h,l])=>`\n\n${h}\n`+l.map(([t,u])=>t+'\n'+u).join('\n\n')).join('')+'\n\n'+close.join('\n')+'\n\n'+tags;
+  return{title:m?m.title:p.title,html,plain,tags,groups,imgs:[...body.matchAll(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/g)].map(m=>m[1])};
+}
+function memo(){
+  const m=memos[cur.slug];$('#memo').hidden=!m;$('#nt').textContent=out.title;if(!m)return;
+  const row=(k,v)=>v?`<dt>${k}</dt><dd>${nvEsc(v)}</dd>`:'';
+  $('#mD').innerHTML=row('대표 검색어',m.key)+row('같이 노릴 말 (괄호는 키워드 목록의 검색량)',m.sub.join(', '))+row('네이버 제목',m.title)+row('첫 문단',m.intro)+out.groups.map(([h,l])=>row(h,l.map(([t,u])=>t+'\n'+u).join('\n'))).join('')+row('해시태그',out.tags);
+  $('#mT').textContent=useMemo?'메모 빼고 홈페이지 글 그대로 쓰기':'메모 적용하기';
 }
 async function open(p){
-  cur=p;out=build(p);files=null;$('#list').hidden=true;$('#post').hidden=false;scrollTo(0,0);
-  $('#t').textContent=p.title;$('#src').href=p.url;$('#prev').innerHTML=out.html;mark();
+  cur=p;useMemo=true;out=build(p);files=null;$('#list').hidden=true;$('#post').hidden=false;scrollTo(0,0);
+  $('#t').textContent=p.title;$('#src').href=p.url;$('#prev').innerHTML=out.html;memo();mark();
   $('#phC').hidden=!out.imgs.length;const b=$('#ph');b.textContent=`사진 ${out.imgs.length}장 저장`;
   // 저장 창은 누른 즉시 열어야 하므로 사진을 미리 받아 둔다
   try{const got=await Promise.all(out.imgs.map(async(u,i)=>{const r=await fetch(u);if(!r.ok)throw 0;const f=await r.blob();return new File([f],`${String(i+1).padStart(2,'0')}.${u.split('.').pop()}`,{type:f.type})}));if(cur===p)files=got}catch(_){}
@@ -56,7 +83,8 @@ function route(){const s=decodeURIComponent(location.hash.slice(1)),p=s&&posts.f
 async function copyText(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(_){toast('복사하지 못했습니다. 본문을 길게 눌러 복사해 주세요')}}
 $('#items').onclick=e=>{const b=e.target.closest('[data-s]');if(b)location.hash=b.dataset.s};
 $('#more').onclick=()=>{shown+=20;list()};
-$('#cT').onclick=()=>copyText(cur.title,'제목을 복사했습니다');
+$('#mT').onclick=()=>{useMemo=!useMemo;out=build(cur);$('#prev').innerHTML=out.html;memo()};
+$('#cT').onclick=()=>copyText(out.title,'제목을 복사했습니다');
 $('#cP').onclick=()=>copyText(out.plain,'글자만 복사했습니다');
 $('#cB').onclick=async()=>{
   try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([out.html],{type:'text/html'}),'text/plain':new Blob([out.plain],{type:'text/plain'})})]);return toast('복사했습니다. 네이버 본문에 붙여 넣으세요')}catch(_){}
@@ -70,5 +98,5 @@ $('#ph').onclick=async()=>{
 };
 $('#done').onclick=()=>{const d=doneSet();d.has(cur.slug)?d.delete(cur.slug):d.add(cur.slug);try{localStorage.setItem('nvDone',JSON.stringify([...d]))}catch(_){}mark()};
 addEventListener('hashchange',route);
-fetch('/studio/journal-audit.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{posts=d.posts||[];route()}).catch(()=>{$('#items').innerHTML='<p class="note">글을 불러오지 못했습니다. 새로고침해 주세요.</p>'});
+Promise.all([fetch('/studio/journal-audit.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()),fetch('/studio/naver/memo.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,m])=>{posts=d.posts||[];memos=m;route()}).catch(()=>{$('#items').innerHTML='<p class="note">글을 불러오지 못했습니다. 새로고침해 주세요.</p>'});
 </script></body></html>
