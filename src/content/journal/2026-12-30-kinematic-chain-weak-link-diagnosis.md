@@ -4,8 +4,8 @@ description: "프로와 아마추어의 분절별 각속도 이득과 감속을 
 pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
-seriesNo: 1
-seriesPart: "PART 1. 역학의 기초"
+seriesNo: 19
+seriesPart: "PART 5. 이상 패턴과 원인 분석"
 tags: ["키네마틱 시퀀스", "키네마틱 체인", "골프 바이오메카닉스", "각속도", "관절 토크", "에너지 전달", "헤드스피드"]
 cover: "/images/journal/2026-12-30-kinematic-chain-weak-link-diagnosis/01-deficit.jpg"
 naverMobile: true
@@ -150,6 +150,8 @@ draft: false
 | 고관절 범위 부족 | 폼롤러, 동적 스트레칭 | 약함: 즉시 효과만 확인 |
 | 시점과 협응 | 순서 연습, 피드백 | 약함: 풀스윙 연구 부족 |
 
+**신체 훈련 전체.** 33개 연구, 798명을 모은 [Johansen 등(2026)](https://repository.mdx.ac.uk/item/368zvz)에서 훈련군은 비교군보다 헤드스피드가 평균 1.05m/s, 캐리가 9.33m 더 늘었습니다. 저자들은 근거의 확실성을 낮음으로 평가했습니다.
+
 **저항 훈련.** [Brazier 등의 문헌고찰](https://repository.essex.ac.uk/43284/1/brazier-et-al-2025-the-effect-of-physical-training-on-hitting-performance-in-sport-a-systematic-review.pdf)에 실린 골프 연구에서 훈련군의 헤드스피드는 대부분 1.5\~5% 늘었습니다. 줄어든 연구와 15% 늘었다는 연구도 하나씩 있습니다. 한 연구의 인원은 10\~39명입니다.
 
 **힘과 유연성.** 20편을 종합한 [Brennan 등(2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11239735)에서 헤드스피드와 가장 관련이 큰 것은 점프 충격량이었습니다. 유연성은 유의한 관련이 없었습니다.
@@ -203,6 +205,7 @@ draft: false
 - Langdown BL 등(2022). The influence of an eight-week strength and corrective exercise intervention on the overhead deep squat and golf swing kinematics. J Strength Cond Res.
 - Watson A 등(2026). Ground Reaction Force and Centre of Pressure During the Golf Swing. Sports Medicine 56:1191-1212.
 - Brennan A 등(2024). Associations Between Physical Characteristics and Golf Clubhead Speed. Sports Medicine 54:1553-1577.
+- Johansen M 등(2026). Effects of physical training interventions on golf shot performance. Sports Medicine. doi:10.1007/s40279-026-02531-3. 초록만 확인했습니다.
 - Brazier TA 등(2026). The effect of physical training on hitting performance in sport. Int J Sports Sci Coach 21(2):1246-1257.
 - Hamada Y 등(2023). Immediate Effects of Foam Roller and Stretching to the Lead Hip on Golfers Swing. Healthcare 11(14):2001.
 - Barzyk P, Gruber M(2024). Motor learning in golf. Front Sports Act Living 6:1324615.

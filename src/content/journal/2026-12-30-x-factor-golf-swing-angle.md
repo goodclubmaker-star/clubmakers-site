@@ -4,8 +4,8 @@ description: "엑스팩터(X-Factor)는 백스윙에서 상체와 골반이 벌�
 pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
-seriesNo: 6
-seriesPart: "PART 2. 연결고리별 진단"
+seriesNo: 13
+seriesPart: "PART 3. 스트레칭·라이딩·패닝"
 tags: ["엑스팩터", "X-Factor", "골프 스윙 역학", "골반 회전", "상체 회전", "비거리", "K-VEST"]
 cover: "/images/journal/2026-12-30-x-factor-golf-swing-angle/01-method.jpg"
 naverMobile: true
@@ -54,6 +54,8 @@ draft: false
 [Gryc 연구](https://pmc.ncbi.nlm.nih.gov/articles/PMC10057497/)는 인원이 적어 모든 골퍼의 법칙으로 볼 수 없습니다. 많이 꼬기만 하면 빨라진다는 생각을 조심하게 하는 결과입니다.
 
 [Joyce(2017)](https://core.ac.uk/download/pdf/127620109.pdf)와 Madrid 연구의 결론이 다른 이유는 재는 부위에 있을 수 있습니다. Joyce는 몸통을 위아래로 나눠 골반과 하부 몸통 사이를 봤습니다.
+
+골퍼끼리가 아니라 한 사람 안에서 비교한 연구도 있습니다. [Lamb과 Pataky(2018)](https://ourarchive.otago.ac.nz/esploro/outputs/journalArticle/The-role-of-pelvis-thorax-coupling-in/9926479920601891)는 16명에게 세기를 바꿔 60구씩 치게 했습니다. 엑스팩터는 그대로였고 스트레치가 달라졌습니다.
 
 ## 엑스팩터는 훈련으로 바뀌나
 
@@ -111,6 +113,7 @@ draft: false
 - Sorbie 등(2018), Analysis of the X-Factor and X-Factor stretch during the completion of a golf practice session in low-handicap golfers
 - Cheetham 등(2001), The importance of stretching the X-Factor in the downswing of golf
 - Madrid 등(2020), Association between the On-Plane Angular Motions of the Axle-Chain System and Clubhead Speed in Skilled Male Golfers, Applied Sciences 10(17):5728
+- Lamb PF, Pataky TC(2018), The role of pelvis-thorax coupling in controlling within-golf club swing speed, J Sports Sci. 초록만 확인했습니다
 - Joyce C(2017), The most important "factor" in producing clubhead speed in golf, Human Movement Science 55:138-144
 - Bull M, Bridge MW(2012), The Effect of an 8-Week Plyometric Exercise Program on Golf Swing Kinematics, Int J Golf Sci 1:42-53
 - Parker J 등(2017), Effects of nine weeks isokinetic training, BMC Sports Sci Med Rehabil 9:21, CC BY 4.0

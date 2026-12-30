@@ -4,8 +4,8 @@ description: "키네마틱 시퀀스는 골반, 상체, 팔, 클럽이 차례로
 pubDate: 2026-12-30T00:00:00+09:00
 category: series
 series: swing-mechanics
-seriesNo: 2
-seriesPart: "PART 1. 역학의 기초"
+seriesNo: 5
+seriesPart: "PART 2. 키네마틱 시퀀스의 해석"
 tags: ["키네마틱 시퀀스", "키네마틱 체인", "Kinematic Sequence", "골프 스윙 역학", "다운스윙 순서", "헤드스피드", "K-VEST"]
 cover: "/images/journal/2026-12-30-kinematic-sequence-golf-swing-order/01-peak-speed.jpg"
 naverMobile: true
@@ -53,6 +53,7 @@ draft: false
 |---|---|---|---|
 | Tinmark, 2007 | 47명 | 각속도의 크기 | 골반 → 상체 → 손 순서 |
 | Cheetham 등, 2008 | 38명 | 축을 정한 각속도 | 프로 평균은 순차적, 상체와 팔은 0.003초 차이 |
+| Han 등, 2019 | 74명 | 분리 방식 다섯 유형 | 전환은 비슷, 다운스윙 순서는 유형마다 다름 |
 | Kenny 등, 2008 | 1명, 모델 | 운동에너지 | 크기는 순차적, 시점은 아님 |
 | Takagi, 2018 | 16명 | 클럽으로 가는 파워 | 골반부터 어깨까지 거의 동시 |
 
@@ -91,6 +92,7 @@ draft: false
 - Bourgain 등(2022), Golf Swing Biomechanics: A Systematic Review and Methodological Recommendations for Kinematics, Sports 10(6):91, CC BY 4.0
 - Tinmark F(2007), Analysis of elite golfers' kinematic sequence in full and partial shots, 스웨덴 GIH 석사 논문
 - Cheetham 등(2008), Comparison of Kinematic Sequence Parameters between Amateur and Professional Golfers, Science and Golf V
+- Han 등(2019), Effects of pelvis-shoulders torsional separation style on kinematic sequence in golf driving, Sports Biomechanics 18(6). 초록만 확인했습니다
 - Kenny 등(2008), Segmental sequencing of kinetic energy in a computer-simulated golf swing, Sports Engineering 11(1):37-45. 초록만 확인했습니다
 - Takagi(2018), Joint motions affecting the energy transfer to the club during the golf swing, ISBS Proceedings 36
 
