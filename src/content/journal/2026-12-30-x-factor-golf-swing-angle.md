@@ -45,12 +45,21 @@ draft: false
 |---|---|---|
 | Cheetham 등, 2001 | 숙련 10명, 비숙련 9명 | 탑의 엑스팩터는 두 집단이 비슷함 |
 | Sorbie 등, 2018 | 핸디캡 3.3 안팎 남성 15명 | 100구 연습 뒤 엑스팩터와 헤드스피드가 함께 조금 늘어남 |
-| Madrid 등, 2020 | 숙련 남성 66명 | 스트레치는 관계가 뚜렷하지 않음, 임팩트의 분리 각도는 클수록 빠름 |
+| Madrid 등, 2020 | 숙련 남성 66명 | 스트레치는 일관된 관계 없음, 임팩트의 분리 각도는 약한 관계(0.25~0.39) |
+| Joyce, 2017 | 숙련 남성 15명 | 5번 아이언에서 하부 몸통 스트레치와 0.78, 드라이버는 유의한 모형 없음 |
 | Gryc 등, 2023 | 국가대표급 주니어 14명 | 남자 6명은 클수록 오히려 느림, 여자 8명은 관계없음 |
 
 [Sorbie 연구](https://rke.abertay.ac.uk/ws/portalfiles/portal/15800274/Sorbie_AnalysisOfTheX_FactorAndX_FactorStretch_Author_2018.pdf)에서 늘어난 각도는 52.8°에서 54.1°로 1.3°였습니다. 연습하지 않은 비교 집단이 없어 원인을 단정할 수 없습니다.
 
 [Gryc 연구](https://pmc.ncbi.nlm.nih.gov/articles/PMC10057497/)는 인원이 적어 모든 골퍼의 법칙으로 볼 수 없습니다. 많이 꼬기만 하면 빨라진다는 생각을 조심하게 하는 결과입니다.
+
+[Joyce(2017)](https://core.ac.uk/download/pdf/127620109.pdf)와 Madrid 연구의 결론이 다른 이유는 재는 부위에 있을 수 있습니다. Joyce는 몸통을 위아래로 나눠 골반과 하부 몸통 사이를 봤습니다.
+
+## 엑스팩터는 훈련으로 바뀌나
+
+바뀔 수 있습니다. 핸디캡 5 미만 남성 8명이 8주 동안 점프와 메디신볼 훈련을 한 뒤 최대 엑스팩터가 61°에서 68°로 늘었습니다([Bull과 Bridge, 2012](https://www.golfsciencejournal.org/api/v1/articles/4948-the-effect-of-an-8-week-plyometric-exercise-program-on-golf-swing-kinematics.pdf)). 비교군은 57°에서 56°였습니다.
+
+그런데 엑스팩터가 늘지 않아도 팔은 빨라질 수 있습니다. [Parker 등(2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5725976/)의 회전 훈련 집단은 엑스팩터가 51°에서 49°로 오히려 조금 줄었지만 팔의 속도는 늘었습니다. 엑스팩터를 키우는 것이 목적이 될 수 없는 이유입니다.
 
 ## 탑보다 다운스윙 첫 순간
 
@@ -102,6 +111,9 @@ draft: false
 - Sorbie 등(2018), Analysis of the X-Factor and X-Factor stretch during the completion of a golf practice session in low-handicap golfers
 - Cheetham 등(2001), The importance of stretching the X-Factor in the downswing of golf
 - Madrid 등(2020), Association between the On-Plane Angular Motions of the Axle-Chain System and Clubhead Speed in Skilled Male Golfers, Applied Sciences 10(17):5728
+- Joyce C(2017), The most important "factor" in producing clubhead speed in golf, Human Movement Science 55:138-144
+- Bull M, Bridge MW(2012), The Effect of an 8-Week Plyometric Exercise Program on Golf Swing Kinematics, Int J Golf Sci 1:42-53
+- Parker J 등(2017), Effects of nine weeks isokinetic training, BMC Sports Sci Med Rehabil 9:21, CC BY 4.0
 - Kim 등(2023), Validation of Inertial Measurement Units for Analyzing Golf Swing Rotational Biomechanics, Sensors 23(20):8433, CC BY 4.0
 - Lamb PF, Glazier PS(2017), The sequence of body segment interactions in the golf swing, Routledge International Handbook of Golf Science
 

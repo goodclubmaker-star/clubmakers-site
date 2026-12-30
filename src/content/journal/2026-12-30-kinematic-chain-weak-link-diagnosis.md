@@ -42,13 +42,19 @@ draft: false
 
 반면 최고 속도에 이르는 평균 시각은 두 집단이 통계로 다르지 않았습니다. 봉우리의 순서만 봐서는 두 집단을 가르기 어렵다는 뜻입니다.
 
-## 왜 감속이 중요한가
+## 감속은 원인인가 결과인가
 
-앞 분절이 느려지는 것은 힘이 빠지는 현상이 아닙니다. 뒤 분절을 끌어 가속하면 앞 분절은 반대 방향의 토크를 받습니다. 감속은 그 상호작용이 남긴 흔적일 수 있습니다.
+앞 분절이 느려지는 이유를 두고 두 가지 설명이 있습니다. 몸이 일부러 멈춘다는 설명과, 뒤 분절이 앞 분절을 뒤로 밀어 느려진다는 설명입니다.
 
-숙련 골퍼 66명을 잰 [Madrid 등(2020)](https://www.mdpi.com/2076-3417/10/17/5728)에서도 골반과 팔의 속도 감소가 큰 골퍼가 헤드스피드가 빨랐습니다. 같은 연구에서 엑스팩터 스트레치와 손목 코킹 범위는 헤드스피드와 뚜렷한 관계가 없었습니다.
+던지기와 차기를 분석한 [Putnam(1993)](https://www.sciencedirect.com/science/article/abs/pii/002192909390084R)은 뒤쪽을 꼽았습니다. 앞 분절의 감속은 대부분 뒤 분절의 움직임이 앞 분절에 미친 영향이라는 것입니다.
 
-다만 감속이 원인인지 결과인지는 각속도만으로 알 수 없습니다. 근육이 일부러 멈춘 것과 뒤 분절에 끌려 느려진 것이 그래프에서는 같은 모양입니다.
+투수 16명을 분석한 [Naito(2021)](https://doi.org/10.1242/jeb.227207)는 근육의 역할을 더했습니다. 어깨 관절의 근육 토크가 통로가 되어 몸통의 에너지를 팔로 넘기고, 그 과정에서 몸통이 느려집니다. 몸통의 감속은 어깨가 제대로 일한 흔적인 셈입니다.
+
+골프에서도 골반의 감속은 헤드스피드와 관련이 있었습니다. 숙련 골퍼 66명을 잰 [Madrid 등(2020)](https://www.mdpi.com/2076-3417/10/17/5728)에서 골반이 많이 느려진 골퍼일수록 드라이버 헤드스피드가 빨랐습니다. 상관은 약 0.48입니다.
+
+팔의 감속은 드라이버 헤드스피드와 뚜렷한 관계가 없었습니다. 키를 보정한 속도에서만 약한 관계가 나왔습니다. 프로와 아마추어를 가르는 신호가 숙련자들 사이의 차이까지 설명하지는 않습니다.
+
+그래서 감속은 진단의 단서로 쓰되 연습의 목표로 삼지 않습니다. 골반을 억지로 멈추는 것은 결과를 흉내 내는 일일 수 있습니다.
 
 ## 각속도 뒤에 있는 힘을 본다
 
@@ -99,7 +105,8 @@ draft: false
 - **신호**: 팔 속도는 높은데 클럽의 이득이 작고 팔의 감속이 약합니다.
 - **원인 후보**: 손목 각도가 일찍 풀려 이미 이득을 써 버렸거나, 손이 지나는 길의 반지름이 줄지 않습니다.
 - **확인**: 손목 각도와 손의 경로를 함께 봅니다. [Nesbit과 McGinnis(2009)](https://www.jssm.org/volume08/iss2/cap/jssm-08-235.pdf)는 네 골퍼 모두 손의 경로가 원이 아니고 반지름이 계속 바뀐다고 보고했습니다.
-- **근거**: 2차원 모의실험에서 손목 토크를 늦게 더하면 헤드스피드가 약 9% 늘었습니다([Sprigings와 Neal, 2000](https://www.researchgate.net/publication/286849524_An_Insight_into_the_Importance_of_Wrist_Torque_in_Driving_the_Golfball_A_Simulation_Study)). 이른 때가 아니라 다운스윙 후반이라는 조건이 붙습니다.
+- **근거 1**: 프로 3명의 [사례 연구](https://commons.nmu.edu/cgi/viewcontent.cgi?article=1254&context=isbs)에서 클럽이 받은 일 213J 가운데 손목 토크의 몫은 약 15%였습니다. 나머지는 손이 클럽을 당기는 힘에서 왔습니다.
+- **근거 2**: 2차원 모의실험에서 손목 토크를 늦게 더하면 헤드스피드가 약 9% 늘었습니다([Sprigings와 Neal, 2000](https://www.researchgate.net/publication/286849524_An_Insight_into_the_Importance_of_Wrist_Torque_in_Driving_the_Golfball_A_Simulation_Study)). 이른 때가 아니라 다운스윙 후반이라는 조건이 붙습니다.
 
 ## 어느 고리부터 고치나
 
@@ -111,22 +118,47 @@ draft: false
 4. 힘의 부족, 범위의 부족, 시점의 문제로 원인을 나눕니다.
 5. 원인 하나에 개입 하나를 정하고 같은 조건으로 다시 잽니다.
 
-## 개선 방법과 근거의 세기
+## 훈련은 실제로 어느 고리를 바꿨나
 
-| 원인 | 개입 | 지금까지의 근거 |
+훈련 전후의 분절 속도를 잰 연구가 두 편 있습니다. 그 표에서 속도 이득을 다시 계산하면 어느 고리가 달라졌는지 볼 수 있습니다.
+
+[Bull과 Bridge(2012)](https://www.golfsciencejournal.org/api/v1/articles/4948-the-effect-of-an-8-week-plyometric-exercise-program-on-golf-swing-kinematics.pdf)는 핸디캡 5 미만 남성 16명을 무작위로 나눴습니다. 훈련군은 점프와 4kg 메디신볼 던지기를 8주 동안 주 2회 했습니다.
+
+| 고리(°/s) | 훈련군 전 → 후 | 비교군 전 → 후 |
 |---|---|---|
-| 힘 부족 | 전신 저항 훈련 6~12주 | 여러 대조 연구, 규모 작음 |
-| 빠르게 내는 힘 부족 | 점프, 메디신볼 던지기 | 헤드스피드와 관련 큼, 훈련 연구는 적음 |
-| 고관절 범위 부족 | 폼롤러와 동적 스트레칭 | 즉시 효과만 확인 |
-| 시점과 협응 | 순서 연습, 피드백 | 풀스윙 근거 부족 |
+| 골반 최고 속도 | 490 → 513 | 443 → 457 |
+| 골반 → 흉곽 이득 | 255 → 257 | 275 → 277 |
+| 흉곽 → 팔 이득 | 123 → 160 | 187 → 174 |
+| 팔 → 손 이득 | 615 → 632 | 533 → 496 |
 
-**힘.** [Brazier 등의 문헌고찰](https://repository.essex.ac.uk/43284/1/brazier-et-al-2025-the-effect-of-physical-training-on-hitting-performance-in-sport-a-systematic-review.pdf)에 실린 골프 연구에서 훈련군의 헤드스피드 변화는 대부분 1.5\~5% 증가였습니다. 줄어든 연구와 15% 늘었다는 연구도 하나씩 있습니다. 한 연구의 인원은 10\~39명입니다.
+가장 많이 달라진 곳은 흉곽에서 팔로 가는 고리입니다. 훈련군은 이득이 30% 늘었고 비교군은 줄었습니다. 팔과 손의 최고 속도 증가는 통계로도 의미가 있었습니다.
 
-**빠른 힘.** 20편을 종합한 [Brennan 등(2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11239735)에서 점프 충격량은 헤드스피드와 가장 관련이 컸습니다. 유연성은 유의한 관련이 없었습니다.
+[Parker 등(2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5725976/)의 9주 연구도 같은 방향입니다. 숙련 골퍼 20명 가운데 서서 몸을 돌리는 등속성 훈련을 더한 집단은 흉곽 → 팔 이득이 319에서 358로 늘었습니다. 평소 훈련을 이어 간 집단은 304에서 322였습니다.
+
+![두 훈련 연구에서 흉곽에서 팔로 가는 속도 이득의 훈련 전후 비교](/images/journal/2026-12-30-kinematic-chain-weak-link-diagnosis/03-training-gain.jpg)
+
+두 연구 모두 골반 → 흉곽 이득은 거의 그대로였습니다. 회전 파워 훈련이 모든 고리를 고르게 키우지는 않는다는 뜻으로 읽을 수 있습니다.
+
+헤드스피드까지 이어졌는지는 분명하지 않습니다. Bull 연구는 클럽을 재지 않았습니다. Parker 연구에서 헤드스피드는 두 집단 모두 1m/s도 늘지 않았고, 저자들도 향상으로 보지 않았습니다.
+
+## 원인별 개선 방법과 근거의 세기
+
+| 원인 | 개입 | 근거의 세기 |
+|---|---|---|
+| 빠르게 내는 회전력 부족 | 메디신볼 던지기, 점프 | 중간: 팔 고리의 변화를 직접 잼 |
+| 전신의 힘 부족 | 저항 훈련 6~12주 | 중간: 헤드스피드 연구 여럿, 고리는 안 잼 |
+| 고관절 범위 부족 | 폼롤러, 동적 스트레칭 | 약함: 즉시 효과만 확인 |
+| 시점과 협응 | 순서 연습, 피드백 | 약함: 풀스윙 연구 부족 |
+
+**저항 훈련.** [Brazier 등의 문헌고찰](https://repository.essex.ac.uk/43284/1/brazier-et-al-2025-the-effect-of-physical-training-on-hitting-performance-in-sport-a-systematic-review.pdf)에 실린 골프 연구에서 훈련군의 헤드스피드는 대부분 1.5\~5% 늘었습니다. 줄어든 연구와 15% 늘었다는 연구도 하나씩 있습니다. 한 연구의 인원은 10\~39명입니다.
+
+**힘과 유연성.** 20편을 종합한 [Brennan 등(2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11239735)에서 헤드스피드와 가장 관련이 큰 것은 점프 충격량이었습니다. 유연성은 유의한 관련이 없었습니다.
 
 **고관절.** 성인 남성 22명의 [교차 시험](https://pmc.ncbi.nlm.nih.gov/articles/PMC10379059)에서 폼롤러와 스트레칭 뒤 스윙 중 앞쪽 고관절의 안쪽 회전이 1.2° 늘었습니다. 헤드스피드는 재지 않았습니다.
 
-**협응.** 골프 운동학습 연구 52편을 모은 [문헌고찰](https://pmc.ncbi.nlm.nih.gov/articles/PMC10899359/)은 대부분 초보자의 단순한 퍼팅을 다뤘습니다. 특정 드릴이 특정 고리의 이득을 키운다는 직접 근거는 아직 찾지 못했습니다.
+**효과가 없던 연구도 있습니다.** [Langdown 등(2022)](https://oro.open.ac.uk/82552/1/OHS%20and%20golf%20swing%20kinematics%20-%20Author%20details%20-%20Final%20accepted%20ORO.pdf)은 37명 가운데 21명에게 교정 운동과 근력 운동을 8주 동안 시켰습니다. 맨몸 스쿼트 자세는 좋아졌지만 스윙 자세와 헤드스피드는 달라지지 않았습니다.
+
+몸의 검사 결과가 좋아지는 것과 스윙이 바뀌는 것은 다른 일입니다. 약한 고리에 맞는 훈련인지, 스윙으로 옮겨졌는지를 따로 재야 합니다.
 
 ## 이 진단의 한계
 
@@ -134,7 +166,8 @@ draft: false
 - **프로의 값은 정답이 아닙니다.** Cheetham의 두 집단은 실력과 헤드스피드가 함께 달라, 무엇 때문에 생긴 차이인지 나눌 수 없습니다. 한 사람당 스윙도 하나였습니다.
 - **관절 일은 직접 잰 값이 아닙니다.** 신체 질량과 관절 중심을 가정한 모델의 계산값입니다. Nesbit 연구는 4명, 한 스윙씩입니다.
 - **장비가 다르면 비교할 수 없습니다.** 회전축을 정하는 방법과 필터에 따라 각속도와 시점이 바뀝니다.
-- **관련과 원인은 다릅니다.** 감속이 큰 골퍼가 빨랐다고 해서 일부러 골반을 멈추면 빨라진다는 뜻은 아닙니다.
+- **훈련 연구의 이득은 다시 계산한 값입니다.** 집단 평균의 차이로 구했고, 이득 자체의 통계 검정은 원문에 없습니다. 두 연구의 집단은 각각 8명과 10명이고, Parker 연구는 참가자가 집단을 골랐습니다.
+- **고리에 맞춰 처방한 연구는 없습니다.** 약한 고리를 먼저 진단하고 그에 맞는 훈련을 나눠 준 연구는 찾지 못했습니다. 이 글의 순서는 검증이 필요한 가설입니다.
 
 ## 자주 묻는 질문
 
@@ -144,7 +177,11 @@ draft: false
 
 ### 골반이 멈춰야 헤드스피드가 나오나요
 
-임팩트 전에 골반이 느려지는 모습은 프로에게서 뚜렷합니다. 하지만 힘을 넘긴 결과일 수 있어, 일부러 멈추는 연습의 근거로 쓰기는 어렵습니다.
+골반이 많이 느려진 숙련 골퍼일수록 헤드스피드가 빨랐습니다. 하지만 뒤 분절로 힘을 넘긴 결과일 수 있어, 일부러 멈추는 연습의 근거로 쓰기는 어렵습니다.
+
+### 어떤 훈련이 팔로 가는 힘을 키우나요
+
+8주 동안 점프와 메디신볼 던지기를 한 골퍼들은 흉곽에서 팔로 가는 속도 이득이 30% 늘었습니다. 다만 8명의 결과이고 헤드스피드는 재지 않았습니다.
 
 ### 손목 힘을 키우면 비거리가 늘어나나요
 
@@ -158,10 +195,16 @@ draft: false
 - Nesbit SM, McGinnis R(2009). Kinematic analyses of the golf swing hub path. J Sports Sci Med 8:235-246.
 - Takagi T(2018). Joint motions affecting the energy transfer to the club during the golf swing. ISBS Proceedings 36:972-975.
 - Sprigings EJ, Neal RJ(2000). An Insight into the Importance of Wrist Torque in Driving the Golfball. J Appl Biomech 16(4):356-366. 초록만 확인했습니다.
+- Putnam CA(1993). Sequential motions of body segments in striking and throwing skills. J Biomech 26(Suppl 1):125-135. 초록만 확인했습니다.
+- Naito K(2021). Time-varying motor control strategy for proximal-to-distal sequential energy distribution. J Exp Biol 224(20):jeb227207.
+- Okamoto A(2017). The contribution of joint torque to the acceleration of the clubhead during the downswing phase in golf. ISBS Proceedings 35:1016-1019.
+- Bull M, Bridge MW(2012). The Effect of an 8-Week Plyometric Exercise Program on Golf Swing Kinematics. Int J Golf Sci 1:42-53.
+- Parker J 등(2017). Effects of nine weeks isokinetic training on power, golf kinematics, and driver performance in pre-elite golfers. BMC Sports Sci Med Rehabil 9:21.
+- Langdown BL 등(2022). The influence of an eight-week strength and corrective exercise intervention on the overhead deep squat and golf swing kinematics. J Strength Cond Res.
 - Watson A 등(2026). Ground Reaction Force and Centre of Pressure During the Golf Swing. Sports Medicine 56:1191-1212.
 - Brennan A 등(2024). Associations Between Physical Characteristics and Golf Clubhead Speed. Sports Medicine 54:1553-1577.
 - Brazier TA 등(2026). The effect of physical training on hitting performance in sport. Int J Sports Sci Coach 21(2):1246-1257.
 - Hamada Y 등(2023). Immediate Effects of Foam Roller and Stretching to the Lead Hip on Golfers Swing. Healthcare 11(14):2001.
 - Barzyk P, Gruber M(2024). Motor learning in golf. Front Sports Act Living 6:1324615.
 
-차이 비율과 그래프는 논문의 수치로 새로 계산하고 그렸습니다.
+차이 비율, 훈련 연구의 속도 이득, 그래프는 논문의 수치로 새로 계산하고 그렸습니다.
