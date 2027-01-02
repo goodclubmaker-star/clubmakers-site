@@ -36,7 +36,7 @@ const mech = g('category') === 'series' && g('series') === 'swing-mechanics';
 const prac = g('category') === 'series' && g('series') === 'kinematic-practice';
 const name = path.basename(file, '.md'), title = g('title'), desc = g('description');
 no(/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(name), '파일 이름은 날짜-영문소문자');
-no(mech || prac || ['log', 'review', 'analysis'].includes(g('category')), '분류는 log, review, analysis 중 하나');
+no(mech || prac || ['log', 'review', 'analysis', 'column', 'trends'].includes(g('category')), '분류는 log, review, analysis, column, trends 중 하나');
 no(title.length >= 10 && title.length <= 45, `제목 ${title.length}자 (10~45)`);
 no(!/^(골프채\s*공작소|클럽메이커스)/.test(title), '제목이 상호로 시작');
 no(desc.length >= 40 && desc.length <= 120, `요약 ${desc.length}자 (40~120)`);

@@ -1,0 +1,94 @@
+{
+ "slug": "2027-01-02-iron-lie-angle-one-degree",
+ "figures": [
+  {
+   "file": "01-upright-flat.jpg",
+   "type": "svg",
+   "title": "라이각이 어긋나면 출발 방향이 바뀐다",
+   "sub": "공 뒤에서 본 오른손 골퍼, 임팩트 순간",
+   "foot": "기울기는 알아보기 쉽게 크게 그렸습니다",
+   "kind": "설명용",
+   "body": "<g transform=\"rotate(-9 145 500)\"><path d=\"M135 466Q132 500 150 500L300 500Q328 500 324 455L312 388Q304 368 282 378L158 438Z\" fill=\"#D9D8CE\" stroke=\"#0F0F0E\" stroke-width=\"3\"/><line x1=\"180\" x2=\"292\" y1=\"484\" y2=\"484\" stroke=\"#8A8A82\" stroke-width=\"2\"/><line x1=\"186\" x2=\"292\" y1=\"468\" y2=\"468\" stroke=\"#8A8A82\" stroke-width=\"2\"/><line x1=\"192\" x2=\"292\" y1=\"452\" y2=\"452\" stroke=\"#8A8A82\" stroke-width=\"2\"/><line x1=\"198\" x2=\"292\" y1=\"436\" y2=\"436\" stroke=\"#8A8A82\" stroke-width=\"2\"/></g><path d=\"M138.5 452.4L58.5 284.4\" stroke=\"#0F0F0E\" stroke-width=\"11\" stroke-linecap=\"round\"/><line x1=\"50\" x2=\"370\" y1=\"504\" y2=\"504\" stroke=\"#0F7F5A\" stroke-width=\"5\"/><text x=\"220\" y=\"226\" text-anchor=\"middle\" font-size=\"34\" font-weight=\"700\">업라이트</text><text x=\"220\" y=\"556\" text-anchor=\"middle\" font-size=\"25\">힐이 먼저 닿음</text><path d=\"M220 690L125 605\" stroke=\"#B07A1E\" stroke-width=\"8\" fill=\"none\" marker-end=\"url(#a)\"/><circle cx=\"220\" cy=\"700\" r=\"13\" fill=\"#fff\" stroke=\"#0F0F0E\" stroke-width=\"3\"/><text x=\"220\" y=\"745\" text-anchor=\"middle\" font-size=\"25\" font-weight=\"700\">왼쪽으로 출발</text><g transform=\"rotate(0 600 500)\"><path d=\"M515 466Q512 500 530 500L680 500Q708 500 704 455L692 388Q684 368 662 378L538 438Z\" fill=\"#D9D8CE\" stroke=\"#0F0F0E\" stroke-width=\"3\"/><line x1=\"560\" x2=\"672\" y1=\"484\" y2=\"484\" stroke=\"#8A8A82\" stroke-width=\"2\"/><line x1=\"566\" x2=\"672\" y1=\"468\" y2=\"468\" stroke=\"#8A8A82\" stroke-width=\"2\"/><line x1=\"572\" x2=\"672\" y1=\"452\" y2=\"452\" stroke=\"#8A8A82\" stroke-width=\"2\"/><line x1=\"578\" x2=\"672\" y1=\"436\" y2=\"436\" stroke=\"#8A8A82\" stroke-width=\"2\"/></g><path d=\"M526.0 452.0L446.0 284.0\" stroke=\"#0F0F0E\" stroke-width=\"11\" stroke-linecap=\"round\"/><line x1=\"430\" x2=\"750\" y1=\"504\" y2=\"504\" stroke=\"#0F7F5A\" stroke-width=\"5\"/><text x=\"600\" y=\"226\" text-anchor=\"middle\" font-size=\"34\" font-weight=\"700\">맞는 라이각</text><text x=\"600\" y=\"556\" text-anchor=\"middle\" font-size=\"25\">바닥이 고르게 닿음</text><path d=\"M600 690L600 605\" stroke=\"#0F7F5A\" stroke-width=\"8\" fill=\"none\" marker-end=\"url(#a)\"/><circle cx=\"600\" cy=\"700\" r=\"13\" fill=\"#fff\" stroke=\"#0F0F0E\" stroke-width=\"3\"/><text x=\"600\" y=\"745\" text-anchor=\"middle\" font-size=\"25\" font-weight=\"700\">똑바로 출발</text><g transform=\"rotate(9 1055 500)\"><path d=\"M895 466Q892 500 910 500L1060 500Q1088 500 1084 455L1072 388Q1064 368 1042 378L918 438Z\" fill=\"#D9D8CE\" stroke=\"#0F0F0E\" stroke-width=\"3\"/><line x1=\"940\" x2=\"1052\" y1=\"484\" y2=\"484\" stroke=\"#8A8A82\" stroke-width=\"2\"/><line x1=\"946\" x2=\"1052\" y1=\"468\" y2=\"468\" stroke=\"#8A8A82\" stroke-width=\"2\"/><line x1=\"952\" x2=\"1052\" y1=\"452\" y2=\"452\" stroke=\"#8A8A82\" stroke-width=\"2\"/><line x1=\"958\" x2=\"1052\" y1=\"436\" y2=\"436\" stroke=\"#8A8A82\" stroke-width=\"2\"/></g><path d=\"M915.3 429.3L835.3 261.3\" stroke=\"#0F0F0E\" stroke-width=\"11\" stroke-linecap=\"round\"/><line x1=\"810\" x2=\"1130\" y1=\"504\" y2=\"504\" stroke=\"#0F7F5A\" stroke-width=\"5\"/><text x=\"980\" y=\"226\" text-anchor=\"middle\" font-size=\"34\" font-weight=\"700\">플랫</text><text x=\"980\" y=\"556\" text-anchor=\"middle\" font-size=\"25\">토가 먼저 닿음</text><path d=\"M980 690L1075 605\" stroke=\"#B07A1E\" stroke-width=\"8\" fill=\"none\" marker-end=\"url(#a)\"/><circle cx=\"980\" cy=\"700\" r=\"13\" fill=\"#fff\" stroke=\"#0F0F0E\" stroke-width=\"3\"/><text x=\"980\" y=\"745\" text-anchor=\"middle\" font-size=\"25\" font-weight=\"700\">오른쪽으로 출발</text>"
+  },
+  {
+   "file": "02-loft-direction.jpg",
+   "type": "bar",
+   "title": "로프트가 클수록 라이각 1°의 영향이 크다",
+   "sub": "100m를 보냈을 때 페이스가 옆을 보는 거리, 단위 m",
+   "cols": [
+    "5번 24°",
+    "7번 31°",
+    "9번 40°",
+    "PW 45°",
+    "SW 56°"
+   ],
+   "min": 0,
+   "max": 3,
+   "ticks": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "series": [
+    {
+     "values": [
+      "0.8",
+      "1.0",
+      "1.5",
+      "1.7",
+      "2.6"
+     ]
+    }
+   ],
+   "foot": "로프트와 라이각으로 계산한 값입니다. 공이 휘는 양은 넣지 않았습니다"
+  },
+  {
+   "file": "03-before-after.jpg",
+   "type": "line",
+   "title": "두 번호씩 같던 라이각을 0.5° 간격으로",
+   "sub": "캘러웨이 X FORGED STAR PLUS 5번~PW 라이각, 단위 °",
+   "cols": [
+    "5번",
+    "6번",
+    "7번",
+    "8번",
+    "9번",
+    "PW"
+   ],
+   "min": 60,
+   "max": 66,
+   "ticks": [
+    60,
+    62,
+    64,
+    66
+   ],
+   "series": [
+    {
+     "name": "작업 전",
+     "values": [
+      "62",
+      "62",
+      "64",
+      "64",
+      "65",
+      "65"
+     ]
+    },
+    {
+     "name": "작업 후",
+     "values": [
+      "61.5",
+      "62",
+      "62.5",
+      "63",
+      "63.5",
+      "64"
+     ]
+    }
+   ],
+   "foot": "골프채공작소 라이·로프트 차트 실측"
+  }
+ ]
+}
