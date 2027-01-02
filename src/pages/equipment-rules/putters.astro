@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { glossaryCount } from '../../lib/glossaryCount';
 
 const putterRulesSchema = {
   '@context': 'https://schema.org',
@@ -376,7 +377,7 @@ const faqSchema = {
         </a>
         <a href="/glossary" class="related-card">
           <p class="related-card-eyebrow">GLOSSARY</p>
-          <h3 class="related-card-title">용어사전 (109개)</h3>
+          <h3 class="related-card-title">용어사전 ({glossaryCount}개)</h3>
           <p class="related-card-body">제로토크 퍼터·페이스 밸런스·토 행 같은 퍼터 용어 정의는 용어사전에서.</p>
         </a>
         <a href="/book/part-12" class="related-card">

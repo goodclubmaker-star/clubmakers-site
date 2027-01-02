@@ -5,7 +5,7 @@ import { groupOf } from '../lib/journalGroups';
 const currentPath = Astro.url.pathname;
 
 // 메뉴 구조 (2027.01 정리)
-// 손님이 하려는 일로 나눈다: 피팅 받기 / 수리·가격 / 찾아보기 / 앱 / 공작소. 글은 아랫줄(readMenu)에 하나씩 따로 둔다
+// 손님이 하려는 일로 나눈다: 피팅 받기 / 증상과 사례 / 수리·가격 / 찾아보기 / 앱 / 공작소. 글은 아랫줄(readMenu)에 하나씩 따로 둔다
 // 아랫줄의 '연재'는 일지의 연재 모음으로 간다. 바이오메카닉스만 따로 꺼냈다. (NEW) 표시는 쓰지 않는다.
 const menuGroups = [
   {
@@ -17,22 +17,28 @@ const menuGroups = [
     items: [
       { href: '/fitting',        label: '클럽 피팅' },
       { href: '/swing-analysis', label: '스윙분석' },
-      { href: '/topics',         label: '증상·처방' },
       { href: '/goodfitting',    label: '굿피팅 시스템' },
       { href: '/system',         label: '피팅 시스템·장비' },
       { href: '/fitting-faq',    label: '피팅 FAQ' },
     ],
   },
   {
-    label: '작업·가격',
+    label: '증상·사례',
+    items: [
+      { href: '/topics',       label: '증상별 진단' },
+      { href: '/case-studies', label: '케이스 스터디' },
+      { href: '/swing-report/', label: '스윙 리포트' },
+      { href: '/reviews',      label: '손님 후기 (당근)' },
+    ],
+  },
+  {
+    label: '수리·가격',
     items: [
       { href: '/workshop#estimate', label: '작업 가격 계산기' },
       { href: '/workshop',      label: '공임 안내' },
       { href: '/price',         label: '그립·샤프트·헤드 가격표' },
       { href: '/shipping',      label: '택배 접수·발송' },
       { href: '/workshop-qna',  label: '수리 Q&A' },
-      { href: '/case-studies',  label: '케이스 스터디' },
-      { href: '/reviews',       label: '손님 후기 (당근)' },
     ],
   },
   {

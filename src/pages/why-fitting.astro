@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { glossaryCount } from '../lib/glossaryCount';
 
 // AI 검색용 Article schema
 const articleSchema = {
@@ -304,7 +305,7 @@ const articleSchema = {
         <a href="/glossary" class="resource-card">
           <p class="resource-card-label">REFERENCE</p>
           <h3 class="resource-card-title">클럽피팅 용어사전</h3>
-          <p class="resource-card-sub">109개 용어 정리</p>
+          <p class="resource-card-sub">{glossaryCount}개 용어 정리</p>
           <p class="resource-card-desc">
             F2P, MOI, EI, CPM, Spin Loft 등 — 책에서 사용한 용어의 정의와 PART 참조.
           </p>

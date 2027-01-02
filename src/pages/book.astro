@@ -3,6 +3,7 @@
 // 『실제적인 클럽피팅』 책 랜딩 페이지 (재구성)
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { glossaryCount } from '../lib/glossaryCount';
 
 const pageTitle = "『실제적인 클럽피팅』 — 채기웅 저";
 const pageDescription = "25년 클럽피팅 현장에서 정리한 본문 14 PART, 약 600페이지의 클럽피팅 매뉴얼. 전체 내용 온라인 무료 열람. 인터뷰부터 론치모니터, 통합 결정과 문제 해결까지. 클럽피터·클럽메이커·깊이 공부하는 골퍼를 위한 책.";
@@ -255,7 +256,7 @@ const audiences = [
           <p class="cta-card-label">REFERENCE</p>
           <h3 class="cta-card-title">클럽피팅 용어사전</h3>
           <p class="cta-card-desc">
-            책에서 사용한 109개 용어의 정의와 PART 참조.
+            책에서 사용한 용어 {glossaryCount}개의 정의와 PART 참조.
           </p>
           <span class="cta-card-arrow">→</span>
         </a>
