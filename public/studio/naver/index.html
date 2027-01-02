@@ -52,7 +52,7 @@ const DAILY=2; // 하루에 권하는 편수
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}return null};
 const lsJson=(k,d)=>{try{return JSON.parse(ls(k))||d}catch(_){return d}};
 let token=ls('studioToken')||'',board={},tab='todo',kindF='',lastSync=0;
-const st=p=>board[p.slug]?.status||'todo';
+const st=p=>board[p.slug]?.status||(memos[p.slug]?.skip?'skip':'todo'); // 메모에 skip 이 있으면 겹치는 글
 const day=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 async function api(path,body){
   const r=await fetch('/api/studio/'+path,{cache:'no-store',method:body?'POST':'GET',headers:{authorization:'Bearer '+token,...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)});
@@ -91,7 +91,7 @@ async function sync(loud){
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)};
 const kind=p=>p.category==='analysis'?'스윙 리포트':p.category==='series'?'연재':/column|trends/.test(p.category)?'칼럼':'작업일지';
 const stText={posted:'네이버에 올림',skip:'안 올림'};
-const rowHtml=(p,pick)=>{const b=board[p.slug],on=st(p)==='posted';return `<div class="row${pick?' pick':''}"><button class="chk" type="button" role="checkbox" aria-checked="${on}" aria-label="네이버에 올림: ${nvEsc(p.title)}" data-c="${nvEsc(p.slug)}"><i>✓</i></button><button class="item" type="button" data-s="${nvEsc(p.slug)}"><b>${nvEsc(p.title)}</b><span>${kind(p)} · ${new Date(p.pubDate).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}${stText[st(p)]?` · <i class="ok">${stText[st(p)]}${b.auto?' (자동 확인)':''}</i>`:''}${memos[p.slug]?' · '+nvEsc(memos[p.slug].key):''}${st(p)==='todo'&&seoBad(p)?` · <i class="no">제목 보완 ${seoBad(p)}</i>`:''}</span></button></div>`};
+const rowHtml=(p,pick)=>{const b=board[p.slug],on=st(p)==='posted';return `<div class="row${pick?' pick':''}"><button class="chk" type="button" role="checkbox" aria-checked="${on}" aria-label="네이버에 올림: ${nvEsc(p.title)}" data-c="${nvEsc(p.slug)}"><i>✓</i></button><button class="item" type="button" data-s="${nvEsc(p.slug)}"><b>${nvEsc(p.title)}</b><span>${kind(p)} · ${new Date(p.pubDate).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}${stText[st(p)]?` · <i class="ok">${stText[st(p)]}${b?.auto?' (자동 확인)':''}</i>`:''}${memos[p.slug]?' · '+nvEsc(memos[p.slug].key):''}${st(p)==='todo'&&seoBad(p)?` · <i class="no">제목 보완 ${seoBad(p)}</i>`:''}</span></button></div>`};
 // 오늘 올릴 글: 최근 글부터, 오늘 올린 것과 종류가 겹치지 않게
 function picks(){
   const today=day(Date.now()),done=posts.filter(p=>st(p)==='posted'&&(board[p.slug].at||'').slice(0,10)===today),used=new Set(done.map(kind)),out=[];
@@ -154,7 +154,7 @@ async function open(p){
 }
 function mark(){
   const b=board[cur.slug],on=st(cur)==='posted',url=b?.url||'';
-  $('#stN').innerHTML=on?`네이버에 올림${b.auto?' (자동 확인)':''}${b.at?' · '+nvEsc(b.at.slice(0,10)):''}${url?` · <a href="${nvEsc(url)}" target="_blank" rel="noopener">네이버 글 보기</a>`:''}`:st(cur)==='skip'?'안 올릴 글로 빼 두었습니다.':'아직 올리지 않은 글입니다.';
+  $('#stN').innerHTML=on?`네이버에 올림${b.auto?' (자동 확인)':''}${b.at?' · '+nvEsc(b.at.slice(0,10)):''}${url?` · <a href="${nvEsc(url)}" target="_blank" rel="noopener">네이버 글 보기</a>`:''}`:st(cur)==='skip'?'안 올릴 글로 빼 두었습니다. '+nvEsc(memos[cur.slug]?.skip||''):'아직 올리지 않은 글입니다.';
   $('#url').value=url;$('#done').textContent=on?'주소 저장':'네이버에 올렸어요';
   $('#skip').textContent=on?'체크 지우기':st(cur)==='skip'?'올릴 글로 되돌리기':'이 글은 네이버에 안 올리기';
   $('#bD').innerHTML=on?'✓<br>올림':'4 올렸어요<br>체크';

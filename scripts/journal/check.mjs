@@ -97,6 +97,23 @@ if (report) {
   hit(/부상|수술|재활|통증|디스크|골절|관절염|엘보|진단서|질환|병원|복용|시니어|\d+\s*(세|살)(?![가-힣])|\d{2}대\s|신장|체중|키\s*\d{3}|직업|거주/, '건강·신상');
   no(!/\.(png|webp)\)/.test(body), '리포트에는 사진을 넣지 않습니다');
 }
+// 중복: 같은 측정으로 쓴 리포트, 같은 헤드 모델, 문장이 많이 겹치는 글
+{
+  const main = (t) => t.split('## 자주 묻는 질문')[0].replace(/\]\([^)]*\)/g, ']').replace(/\\~/g, '~');
+  const nums = (t) => new Set(main(t).match(/(?<![\d.])\d{1,3}(?:,\d{3})*\.\d+(?![\d.])/g)?.map((n) => String(parseFloat(n.replace(/,/g, '')))) ?? []);
+  const grams = (t) => { const s = main(t).replace(/[^가-힣]/g, ''), o = new Set(); for (let i = 0; i + 12 <= s.length; i++) o.add(s.slice(i, i + 12)); return o; };
+  const both = (x, y) => [...x].filter((v) => y.has(v));
+  const myN = nums(body), myG = grams(body);
+  for (const f of readdirSync(dir)) if (f !== path.basename(file) && f.endsWith('.md')) {
+    const o = readFileSync(path.join(dir, f), 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    if (!o) continue;
+    const same = both(myN, nums(o[2])), og = grams(o[2]), share = both(myG, og).length / (Math.min(myG.size, og.size) || 1);
+    no(!(report && /^category: *"?analysis/m.test(o[1]) && same.length >= 3), `같은 측정으로 쓴 리포트로 보임: ${f} (겹치는 값 ${same.slice(0, 6).join(', ')})`);
+    no(share < 0.35, `문장이 ${Math.round(share * 100)}% 겹치는 글이 있음: ${f}`);
+    const hm = g('headModel');
+    no(!hm || o[1].match(/^headModel: *"?(.*?)"?$/m)?.[1] !== hm, `같은 헤드 모델 글이 있음: ${f}. 새 글 대신 그 글에 실측값을 더합니다`);
+  }
+}
 const ni = a.indexOf('--names');
 if (ni > 0) {
   for (const raw of readFileSync(a[ni + 1], 'utf8').split('\n')) {
