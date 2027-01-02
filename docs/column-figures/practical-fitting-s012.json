@@ -1,0 +1,32 @@
+{
+ "slug": "2027-01-02-practical-fitting-s012",
+ "figures": [
+  {
+   "file": "01-order.jpg",
+   "type": "svg",
+   "title": "데이터를 읽는 순서",
+   "sub": "위 단계가 흔들리면 아래 수치는 참고값입니다",
+   "foot": "『실제적인 클럽피팅』 PART 2 2절",
+   "kind": "설명용",
+   "body": "<rect x=\"330\" y=\"180\" width=\"540\" height=\"104\" rx=\"8\" fill=\"#0F2922\"/><text x=\"600.0\" y=\"226.0\" text-anchor=\"middle\" font-size=\"33\" font-weight=\"700\" fill=\"#fff\">1. 타점</text><text x=\"600.0\" y=\"266.0\" text-anchor=\"middle\" font-size=\"22\" fill=\"#fff\">힐·토·상단·하단</text><path d=\"M600 286V314\" stroke=\"#0F0F0E\" stroke-width=\"4\" marker-end=\"url(#a)\"/><rect x=\"330\" y=\"318\" width=\"540\" height=\"104\" rx=\"8\" fill=\"#0F7F5A\"/><text x=\"600.0\" y=\"364.0\" text-anchor=\"middle\" font-size=\"33\" font-weight=\"700\" fill=\"#fff\">2. 에너지 전달</text><text x=\"600.0\" y=\"404.0\" text-anchor=\"middle\" font-size=\"22\" fill=\"#fff\">볼스피드·스매시</text><path d=\"M600 424V452\" stroke=\"#0F0F0E\" stroke-width=\"4\" marker-end=\"url(#a)\"/><rect x=\"330\" y=\"456\" width=\"540\" height=\"104\" rx=\"8\" fill=\"#3F9A7C\"/><text x=\"600.0\" y=\"502.0\" text-anchor=\"middle\" font-size=\"33\" font-weight=\"700\" fill=\"#fff\">3. 방향</text><text x=\"600.0\" y=\"542.0\" text-anchor=\"middle\" font-size=\"22\" fill=\"#fff\">페이스·패스</text><path d=\"M600 562V590\" stroke=\"#0F0F0E\" stroke-width=\"4\" marker-end=\"url(#a)\"/><rect x=\"330\" y=\"594\" width=\"540\" height=\"104\" rx=\"8\" fill=\"#B07A1E\"/><text x=\"600.0\" y=\"640.0\" text-anchor=\"middle\" font-size=\"33\" font-weight=\"700\" fill=\"#fff\">4. 볼 비행</text><text x=\"600.0\" y=\"680.0\" text-anchor=\"middle\" font-size=\"22\" fill=\"#fff\">발사각·스핀·거리</text>"
+  },
+  {
+   "file": "02-impact-map.jpg",
+   "type": "svg",
+   "title": "타점에 따라 공이 달라진다",
+   "sub": "드라이버 페이스를 정면에서 본 모습, 오른손 골퍼",
+   "foot": "『실제적인 클럽피팅』 PART 2 2절 · 출발 방향은 페이스 곡면에 따라 달라집니다",
+   "kind": "설명용",
+   "body": "<path d=\"M330 560Q300 420 380 330Q480 235 640 240Q840 250 890 360Q920 470 850 560Q760 625 600 625Q420 625 330 560Z\" fill=\"#D9D8CE\" stroke=\"#0F0F0E\" stroke-width=\"4\"/><circle cx=\"605\" cy=\"435\" r=\"9\" fill=\"#0F0F0E\"/><text x=\"605\" y=\"476\" text-anchor=\"middle\" font-size=\"21\" fill=\"#3d3833\">무게중심 앞</text><circle cx=\"605\" cy=\"300\" r=\"25\" fill=\"#B07A1E\" stroke=\"#fff\" stroke-width=\"4\"/><circle cx=\"605\" cy=\"570\" r=\"25\" fill=\"#B07A1E\" stroke=\"#fff\" stroke-width=\"4\"/><circle cx=\"400\" cy=\"435\" r=\"25\" fill=\"#B07A1E\" stroke=\"#fff\" stroke-width=\"4\"/><circle cx=\"815\" cy=\"435\" r=\"25\" fill=\"#B07A1E\" stroke=\"#fff\" stroke-width=\"4\"/><text x=\"605\" y=\"186\" text-anchor=\"middle\" font-size=\"28\" font-weight=\"700\">상단</text><text x=\"605\" y=\"219\" text-anchor=\"middle\" font-size=\"23\">발사각 높게 · 스핀 감소</text><text x=\"605\" y=\"668\" text-anchor=\"middle\" font-size=\"28\" font-weight=\"700\">하단</text><text x=\"605\" y=\"701\" text-anchor=\"middle\" font-size=\"23\">발사각 낮게 · 스핀 증가</text><text x=\"280\" y=\"420\" text-anchor=\"end\" font-size=\"28\" font-weight=\"700\">힐</text><text x=\"280\" y=\"453\" text-anchor=\"end\" font-size=\"23\">페이드 스핀</text><text x=\"280\" y=\"486\" text-anchor=\"end\" font-size=\"28\" font-weight=\"700\"></text><text x=\"280\" y=\"519\" text-anchor=\"end\" font-size=\"23\">우측으로 휨</text><text x=\"930\" y=\"420\" text-anchor=\"start\" font-size=\"28\" font-weight=\"700\">토</text><text x=\"930\" y=\"453\" text-anchor=\"start\" font-size=\"23\">드로우 스핀</text><text x=\"930\" y=\"486\" text-anchor=\"start\" font-size=\"28\" font-weight=\"700\"></text><text x=\"930\" y=\"519\" text-anchor=\"start\" font-size=\"23\">좌측으로 휨</text>"
+  },
+  {
+   "file": "03-routine.jpg",
+   "type": "svg",
+   "title": "표준 판단 루틴 5단계",
+   "sub": "3단계 스트레스 테스트는 건너뛰지 않습니다",
+   "foot": "『실제적인 클럽피팅』 PART 2 8절",
+   "kind": "설명용",
+   "body": "<circle cx=\"230\" cy=\"220\" r=\"38\" fill=\"#0F7F5A\"/><text x=\"230\" y=\"233\" text-anchor=\"middle\" font-size=\"36\" font-weight=\"700\" fill=\"#fff\">1</text><text x=\"310\" y=\"233\" font-size=\"36\" font-weight=\"700\">기초 안정성</text><text x=\"960\" y=\"233\" text-anchor=\"end\" font-size=\"32\" fill=\"#3d3833\">5~8구</text><path d=\"M230 262V288\" stroke=\"#8A8A82\" stroke-width=\"4\"/><circle cx=\"230\" cy=\"332\" r=\"38\" fill=\"#0F7F5A\"/><text x=\"230\" y=\"345\" text-anchor=\"middle\" font-size=\"36\" font-weight=\"700\" fill=\"#fff\">2</text><text x=\"310\" y=\"345\" font-size=\"36\" font-weight=\"700\">패턴 확인</text><text x=\"960\" y=\"345\" text-anchor=\"end\" font-size=\"32\" fill=\"#3d3833\">8~12구</text><path d=\"M230 374V400\" stroke=\"#8A8A82\" stroke-width=\"4\"/><circle cx=\"230\" cy=\"444\" r=\"38\" fill=\"#B07A1E\"/><text x=\"230\" y=\"457\" text-anchor=\"middle\" font-size=\"36\" font-weight=\"700\" fill=\"#fff\">3</text><text x=\"310\" y=\"457\" font-size=\"36\" font-weight=\"700\">스트레스 테스트</text><text x=\"960\" y=\"457\" text-anchor=\"end\" font-size=\"32\" fill=\"#3d3833\">5~8구</text><path d=\"M230 486V512\" stroke=\"#8A8A82\" stroke-width=\"4\"/><circle cx=\"230\" cy=\"556\" r=\"38\" fill=\"#0F7F5A\"/><text x=\"230\" y=\"569\" text-anchor=\"middle\" font-size=\"36\" font-weight=\"700\" fill=\"#fff\">4</text><text x=\"310\" y=\"569\" font-size=\"36\" font-weight=\"700\">비교 검증</text><text x=\"960\" y=\"569\" text-anchor=\"end\" font-size=\"32\" fill=\"#3d3833\">필요할 때</text><path d=\"M230 598V624\" stroke=\"#8A8A82\" stroke-width=\"4\"/><circle cx=\"230\" cy=\"668\" r=\"38\" fill=\"#0F7F5A\"/><text x=\"230\" y=\"681\" text-anchor=\"middle\" font-size=\"36\" font-weight=\"700\" fill=\"#fff\">5</text><text x=\"310\" y=\"681\" font-size=\"36\" font-weight=\"700\">최종 확인</text><text x=\"960\" y=\"681\" text-anchor=\"end\" font-size=\"32\" fill=\"#3d3833\">3~5구</text>"
+  }
+ ]
+}
