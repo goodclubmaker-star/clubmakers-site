@@ -3,6 +3,7 @@
 // 홈 화면 재구성 — 4개 동선을 한눈에
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { glossaryCount } from '../lib/glossaryCount';
 
 const pageTitle = "클럽메이커스";
 const pageDescription = "서울 양재 데이터 기반 골프 클럽 피팅 전문 골프채공작소 클럽메이커스. 스윙·측정 데이터를 분석해 샤프트·길이·라이각·밸런스를 설계하고 제작까지 완결. 25년 경력, K-VEST 키네마틱 분석. 서울 서초구 양재동.";
@@ -62,7 +63,7 @@ const resources = [
   },
   {
     title: "클럽피팅 용어사전",
-    sub: "109개 용어 정리",
+    sub: `${glossaryCount}개 용어 정리`,
     desc: "F2P, MOI, EI, CPM, Spin Loft, 카운터밸런싱 — 책에서 사용한 용어의 정의와 PART 참조.",
     href: "/glossary",
     label: "REFERENCE",

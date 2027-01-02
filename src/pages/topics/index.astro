@@ -114,9 +114,9 @@ const pageKeywords = "골프채공작소, 양재 골프채공작소, 골프 슬�
         <a href="#card-04" class="topics-sticky-chip">04 · 탄도·스핀</a>
         <a href="#card-05" class="topics-sticky-chip">05 · 리듬·타이밍</a>
         <a href="#card-06" class="topics-sticky-chip">06 · SW·MOI</a>
-        <a href="#card-07" class="topics-sticky-chip topics-sticky-chip-new">07 · 그린 사이드</a>
-        <a href="#card-08" class="topics-sticky-chip topics-sticky-chip-new">08 · 퍼팅</a>
-        <a href="#card-09" class="topics-sticky-chip topics-sticky-chip-new">09 · 클럽 자체</a>
+        <a href="#card-07" class="topics-sticky-chip">07 · 그린 사이드</a>
+        <a href="#card-08" class="topics-sticky-chip">08 · 퍼팅</a>
+        <a href="#card-09" class="topics-sticky-chip">09 · 클럽 자체</a>
         <a href="#card-10" class="topics-sticky-chip">10 · 절대 금지</a>
         <a href="#card-11" class="topics-sticky-chip">11 · 클럽별</a>
         <a href="#card-12" class="topics-sticky-chip">12 · 복합 문제</a>
@@ -253,7 +253,7 @@ const pageKeywords = "골프채공작소, 양재 골프채공작소, 골프 슬�
           <span class="topic-card-arrow">→</span>
         </a>
 
-        <a href="/topics/short-game" id="card-07" class="topic-card topic-card-new">
+        <a href="/contact/" id="card-07" class="topic-card">
           <p class="topic-num">07</p>
           <h3 class="topic-card-label">그린 사이드</h3>
           <p class="topic-card-title">웨지·어프로치·벙커</p>
@@ -263,10 +263,10 @@ const pageKeywords = "골프채공작소, 양재 골프채공작소, 골프 슬�
             <li>"칩샷할 때 자꾸 토핑이 나요"</li>
           </ul>
           <p class="topic-card-desc">바운스·그라인드·로프트 갭이 핵심. 웨지 4자루 구성도 함께 봅니다.</p>
-          <span class="topic-card-arrow">→</span>
+          <span class="topic-card-arrow">예약·문의로 상담 →</span>
         </a>
 
-        <a href="/topics/putter" id="card-08" class="topic-card topic-card-new">
+        <a href="/contact/" id="card-08" class="topic-card">
           <p class="topic-num">08</p>
           <h3 class="topic-card-label">퍼팅</h3>
           <p class="topic-card-title">거리감 · 방향성</p>
@@ -276,10 +276,10 @@ const pageKeywords = "골프채공작소, 양재 골프채공작소, 골프 슬�
             <li>"짧은 퍼팅을 자꾸 놓쳐요"</li>
           </ul>
           <p class="topic-card-desc">퍼터 무게·길이·라이각, 그리고 스트로크 타입과의 매칭이 핵심.</p>
-          <span class="topic-card-arrow">→</span>
+          <span class="topic-card-arrow">예약·문의로 상담 →</span>
         </a>
 
-        <a href="/topics/club-condition" id="card-09" class="topic-card topic-card-new">
+        <a href="/contact/" id="card-09" class="topic-card">
           <p class="topic-num">09</p>
           <h3 class="topic-card-label">클럽 자체</h3>
           <p class="topic-card-title">소리 · 진동 · 내구성</p>
@@ -289,7 +289,7 @@ const pageKeywords = "골프채공작소, 양재 골프채공작소, 골프 슬�
             <li>"팔에 무리가 와요"</li>
           </ul>
           <p class="topic-card-desc">헤드 손상·접착 문제, 샤프트 피로, 그립 마모 — 클럽 자체 점검이 먼저.</p>
-          <span class="topic-card-arrow">→</span>
+          <span class="topic-card-arrow">예약·문의로 상담 →</span>
         </a>
 
         <a href="/topics/forbidden-rules" id="card-10" class="topic-card">
@@ -658,22 +658,6 @@ const pageKeywords = "골프채공작소, 양재 골프채공작소, 골프 슬�
     font-style: normal;
     margin-left: 1px;
   }
-  .topic-card-new {
-    position: relative;
-  }
-  .topic-card-new::after {
-    content: 'NEW';
-    position: absolute;
-    top: 16px;
-    right: 20px;
-    background: var(--accent-2);
-    color: white;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    padding: 3px 7px;
-    border-radius: 100px;
-  }
   .grid-sub {
     font-family: var(--sans);
     font-size: 0.95rem;
@@ -695,8 +679,8 @@ const pageKeywords = "골프채공작소, 양재 골프채공작소, 골프 슬�
   /* ============================================ */
   .topics-sticky-bar {
     position: sticky;
-    top: 60px; /* Nav height */
-    z-index: 50;
+    top: var(--nav-h);
+    z-index: 30;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -736,15 +720,6 @@ const pageKeywords = "골프채공작소, 양재 골프채공작소, 골프 슬�
     color: var(--bg, #FFFFFF);
     border-color: var(--accent, #0F2922);
     transform: translateY(-1px);
-  }
-  .topics-sticky-chip-new {
-    border-color: var(--accent-2, #B8985C);
-    color: var(--accent-2, #B8985C);
-  }
-  .topics-sticky-chip-new:hover {
-    background: var(--accent-2, #B8985C);
-    color: var(--bg, #FFFFFF);
-    border-color: var(--accent-2, #B8985C);
   }
 
   /* 모바일에서 sticky bar 위치 미세 조정 */

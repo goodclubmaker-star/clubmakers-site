@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { glossaryCount } from '../../lib/glossaryCount';
 
 // 장비 규정 페이지 — JSON-LD 스키마
 const equipmentRulesSchema = {
@@ -263,7 +264,7 @@ const topics = [
       <div class="related-grid">
         <a href="/glossary" class="related-card">
           <p class="related-card-eyebrow">GLOSSARY</p>
-          <h3 class="related-card-title">용어사전 (109개)</h3>
+          <h3 class="related-card-title">용어사전 ({glossaryCount}개)</h3>
           <p class="related-card-body">COR · CT · MOI · 그루브 · 라이각 같은 용어 정의는 용어사전에서 확인하세요.</p>
         </a>
         <a href="/book" class="related-card">
