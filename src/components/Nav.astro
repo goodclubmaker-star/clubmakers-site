@@ -52,8 +52,7 @@ const menuGroups = [
     ],
   },
   {
-    label: '스윙공작소',
-    badge: 'APP',
+    label: '스윙공작소(스윙분석앱)',
     items: [
       { href: '/swing-app',         label: '무료 스윙분석 앱' },
       { href: '/swing-app/drills/', label: '결점별 연습 드릴' },
@@ -120,7 +119,6 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
               aria-expanded="false"
             >
               {group.label}
-              {group.badge && <span class="nav-badge">{group.badge}</span>}
               <span class="caret" aria-hidden="true">▾</span>
             </button>
             <ul class="nav-dropdown">
@@ -142,7 +140,6 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
             class={'nav-link' + (groupActive(group) ? ' active' : '')}
           >
             {group.label}
-            {group.badge && <span class="nav-badge">{group.badge}</span>}
           </a>
         )}
       </li>
@@ -186,7 +183,7 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
         <li>
           <details class="nav-mobile-fold" name="nav-mobile" open={groupActive(group)}>
             <summary>
-              <span>{group.label}{group.badge && <span class="nav-badge">{group.badge}</span>}</span>
+              <span>{group.label}</span>
               <span class="caret" aria-hidden="true">▾</span>
             </summary>
             {group.items.map((item) => (
@@ -212,7 +209,9 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 56px;
+    height: var(--nav-h);
+    box-sizing: border-box;
+    padding: 0 56px;
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
@@ -264,10 +263,6 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
   .nav-item {
     position: relative;
   }
-  .nav-badge {
-    font-size: 9.5px; font-weight: 700; letter-spacing: .06em; line-height: 1;
-    color: #2C5F4F; border: 1px solid #87A99B; border-radius: 3px; padding: 2px 4px; margin-left: 2px;
-  }
   .nav-link {
     display: inline-flex;
     align-items: center;
@@ -284,6 +279,7 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
     border-top: none;
     border-left: none;
     border-right: none;
+    white-space: nowrap;
   }
   .nav-link:hover {
     color: var(--green);
@@ -300,8 +296,7 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
     color: var(--grey-2);
     transition: transform 0.2s;
   }
-  .has-dropdown:hover .caret,
-  .has-dropdown:focus-within .caret { transform: rotate(180deg); }
+  .nav-item.open .caret { transform: rotate(180deg); }
 
   .nav-dropdown {
     position: absolute;
@@ -322,8 +317,7 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
     pointer-events: none;
     transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
   }
-  .has-dropdown:hover .nav-dropdown,
-  .has-dropdown:focus-within .nav-dropdown {
+  .nav-item.open .nav-dropdown {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -402,7 +396,11 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
     display: none;
     flex-direction: column;
     gap: 4px;
-    padding: 8px;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     background: transparent;
     border: none;
     cursor: pointer;
@@ -428,7 +426,7 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
   .nav-mobile-panel {
     display: none;
     position: fixed;
-    top: 60px;
+    top: var(--nav-h);
     left: 0;
     right: 0;
     background: white;
@@ -437,8 +435,8 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
     z-index: 49;
     padding: 16px 0;
     /* iOS Safari 주소창 대응 — dvh 사용 + safe-area inset */
-    max-height: calc(100vh - 60px);
-    max-height: calc(100dvh - 60px);
+    max-height: calc(100vh - var(--nav-h));
+    max-height: calc(100dvh - var(--nav-h));
     overflow-y: auto;
     padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     -webkit-overflow-scrolling: touch;
@@ -501,8 +499,10 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
   }
   .nav-mobile-cta-top a:active { background: var(--green-deep); }
 
+  @media (min-width: 721px) { .nav-mobile-panel .nav-mobile-cta-top { display: none; } } /* 패드는 위쪽 막대에 예약·문의가 있다 */
+
   /* === 하단 보너스 액션: 전화 / 이메일 === */
-  .nav-mobile-quick-actions {
+  .nav-mobile-panel .nav-mobile-quick-actions {
     display: flex;
     gap: 8px;
     padding: 16px;
@@ -530,62 +530,81 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
     border: 1px solid var(--line) !important;
   }
 
-  @media (max-width: 1100px) {
-    .nav { padding: 16px 32px; gap: 16px; }
-    .nav-menu { font-size: 13.5px; }
-    .nav-link { padding: 10px 11px; }
+  /* 메뉴가 두 줄로 접히지 않게: 좁은 노트북·패드 가로에서는 문구를 빼고 간격을 줄인다 */
+  @media (max-width: 1400px) {
+    .nav { padding: 0 32px; gap: 16px; }
     .logo small { display: none; }
+  }
+  @media (max-width: 1160px) {
+    .nav { padding: 0 24px; gap: 10px; }
+    .nav-menu { font-size: 13.5px; gap: 0; }
+    .nav-link { padding: 10px 9px; }
+    .nav-cta { padding: 10px 16px; }
+  }
+
+  /* 패드 세로·휴대폰: 햄버거 메뉴 */
+  @media (max-width: 1023px) {
+    .nav-menu { display: none; }
+    .nav-cta { margin-left: auto; }
+    .nav-mobile-toggle { display: flex; }
   }
 
   @media (max-width: 720px) {
+    .nav-cta { display: none; } /* 아래 고정 버튼에 예약·문의가 있다 */
+    .logo { font-size: 18px; }
     /* 여섯 개가 두 줄로 모두 보이게 (옆으로 밀어야 보이는 메뉴는 못 찾는다) */
     .read-bar ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 4px 8px; }
     .read-bar a { padding: 9px 4px; text-align: center; }
   }
-
-  @media (max-width: 968px) {
-    .nav {
-      padding: 14px 24px;
-    }
-    .nav-menu { display: none; }
-    .nav-cta { display: none; }
-    .logo small { display: none; }
-    .logo { font-size: 18px; }
-    .nav-mobile-toggle { display: flex; }
-  }
 </style>
 
+<style is:global>
+  :root { --nav-h: 76px; }
+  @media (max-width: 1023px) { :root { --nav-h: 60px; } }
+  /* 메뉴를 펼친 동안 떠 있는 버튼이 메뉴를 가리지 않게 */
+  body.menu-open .kfab, body.menu-open .sap { display: none; }
+</style>
 <script is:inline>
-  // 모바일 햄버거 토글
   document.addEventListener('DOMContentLoaded', () => {
+    // 펼침 메뉴: 마우스는 올리면, 터치와 키보드는 누르면 열리고 다시 누르면 닫힌다
+    const items = [...document.querySelectorAll('.nav-item.has-dropdown')];
+    const set = (item, on) => {
+      item.classList.toggle('open', on);
+      item.querySelector('button').setAttribute('aria-expanded', String(on));
+    };
+    const only = (item) => items.forEach((i) => set(i, i === item));
+    items.forEach((item) => {
+      const button = item.querySelector('button');
+      let byMouse = false;
+      item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { byMouse = true; only(item); } });
+      item.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { byMouse = false; set(item, false); } });
+      button.addEventListener('click', () => {
+        if (byMouse) return; // 마우스로는 이미 열려 있다
+        item.classList.contains('open') ? set(item, false) : only(item);
+      });
+      item.addEventListener('focusout', (e) => { if (e.relatedTarget && !item.contains(e.relatedTarget)) set(item, false); });
+    });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.nav-item')) only(null); });
+
+    // 햄버거 메뉴
     const toggle = document.querySelector('.nav-mobile-toggle');
     const panel = document.querySelector('.nav-mobile-panel');
-    if (!toggle || !panel) return;
+    const mobile = (open) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+      panel.setAttribute('aria-hidden', String(!open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      document.body.classList.toggle('menu-open', open);
+    };
+    toggle.addEventListener('click', () => mobile(toggle.getAttribute('aria-expanded') !== 'true'));
+    panel.addEventListener('click', (e) => { if (e.target.closest('a')) mobile(false); });
+    // 패드를 가로로 돌리면 펼친 채로 남지 않게
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) mobile(false); });
 
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!open));
-      panel.setAttribute('aria-hidden', String(open));
-      // 메뉴 열림시 body 스크롤 잠금
-      document.body.style.overflow = open ? '' : 'hidden';
-    });
-
-    // 모바일 메뉴 안의 링크 클릭 시 메뉴 닫기
-    panel.addEventListener('click', (e) => {
-      if (e.target.tagName === 'A') {
-        toggle.setAttribute('aria-expanded', 'false');
-        panel.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-      }
-    });
-
-    // ESC 키로 메뉴 닫기
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-        toggle.setAttribute('aria-expanded', 'false');
-        panel.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-      }
+      if (e.key !== 'Escape') return;
+      only(null);
+      if (toggle.getAttribute('aria-expanded') === 'true') mobile(false);
     });
   });
 </script>
