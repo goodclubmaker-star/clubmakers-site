@@ -3,6 +3,11 @@
 // 모바일 화면 하단에 고정되는 CTA 바
 // 전화 / 예약·문의 두 개 버튼
 // 모바일(720px 이하)에서만 보임, 데스크톱은 자동 숨김
+// 예약·문의 페이지에서는 같은 페이지로 돌아오지 않게 네이버 예약으로 바로 보낸다
+const onContact = /^\/contact\/?$/.test(Astro.url.pathname);
+const book = onContact
+  ? { href: 'https://naver.me/GfrbfXtX', target: '_blank', rel: 'noopener', title: '네이버 예약', sub: '날짜·시간 선택 →', aria: '네이버 예약 열기 (새 창)' }
+  : { href: '/contact', title: '예약·문의', sub: '바로가기 →', aria: '예약 및 문의 페이지로 이동' };
 ---
 
 <aside class="mobile-cta" aria-label="빠른 연락 메뉴">
@@ -13,11 +18,11 @@
       <span class="mobile-cta-sub">010-4363-5555</span>
     </span>
   </a>
-  <a href="/contact" class="mobile-cta-btn mobile-cta-book" aria-label="예약 및 문의 페이지로 이동">
+  <a href={book.href} target={book.target} rel={book.rel} class="mobile-cta-btn mobile-cta-book" aria-label={book.aria}>
     <span class="mobile-cta-icon" aria-hidden="true">💬</span>
     <span class="mobile-cta-label">
-      <span class="mobile-cta-title">예약·문의</span>
-      <span class="mobile-cta-sub">바로가기 →</span>
+      <span class="mobile-cta-title">{book.title}</span>
+      <span class="mobile-cta-sub">{book.sub}</span>
     </span>
   </a>
 </aside>
@@ -113,4 +118,11 @@
       min-height: 48px;
     }
   }
+</style>
+
+<style is:global>
+  /* 하단 고정 버튼의 높이. 그 위에 얹는 것(계산기 합계, 카톡 버튼)이 이 값을 쓴다 */
+  :root { --cta-h: 0px; }
+  @media (max-width: 720px) { :root { --cta-h: calc(73px + env(safe-area-inset-bottom, 0px)); } }
+  @media (max-width: 360px) { :root { --cta-h: calc(65px + env(safe-area-inset-bottom, 0px)); } }
 </style>

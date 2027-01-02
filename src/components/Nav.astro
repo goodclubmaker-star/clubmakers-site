@@ -561,8 +561,8 @@ const groupActive = (g: (typeof menuGroups)[number]) =>
 <style is:global>
   :root { --nav-h: 76px; }
   @media (max-width: 1023px) { :root { --nav-h: 60px; } }
-  /* 메뉴를 펼친 동안 떠 있는 버튼이 메뉴를 가리지 않게 */
-  body.menu-open .kfab, body.menu-open .sap { display: none; }
+  /* 메뉴를 펼친 동안 떠 있는 버튼이 메뉴를, 계산기를 쓰는 동안 금액을 가리지 않게 */
+  body.menu-open .kfab, body.est-on .kfab { display: none; }
 </style>
 <script is:inline>
   document.addEventListener('DOMContentLoaded', () => {

@@ -89,23 +89,14 @@ const resources = [
       </h1>
 
       <p class="hero-lead">
-        <strong>골프채공작소 클럽메이커스는 서울 서초구 양재동의 클럽피팅 전문 공방입니다.</strong>
-        스윙분석·현재 클럽 실측·론치 데이터·골퍼 인터뷰를 함께 분석해 클럽 사양을 결정하고 직접 제작·조정합니다.
-        피팅부터 샤프트 선정·조립·세팅까지 한 곳에서 완성합니다.
-        키네마틱 시퀀스가 결합된 스윙 분석과 골프채로 시도하는 여러 실험,
-        25년 손에 익은 클럽 작업, 그리고 채기웅 공작소장이 직접 진행하는 클럽피팅 교육 —
-        <strong>골프채를 다루는 네 가지 방식이 한자리에 있습니다.</strong>
+        서울 양재에서 채기웅 공작소장이 <strong>스윙과 클럽을 함께</strong> 점검합니다.
+        피팅부터 수리·조립까지 직접 진행합니다.
       </p>
 
       <div class="hero-cta">
-        <a href="/fitting" class="btn-primary">
-          <span>클럽 피팅</span>
-          <span>→</span>
-        </a>
-        <a href="/first-visit" class="btn-ghost-hero">
-          <span>처음이세요?</span>
-          <span>→</span>
-        </a>
+        <a href="/contact" class="btn-primary"><span>클럽피팅 예약</span><span>→</span></a>
+        <a href="/workshop#estimate" class="btn-ghost-hero"><span>수리비 계산</span><span>→</span></a>
+        <a href="/first-visit" class="hero-first">처음 방문하시나요?</a>
       </div>
 
       <div class="hero-meta">
@@ -124,6 +115,12 @@ const resources = [
           <p class="meta-value">서울 서초구 양재동</p>
         </div>
       </div>
+
+      <p class="hero-about">
+        골프채공작소 클럽메이커스는 서울 서초구 양재동의 클럽피팅 전문 공방입니다.
+        스윙분석과 현재 클럽 실측, 론치 데이터, 골퍼 인터뷰를 함께 보고 클럽 사양을 정해 직접 제작·조정합니다.
+        클럽피팅 교육도 공작소장이 직접 진행합니다.
+      </p>
     </div>
   </section>
 
@@ -512,6 +509,9 @@ const resources = [
     background: var(--bg-soft, rgba(0,0,0,0.02));
     transform: translateX(2px);
   }
+  .hero-first { font-family: var(--sans); font-size: .95rem; color: var(--text); text-decoration: underline; text-underline-offset: 5px; padding: 10px 0; }
+  .hero-first:hover { color: var(--accent); }
+  .hero-about { margin: 2rem 0 0; max-width: 38em; font-family: var(--sans); font-size: .95rem; line-height: 1.8; color: var(--ink-2); }
   .hero-meta {
     display: flex;
     flex-wrap: wrap;
@@ -1001,6 +1001,10 @@ const resources = [
 
   @media (max-width: 480px) {
     .home-hero { padding: 64px 0 56px; }
+    /* 두 버튼을 한 줄에 */
+    .hero-cta { gap: 10px; }
+    .hero-cta .btn-primary, .hero-cta .btn-ghost-hero { flex: 1 1 0; justify-content: center; padding: 16px 10px; gap: .4rem; white-space: nowrap; }
+    .hero-first { flex: 1 0 100%; }
     .philosophy, .paths-section, .resources-section, .about-section, .case-teaser, .location-section { padding: 64px 0; }
     .final-cta { padding: 80px 0; }
     .paths-head, .resources-head { margin-bottom: 2.5rem; }
