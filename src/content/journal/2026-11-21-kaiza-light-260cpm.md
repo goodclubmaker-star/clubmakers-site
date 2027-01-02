@@ -1,9 +1,10 @@
 ---
-title: "미쓰비시 KAIZA LIGHT 드라이버 클럽피팅｜260CPM"
+title: "요넥스 KAIZA LIGHT 드라이버 클럽피팅｜260CPM"
 description: "일본 프리미엄 샤프트만 정답일까요? 국내 브랜드 미오야마(MIOYAMA) 이야기 안녕하세요."
 pubDate: 2026-11-21T00:00:00+09:00
+updatedDate: 2027-01-02T00:00:00+09:00
 category: log
-tags: ["드라이버", "클럽피팅", "CPM", "샤프트교체", "미쓰비시", "KAIZA LIGHT", "260CPM", "드라이버 클럽피팅"]
+tags: ["드라이버", "클럽피팅", "CPM", "샤프트교체", "요넥스", "KAIZA LIGHT", "260CPM", "드라이버 클럽피팅"]
 clubType: driver
 cover: "/images/journal/2026-11-21-kaiza-light-260cpm/01-027b31.jpg"
 draft: false

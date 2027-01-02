@@ -16,6 +16,7 @@ export async function GET() {
       tags: e.data.tags || [],
       category: e.data.category,
       series: e.data.series || '',
+      seriesNo: e.data.seriesNo || 0,
       cover: e.data.cover || '',
       pubDate: e.data.pubDate.toISOString(),
       body: e.body,
