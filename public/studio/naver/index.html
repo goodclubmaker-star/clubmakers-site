@@ -21,25 +21,29 @@ button:focus-visible,a:focus-visible{outline:3px solid #B8985C;outline-offset:2p
 h2.sec{margin:20px 0 8px}
 .tabs{display:flex;gap:6px;margin:0 0 10px}.tabs button{flex:1;min-height:44px;padding:6px 4px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.tabs button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .kinds button{flex:none;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}.kinds button[aria-pressed=true]{border-color:var(--green);color:var(--green);font-weight:700;box-shadow:inset 0 0 0 1px var(--green)}
-.row{display:flex;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 0 10px}.row .item{flex:1;min-width:0;border:0;margin:0;background:none;padding-left:0}.row.pick{border-color:#B8985C}
+.row{display:flex;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 0 10px}.row .item{flex:1;min-width:0;border:0;margin:0;background:none;padding-left:0}
 .chk{flex:none;width:54px;border:0;background:none;cursor:pointer;display:grid;place-items:center}.chk i{width:26px;height:26px;border:2px solid #9aa8a1;border-radius:50%;display:grid;place-items:center;color:transparent;font:700 15px/1 sans-serif}.chk[aria-checked=true] i{background:#087a3b;border-color:#087a3b;color:#fff}
 input{width:100%;min-height:48px;padding:10px 12px;border:1px solid #9aa8a1;border-radius:8px;background:#fff;color:var(--ink);font:inherit}input:focus-visible{outline:3px solid #B8985C;outline-offset:1px}label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
 .btn:disabled{opacity:.55;cursor:default}.link{border:0;background:none;padding:8px 0;font:inherit;font-size:14px;color:var(--green);text-decoration:underline;cursor:pointer}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#bar div{max-width:528px;margin:auto;display:flex;gap:6px}#bar button,#bar a{flex:1;min-height:48px;padding:4px;display:grid;place-items:center;text-align:center;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1.25;text-decoration:none;cursor:pointer}#bar .hit{background:#e7f3ec;border-color:#087a3b;color:#087a3b}#bar #bD{background:#087a3b;border-color:#087a3b;color:#fff}
 #seo{margin-top:12px;font-size:14px}#seo summary{cursor:pointer;font-weight:600;padding:4px 0}#seo ul{margin:4px 0 0;padding:0;list-style:none}#seo li{padding:3px 0}#seo .no,.item .no{color:#a33a12;font-weight:700;font-style:normal}
+.nx{border:2px solid var(--green)}.nx .st{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}.nx h2{font-size:19px;line-height:1.45;margin:6px 0 4px}.nx .two{display:flex;gap:8px}.nx .two .btn{flex:1}
+.q{list-style:none;margin:0 0 16px;padding:0}.q button{display:flex;gap:10px;width:100%;min-height:44px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;text-align:left;padding:6px 2px;cursor:pointer}.q span{flex:none;color:var(--muted);width:4.6em;font-size:13px}.q b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary{cursor:pointer;font-weight:600}#all>summary{padding:12px 0;border-top:1px solid var(--line)}#memo[open] summary{margin-bottom:10px}
+.ord{display:flex;justify-content:space-between;align-items:center}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}#pos{font-size:13px;color:var(--muted)}
+#toast button{margin-left:12px;min-height:32px;padding:2px 10px;border:1px solid #fff;border-radius:6px;background:none;color:#fff;font:inherit;font-size:14px;cursor:pointer}
 #toast{position:fixed;left:16px;right:16px;bottom:86px;z-index:2;max-width:528px;margin:auto;background:#17211d;color:#fff;border-radius:8px;padding:12px 16px;text-align:center}
 </style></head><body><main>
 <nav class="modes" aria-label="작업 고르기"><a href="/studio/serial/">원고 연재</a><a href="/studio/serial/#posts">작업일지 쓰기</a><a href="/studio/serial/#audit">SEO 점검</a><a href="/studio/naver/" aria-current="page">네이버 올리기</a></nav>
-<section id="list"><h1>네이버 올리기</h1><p class="note">글을 고르면 네이버 모바일 양식으로 바꿔 드립니다. 올린 글은 동그라미를 눌러 체크하세요. 이 화면 주소는 <b>myclubmakers.com/naver</b>입니다.</p>
+<section id="list"><h1>네이버 올리기</h1>
 <form class="card" id="login" hidden><label for="pw">작업판 비밀번호</label><p class="note">로그인하면 폰과 PC에서 체크가 똑같이 보이고, 네이버에 올린 글을 자동으로 확인합니다.</p><input id="pw" type="password" autocomplete="current-password" required><button class="btn main" id="lg">로그인</button></form>
-<div id="picks"></div><h2 class="sec">전체 글</h2><div class="tabs" id="tabs"></div><div class="modes kinds" id="kinds"></div><div id="items"><p class="note">글을 불러오는 중입니다.</p></div><button class="btn" id="more" type="button" hidden>더 보기</button><button class="link" id="sync" type="button" hidden>네이버에 올린 글 다시 확인</button></section>
-<section id="post" hidden><a href="#">← 글 목록</a><h1 id="t"></h1><p class="note"><a id="src" target="_blank" rel="noopener">홈페이지 글 보기</a></p>
-<div class="card" id="memo" hidden><h2>검색 메모</h2><dl id="mD"></dl><button class="btn" id="mT" type="button"></button></div>
+<div class="modes kinds" id="kinds"></div><div id="picks"><p class="note">글을 불러오는 중입니다.</p></div><details id="all"><summary>전체 글 보기</summary><div class="tabs" id="tabs"></div><div id="items"></div><button class="btn" id="more" type="button" hidden>더 보기</button><button class="link" id="sync" type="button" hidden>네이버에 올린 글 다시 확인</button></details></section>
+<section id="post" hidden><div class="top"><a href="#">← 목록</a><span id="pos"></span><button class="link" id="next" type="button">다음 글 →</button></div><h1 id="t"></h1><p class="note"><a id="src" target="_blank" rel="noopener">홈페이지 글 보기</a></p>
+<details class="card" id="memo" hidden><summary>검색 메모 보기</summary><dl id="mD"></dl><button class="btn" id="mT" type="button"></button></details>
 <div class="card"><h2>1. 제목</h2><p id="nt" style="margin:0 0 10px;font-weight:700"></p><button class="btn" id="cT" type="button">제목 복사</button><details id="seo"><summary></summary><ul></ul></details></div>
 <div class="card"><h2>2. 본문</h2><p class="note">참고 자료, 함께 볼 글, 홈페이지 원문 링크와 해시태그까지 함께 복사됩니다.</p><button class="btn main" id="cB" type="button">모바일 양식으로 복사</button><button class="btn" id="cP" type="button">글자만 복사</button><div class="prev" id="prev"></div></div>
 <div class="card" id="phC"><h2>3. 사진</h2><p class="note">붙여 넣은 글에 사진이 안 보일 때만 쓰세요. 글자만 복사하면 사진 자리가 [사진 1]처럼 표시됩니다.</p><button class="btn" id="ph" type="button"></button></div>
 <div class="card"><h2>4. 올린 뒤 체크</h2><p class="note" id="stN"></p><label for="url">네이버 글 주소 (안 넣어도 됩니다)</label><input id="url" type="url" inputmode="url" placeholder="https://blog.naver.com/clubmakers/…"><button class="btn nv" id="done" type="button"></button><button class="btn" id="skip" type="button"></button></div>
-<button class="btn" id="next" type="button">다음 올릴 글 보기</button>
 </section></main><nav id="bar" aria-label="올리는 순서" hidden><div><button id="bT" type="button">1 제목<br>복사</button><button id="bB" type="button">2 본문<br>복사</button><a id="bN" href="https://blog.naver.com/clubmakers/postwrite" target="_blank" rel="noopener">3 네이버<br>열기</a><button id="bD" type="button">4 올렸어요<br>체크</button></div></nav><div id="toast" role="status" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="/studio/naver-format.js?v=1"></script>
@@ -48,7 +52,6 @@ input{width:100%;min-height:48px;padding:10px 12px;border:1px solid #9aa8a1;bord
 const $=s=>document.querySelector(s),SITE='https://myclubmakers.com';
 let posts=[],memos={},useMemo=true,shown=20,cur=null,out=null,files=null;
 // ── 체크 상태: 로그인하면 서버에, 아니면 이 기기에 저장한다 ──
-const DAILY=2; // 하루에 권하는 편수
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}return null};
 const lsJson=(k,d)=>{try{return JSON.parse(ls(k))||d}catch(_){return d}};
 let token=ls('studioToken')||'',board={},tab='todo',kindF='',lastSync=0;
@@ -88,24 +91,28 @@ async function sync(loud){
     if(hit.length||loud)toast(hit.length?`네이버에서 ${hit.length}편을 확인해 체크했습니다`:'새로 확인된 글이 없습니다');
   }catch(e){if(loud)toast(e.message)}
 }
-const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)};
+const toast=(m,undo)=>{const t=$('#toast');t.textContent=m;if(undo){const b=document.createElement('button');b.type='button';b.textContent='되돌리기';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,undo?7000:3500)};
 const kind=p=>p.category==='analysis'?'스윙 리포트':p.category==='series'?'연재':/column|trends/.test(p.category)?'칼럼':'작업일지';
 const stText={posted:'네이버에 올림',skip:'안 올림'};
-const rowHtml=(p,pick)=>{const b=board[p.slug],on=st(p)==='posted';return `<div class="row${pick?' pick':''}"><button class="chk" type="button" role="checkbox" aria-checked="${on}" aria-label="네이버에 올림: ${nvEsc(p.title)}" data-c="${nvEsc(p.slug)}"><i>✓</i></button><button class="item" type="button" data-s="${nvEsc(p.slug)}"><b>${nvEsc(p.title)}</b><span>${kind(p)} · ${new Date(p.pubDate).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}${stText[st(p)]?` · <i class="ok">${stText[st(p)]}${b?.auto?' (자동 확인)':''}</i>`:''}${memos[p.slug]?' · '+nvEsc(memos[p.slug].key):''}${st(p)==='todo'&&seoBad(p)?` · <i class="no">제목 보완 ${seoBad(p)}</i>`:''}</span></button></div>`};
-// 오늘 올릴 글: 최근 글부터, 오늘 올린 것과 종류가 겹치지 않게
-function picks(){
-  const today=day(Date.now()),done=posts.filter(p=>st(p)==='posted'&&(board[p.slug].at||'').slice(0,10)===today),used=new Set(done.map(kind)),out=[];
-  const todo=posts.filter(p=>st(p)==='todo').sort((a,b)=>!!memos[b.slug]-!!memos[a.slug]);
-  while(done.length+out.length<DAILY){const p=todo.find(x=>!out.includes(x)&&!used.has(kind(x)))||todo.find(x=>!out.includes(x));if(!p)break;out.push(p);used.add(kind(p))}
-  return{done:done.length,out};
+const rowHtml=p=>{const b=board[p.slug],on=st(p)==='posted';return `<div class="row"><button class="chk" type="button" role="checkbox" aria-checked="${on}" aria-label="네이버에 올림: ${nvEsc(p.title)}" data-c="${nvEsc(p.slug)}"><i>✓</i></button><button class="item" type="button" data-s="${nvEsc(p.slug)}"><b>${nvEsc(p.title)}</b><span>${kind(p)} · ${new Date(p.pubDate).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}${stText[st(p)]?` · <i class="ok">${stText[st(p)]}${b?.auto?' (자동 확인)':''}</i>`:''}${memos[p.slug]?' · '+nvEsc(memos[p.slug].key):''}${st(p)==='todo'&&seoBad(p)?` · <i class="no">제목 보완 ${seoBad(p)}</i>`:''}</span></button></div>`};
+// 올릴 순서: 올라온 날짜순(같은 날 연재는 회차순). '나중에'로 미룬 글은 오늘 하루 맨 뒤로
+let newest=ls('nvOrder')==='new';
+const later=()=>{const l=lsJson('nvLater',{});return l.day===day(Date.now())?l.s:[]};
+function queue(){
+  const l=later(),q=posts.filter(p=>st(p)==='todo'&&(!kindF||kind(p)===kindF))
+    .sort((a,b)=>(new Date(a.pubDate)-new Date(b.pubDate)||(a.seriesNo||0)-(b.seriesNo||0)||(a.slug<b.slug?-1:1))*(newest?-1:1));
+  return[...q.filter(p=>!l.includes(p.slug)),...l.map(s=>q.find(p=>p.slug===s)).filter(Boolean)];
 }
+const todayN=()=>{const t=day(Date.now());return posts.filter(p=>st(p)==='posted'&&(board[p.slug]?.at||'').slice(0,10)===t).length};
 function list(){
-  const k=picks();
-  $('#picks').innerHTML='<h2 class="sec">오늘 올릴 글</h2>'+(k.out.length?k.out.map(p=>rowHtml(p,true)).join(''):`<p class="note">${k.done?`오늘 ${k.done}편 체크했습니다. 더 올리려면 아래에서 고르세요.`:'올릴 글이 없습니다.'}</p>`);
-  const n={todo:0,posted:0,skip:0};posts.forEach(p=>n[st(p)]++);
+  const q=queue(),p=q[0],n={todo:0,posted:0,skip:0},left={};
+  posts.forEach(p=>{n[st(p)]++;if(st(p)==='todo')left[kind(p)]=(left[kind(p)]||0)+1});
+  $('#kinds').innerHTML=['',...new Set(posts.map(kind))].map(v=>`<button type="button" data-k="${v}" aria-pressed="${kindF===v}">${v||'전체'} ${v?left[v]||0:n.todo}</button>`).join('');
+  $('#picks').innerHTML=p?`<div class="card nx"><div class="st"><span>다음 올릴 글 · 남은 ${q.length}편</span><span>오늘 ${todayN()}편 올림</span></div><h2>${nvEsc(memos[p.slug]?.title||p.title)}</h2><p class="note">${kind(p)} · ${new Date(p.pubDate).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}${seoBad(p)?' · 제목 보완 필요':''}</p><button class="btn main" type="button" data-s="${nvEsc(p.slug)}">이 글 올리기</button><div class="two"><button class="btn" type="button" data-n="posted">✓ 이미 올렸어요</button><button class="btn" type="button" data-n="later">나중에</button></div></div>
+<div class="ord"><b>그다음</b><button class="link" type="button" data-o>${newest?'최근 글부터':'오래된 글부터'} ⇅</button></div><ol class="q">${q.slice(1,5).map(x=>`<li><button type="button" data-s="${nvEsc(x.slug)}"><span>${kind(x)}</span><b>${nvEsc(memos[x.slug]?.title||x.title)}</b></button></li>`).join('')||'<li class="note">더 없습니다.</li>'}</ol>`
+    :`<p class="card">${kindF?nvEsc(kindF)+' 글은 모두 정리했습니다. 위에서 다른 종류를 고르세요.':'올릴 글을 모두 정리했습니다.'}</p>`;
   $('#tabs').innerHTML=[['todo','올릴 글'],['posted','올린 글'],['skip','안 올릴 글']].map(([v,t])=>`<button type="button" data-t="${v}" aria-pressed="${tab===v}">${t} ${n[v]}</button>`).join('');
-  $('#kinds').innerHTML=['',...new Set(posts.map(kind))].map(v=>`<button type="button" data-k="${v}" aria-pressed="${kindF===v}">${v||'전체'}</button>`).join('');
-  const l=posts.filter(p=>st(p)===tab&&(!kindF||kind(p)===kindF));
+  const l=tab==='todo'?q:posts.filter(p=>st(p)===tab&&(!kindF||kind(p)===kindF));
   $('#items').innerHTML=l.slice(0,shown).map(p=>rowHtml(p)).join('')||'<p class="note">여기에 해당하는 글이 없습니다.</p>';
   $('#more').hidden=l.length<=shown;
 }
@@ -153,13 +160,16 @@ async function open(p){
   try{const got=await Promise.all(out.imgs.map(async(u,i)=>{const r=await fetch(u);if(!r.ok)throw 0;const f=await r.blob();return new File([f],`${String(i+1).padStart(2,'0')}.${u.split('.').pop()}`,{type:f.type})}));if(cur===p)files=got}catch(_){}
 }
 function mark(){
+  const q=queue(),i=q.indexOf(cur);$('#pos').textContent=i<0?`남은 ${q.length}편`:`${i+1} / ${q.length}`;
   const b=board[cur.slug],on=st(cur)==='posted',url=b?.url||'';
   $('#stN').innerHTML=on?`네이버에 올림${b.auto?' (자동 확인)':''}${b.at?' · '+nvEsc(b.at.slice(0,10)):''}${url?` · <a href="${nvEsc(url)}" target="_blank" rel="noopener">네이버 글 보기</a>`:''}`:st(cur)==='skip'?'안 올릴 글로 빼 두었습니다. '+nvEsc(memos[cur.slug]?.skip||''):'아직 올리지 않은 글입니다.';
   $('#url').value=url;$('#done').textContent=on?'주소 저장':'네이버에 올렸어요';
   $('#skip').textContent=on?'체크 지우기':st(cur)==='skip'?'올릴 글로 되돌리기':'이 글은 네이버에 안 올리기';
   $('#bD').innerHTML=on?'✓<br>올림':'4 올렸어요<br>체크';
 }
-function goNext(){const p=picks().out.find(x=>x!==cur)||posts.find(x=>x!==cur&&st(x)==='todo');location.hash=p?p.slug:''}
+// 지금 글의 다음 차례. 마지막이면 처음 남은 글로
+function nextOf(p,q=queue()){const i=q.indexOf(p);return i<0?q[0]:q[i+1]||q.find(x=>x!==p)}
+function goNext(){const p=nextOf(cur);if(p)location.hash=p.slug;else{location.hash='';toast('남은 글이 없습니다')}}
 let busy=false;
 async function setSt(p,status,url,at){
   if(busy)return false;busy=true;
@@ -167,19 +177,27 @@ async function setSt(p,status,url,at){
 }
 async function finish(){
   const was=st(cur)==='posted',url=$('#url').value.trim();
-  if(!await setSt(cur,'posted',url,was?(board[cur.slug].at||'').slice(0,10):undefined))return;
+  const p=cur,nx=nextOf(p);
+  if(!await setSt(p,'posted',url,was?(board[p.slug].at||'').slice(0,10):undefined))return;
   if(was){mark();return toast('주소를 저장했습니다')}
-  const k=picks();
-  if(k.out.length){goNext();toast('체크했습니다. 오늘 올릴 다음 글입니다')}else{location.hash='';toast(`체크했습니다. 오늘 ${k.done}편 올렸습니다`)}
+  location.hash=nx?nx.slug:'';
+  toast(nx?`체크했습니다 (오늘 ${todayN()}편). 다음 글입니다`:'체크했습니다. 모두 올렸습니다',async()=>{if(await setSt(p,'todo','')){if(location.hash.slice(1)===p.slug)mark();location.hash=p.slug}});
 }
 function route(){const s=decodeURIComponent(location.hash.slice(1)),p=s&&posts.find(x=>x.slug===s);if(p)open(p);else{cur=null;$('#post').hidden=true;$('#bar').hidden=true;$('#list').hidden=false;list();if(s)toast('그 글을 찾지 못했습니다. 올라간 직후라면 잠시 뒤 새로고침해 주세요')}}
 async function copyText(t,m){try{await navigator.clipboard.writeText(t);toast(m);return true}catch(_){toast('복사하지 못했습니다. 본문을 길게 눌러 복사해 주세요')}}
 $('#items').onclick=$('#picks').onclick=async e=>{
   const c=e.target.closest('[data-c]'),b=e.target.closest('[data-s]');
+  const o=e.target.closest('[data-o]'),n=e.target.closest('[data-n]');
   if(b)location.hash=b.dataset.s;
+  if(o){newest=!newest;ls('nvOrder',newest?'new':'old');list()}
+  if(n){
+    const p=queue()[0];if(!p)return;
+    if(n.dataset.n==='later'){ls('nvLater',JSON.stringify({day:day(Date.now()),s:[...later().filter(x=>x!==p.slug),p.slug]}));list();return toast('오늘은 맨 뒤로 미뤘습니다')}
+    if(await setSt(p,'posted','','')){list();toast('올린 글로 옮겼습니다',async()=>{if(await setSt(p,'todo',''))list()})}
+  }
   if(c){const p=posts.find(x=>x.slug===c.dataset.c),on=st(p)==='posted';
     // 아래 목록에서 체크하는 것은 예전에 올린 글 정리로 보고 오늘 올린 편수에 넣지 않는다
-    if(await setSt(p,on?'todo':'posted','',c.closest('#picks')?undefined:'')){list();toast(on?'체크를 지웠습니다':'네이버에 올림으로 체크했습니다')}}
+    if(await setSt(p,on?'todo':'posted','','')){list();toast(on?'체크를 지웠습니다':'네이버에 올림으로 체크했습니다')}}
 };
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;shown=20;list()}};
 $('#kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(b){kindF=b.dataset.k;shown=20;list()}};
