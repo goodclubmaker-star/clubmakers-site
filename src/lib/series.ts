@@ -1,6 +1,7 @@
 // 공작소 일지 연재 정의
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { SWING_MECHANICS_PLAN } from './swingMechanicsPlan';
+import { KINEMATIC_PRACTICE_PLAN } from './kinematicPracticePlan';
 
 export const SERIES: Record<string, { name: string; short: string; path: string; lead: string; plan?: { no: number; part: string; title: string }[] }> = {
   'practical-fitting': {
@@ -15,6 +16,13 @@ export const SERIES: Record<string, { name: string; short: string; path: string;
     path: '/journal/series/swing-mechanics/',
     plan: SWING_MECHANICS_PLAN,
     lead: '키네마틱 시퀀스와 스트레칭·라이딩·패닝을 출발점으로, 골반에서 클럽까지 힘과 에너지가 전달되는 과정을 논문으로 검토합니다. 널리 알려진 설명 가운데 확인된 것과 아직 가설인 것을 나누고, 교정 방법에는 근거의 수준을 함께 적습니다.',
+  },
+  'kinematic-practice': {
+    name: '피팅룸에서 읽는 키네마틱 체인',
+    short: '키네마틱 체인 실전편',
+    path: '/journal/series/kinematic-practice/',
+    plan: KINEMATIC_PRACTICE_PLAN,
+    lead: '키네마틱 시퀀스 그래프를 실제로 읽고 첫 시타를 정하는 과정을 사례로 따라갑니다. 그래프에서 본 것, 가능한 원인, 먼저 시험할 한 가지, 그 판단을 뒤집을 결과를 차례로 적습니다. 원리는 「골프 스윙 바이오메카닉스」 연재에서 다룹니다.',
   },
 };
 

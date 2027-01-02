@@ -105,7 +105,7 @@ const tabs = [
       <section class="section jsec" id="series">
         <div class="section-content-narrow">
           <p class="section-eyebrow">{GROUPS.series.en} · {GROUPS.series.name}</p>
-          {seriesList.map((x) => (
+          {seriesList.filter((x) => x.count > 0).map((x) => (
             <div class="series-block">
               <a href={x.path} class="series-banner">
                 <span class="series-banner-eyebrow">연재</span>
