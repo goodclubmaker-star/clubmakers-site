@@ -1,13 +1,13 @@
 ---
 title: "여섯 번 모두 패닝인데 왜 세 번만 거리가 줄었을까"
 description: "키네마틱 시퀀스 그래프에서 여섯 샷 모두 상체가 먼저 빨라졌는데 거리는 세 번만 줄었습니다. 모든 샷에 있는 특징이 왜 원인 후보에서 밀리는지 사례로 따라갑니다."
-pubDate: 2027-01-03T00:00:00+09:00
+pubDate: 2027-01-02T00:00:00+09:00
 category: series
 series: kinematic-practice
 seriesNo: 1
 seriesPart: "사례로 시작하기"
 tags: ["키네마틱 시퀀스", "패닝", "키네마틱 체인", "타점", "볼스피드", "클럽피팅", "K-VEST"]
-cover: "/images/journal/2027-01-03-fanning-every-shot-distance-loss/02-ball-speed.jpg"
+cover: "/images/journal/2027-01-02-fanning-every-shot-distance-loss/02-ball-speed.jpg"
 naverMobile: true
 draft: false
 ---
@@ -20,7 +20,7 @@ draft: false
 
 먼저 키네마틱 시퀀스 그래프입니다. 다운스윙 초기에 흉곽이 골반보다 얼마나 빨랐는지만 뽑았습니다.
 
-![여섯 샷의 다운스윙 초기 흉곽 우세 정도를 비교한 막대 그래프, 54에서 62도 매초 사이](/images/journal/2027-01-03-fanning-every-shot-distance-loss/01-initial-gap.jpg)
+![여섯 샷의 다운스윙 초기 흉곽 우세 정도를 비교한 막대 그래프, 54에서 62도 매초 사이](/images/journal/2027-01-02-fanning-every-shot-distance-loss/01-initial-gap.jpg)
 
 여섯 샷 모두 흉곽이 골반보다 초당 54°에서 62° 빨랐습니다. 상체가 하체보다 먼저 빨라지는 이 모양을 패닝(fanning)이라고 부릅니다. 세 가지 패턴의 뜻은 [스트레칭·라이딩·패닝 글](/journal/2026-12-30-stretching-riding-fanning-downswing/)에 정리했습니다.
 
@@ -39,7 +39,7 @@ draft: false
 | 5 | 55 | 99mph | 146mph | 중앙 |
 | 6 | 58 | 100mph | 139mph | 힐 |
 
-![샷마다의 볼스피드와 타점, 중앙에 맞은 세 샷은 146에서 148, 힐에 맞은 세 샷은 138에서 139](/images/journal/2027-01-03-fanning-every-shot-distance-loss/02-ball-speed.jpg)
+![샷마다의 볼스피드와 타점, 중앙에 맞은 세 샷은 146에서 148, 힐에 맞은 세 샷은 138에서 139](/images/journal/2027-01-02-fanning-every-shot-distance-loss/02-ball-speed.jpg)
 
 관찰한 것만 적으면 이렇습니다.
 
@@ -48,7 +48,7 @@ draft: false
 - 힐에 맞은 세 샷은 모두 오른쪽으로 13m 넘게 벗어났습니다.
 - 패닝은 잘 맞은 샷에도, 거리가 줄어든 샷에도 있습니다.
 
-![중앙에 맞은 세 샷과 힐에 맞은 세 샷의 평균 헤드스피드와 볼스피드 비교](/images/journal/2027-01-03-fanning-every-shot-distance-loss/03-center-vs-heel.jpg)
+![중앙에 맞은 세 샷과 힐에 맞은 세 샷의 평균 헤드스피드와 볼스피드 비교](/images/journal/2027-01-02-fanning-every-shot-distance-loss/03-center-vs-heel.jpg)
 
 거리가 줄어든 이유는 스윙이 느려져서가 아닙니다. 헤드스피드는 힐 샷이 오히려 0.6mph 높았습니다. 같은 속도로 휘둘렀는데 공에 전달된 속도가 8.3mph 모자랐습니다.
 

@@ -1,13 +1,13 @@
 ---
 title: "여러 문제가 보일 때 첫 시타는 무엇부터 바꿀까"
 description: "키네마틱 시퀀스 그래프와 타구 자료에서 문제가 여럿 보일 때 무엇부터 시험할지 정하는 세 가지 질문과, 평소대로·바꿔서·다시 평소대로 치는 비교 시타를 사례로 설명합니다."
-pubDate: 2027-01-03T00:00:00+09:00
+pubDate: 2027-01-02T00:00:00+09:00
 category: series
 series: kinematic-practice
 seriesNo: 2
 seriesPart: "사례로 시작하기"
 tags: ["키네마틱 시퀀스", "비교 시타", "클럽피팅", "타점", "패닝", "키네마틱 체인", "K-VEST"]
-cover: "/images/journal/2027-01-03-first-test-priority-kinematic-graph/02-priority.jpg"
+cover: "/images/journal/2027-01-02-first-test-priority-kinematic-graph/02-priority.jpg"
 naverMobile: true
 draft: false
 ---
@@ -16,12 +16,12 @@ draft: false
 
 ## 사례: 후보가 둘일 때
 
-[앞 글](/journal/2027-01-03-fanning-every-shot-distance-loss/)의 골퍼는 드라이버 여섯 샷 가운데 세 샷에서 볼스피드가 평균 8.3mph 낮았습니다. 그래프와 타구 자료에서 눈에 띈 것은 두 가지였습니다.
+[앞 글](/journal/2027-01-02-fanning-every-shot-distance-loss/)의 골퍼는 드라이버 여섯 샷 가운데 세 샷에서 볼스피드가 평균 8.3mph 낮았습니다. 그래프와 타구 자료에서 눈에 띈 것은 두 가지였습니다.
 
 - 힐 타점: 거리가 줄어든 세 샷에만 있었습니다.
 - 초기 패닝: 여섯 샷 모두에 있었습니다.
 
-![힐 타점과 초기 흉곽 우세가 거리가 줄어든 샷과 잘 맞은 샷에 각각 몇 번 나타났는지 비교한 그래프](/images/journal/2027-01-03-first-test-priority-kinematic-graph/01-candidates.jpg)
+![힐 타점과 초기 흉곽 우세가 거리가 줄어든 샷과 잘 맞은 샷에 각각 몇 번 나타났는지 비교한 그래프](/images/journal/2027-01-02-first-test-priority-kinematic-graph/01-candidates.jpg)
 
 둘을 한꺼번에 고치려 하면 무엇이 효과가 있었는지 알 수 없습니다. 그래서 하나를 고릅니다.
 
@@ -49,7 +49,7 @@ draft: false
 
 ## 무엇부터 볼지 정하는 세 가지 질문
 
-![첫 시타를 고르는 세 가지 질문을 순서대로 적은 그림](/images/journal/2027-01-03-first-test-priority-kinematic-graph/02-priority.jpg)
+![첫 시타를 고르는 세 가지 질문을 순서대로 적은 그림](/images/journal/2027-01-02-first-test-priority-kinematic-graph/02-priority.jpg)
 
 1. **손실과 같은 샷에 매번 함께 나타나는가.** 모든 샷에 늘 있는 특징은 잘 맞은 샷과 나쁜 샷의 차이를 설명하지 못합니다.
 2. **한 가지만 바꿔 시험할 수 있고, 바로 되돌릴 수 있는가.** 그립을 짧게 잡는 것은 다음 샷에 되돌릴 수 있습니다. 스윙에 대한 말은 몸에 남아 되돌리기 어렵습니다.
@@ -67,7 +67,7 @@ draft: false
 
 골프채공작소의 제안은 같은 클럽으로 세 묶음을 치는 것입니다.
 
-![평소대로 5구, 그립을 12밀리미터 짧게 잡고 5구, 다시 평소대로 5구를 치는 비교 시타 순서](/images/journal/2027-01-03-first-test-priority-kinematic-graph/03-aba-test.jpg)
+![평소대로 5구, 그립을 12밀리미터 짧게 잡고 5구, 다시 평소대로 5구를 치는 비교 시타 순서](/images/journal/2027-01-02-first-test-priority-kinematic-graph/03-aba-test.jpg)
 
 1. 평소대로 5구를 칩니다.
 2. 그립을 12mm 짧게 잡고 5구를 칩니다. 스윙에 대한 말은 하지 않습니다.
