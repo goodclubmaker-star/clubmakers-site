@@ -1,0 +1,54 @@
+{
+ "slug": "2027-01-02-tour-ad-ll-ml-hl-wood-shaft",
+ "figures": [
+  {
+   "file": "01-bend-profile.jpg",
+   "type": "svg",
+   "title": "Tour AD LL·ML·HL 강성 분포",
+   "sub": "색이 진할수록 단단한 구간",
+   "foot": "미국 총판 Pro's Choice 공식 제원을 보고 골프채공작소가 그렸습니다",
+   "kind": "설명용",
+   "body": "<text x=\"430\" y=\"212\" text-anchor=\"middle\" font-size=\"25\" fill=\"#6B6B64\">버트(손잡이 쪽)</text><text x=\"690\" y=\"212\" text-anchor=\"middle\" font-size=\"25\" fill=\"#6B6B64\">중간</text><text x=\"950\" y=\"212\" text-anchor=\"middle\" font-size=\"25\" fill=\"#6B6B64\">팁(헤드 쪽)</text><text x=\"70\" y=\"312\" font-size=\"52\" font-weight=\"700\" fill=\"#6F7675\">LL</text><text x=\"70\" y=\"348\" font-size=\"24\">낮은 탄도</text><rect x=\"305\" y=\"250\" width=\"250\" height=\"120\" rx=\"6\" fill=\"#6F7675\" fill-opacity=\"0.28\"/><text x=\"430\" y=\"321\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#0F0F0E\">펌+</text><rect x=\"565\" y=\"250\" width=\"250\" height=\"120\" rx=\"6\" fill=\"#6F7675\" fill-opacity=\"1\"/><text x=\"690\" y=\"321\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#fff\">베리 스티프+</text><rect x=\"825\" y=\"250\" width=\"250\" height=\"120\" rx=\"6\" fill=\"#6F7675\" fill-opacity=\"1\"/><text x=\"950\" y=\"321\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#fff\">베리 스티프+</text><text x=\"70\" y=\"467\" font-size=\"52\" font-weight=\"700\" fill=\"#1F5FA8\">ML</text><text x=\"70\" y=\"503\" font-size=\"24\">중간 탄도</text><rect x=\"305\" y=\"405\" width=\"250\" height=\"120\" rx=\"6\" fill=\"#1F5FA8\" fill-opacity=\"0.28\"/><text x=\"430\" y=\"476\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#0F0F0E\">펌+</text><rect x=\"565\" y=\"405\" width=\"250\" height=\"120\" rx=\"6\" fill=\"#1F5FA8\" fill-opacity=\"0.6\"/><text x=\"690\" y=\"476\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#0F0F0E\">스티프+</text><rect x=\"825\" y=\"405\" width=\"250\" height=\"120\" rx=\"6\" fill=\"#1F5FA8\" fill-opacity=\"1\"/><text x=\"950\" y=\"476\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#fff\">베리 스티프+</text><text x=\"70\" y=\"622\" font-size=\"52\" font-weight=\"700\" fill=\"#B5382B\">HL</text><text x=\"70\" y=\"658\" font-size=\"24\">높은 탄도</text><rect x=\"305\" y=\"560\" width=\"250\" height=\"120\" rx=\"6\" fill=\"#B5382B\" fill-opacity=\"0.6\"/><text x=\"430\" y=\"631\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#0F0F0E\">스티프+</text><rect x=\"565\" y=\"560\" width=\"250\" height=\"120\" rx=\"6\" fill=\"#B5382B\" fill-opacity=\"0.28\"/><text x=\"690\" y=\"631\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#0F0F0E\">펌+</text><rect x=\"825\" y=\"560\" width=\"250\" height=\"120\" rx=\"6\" fill=\"#B5382B\" fill-opacity=\"0.6\"/><text x=\"950\" y=\"631\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#0F0F0E\">스티프+</text>"
+  },
+  {
+   "file": "02-launch.jpg",
+   "type": "svg",
+   "title": "이름이 곧 탄도입니다",
+   "sub": "LL은 Low, ML은 Mid, HL은 High Launch",
+   "foot": "높이 차이를 알아보기 쉽게 그린 그림이며 측정값이 아닙니다",
+   "kind": "설명용",
+   "body": "<line x1=\"120\" x2=\"1080\" y1=\"660\" y2=\"660\" stroke=\"#0F7F5A\" stroke-width=\"5\"/><circle cx=\"130\" cy=\"648\" r=\"11\" fill=\"#fff\" stroke=\"#0F0F0E\" stroke-width=\"3\"/><path d=\"M140 645Q640 -268 1060 655\" fill=\"none\" stroke=\"#B5382B\" stroke-width=\"7\"/><text x=\"620\" y=\"237.0\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#B5382B\">HL 높은 탄도</text><path d=\"M140 645Q640 12 1060 655\" fill=\"none\" stroke=\"#1F5FA8\" stroke-width=\"7\"/><text x=\"620\" y=\"377.0\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#1F5FA8\">ML 중간 탄도</text><path d=\"M140 645Q640 252 1060 655\" fill=\"none\" stroke=\"#6F7675\" stroke-width=\"7\"/><text x=\"620\" y=\"497.0\" text-anchor=\"middle\" font-size=\"31\" font-weight=\"700\" fill=\"#6F7675\">LL 낮은 탄도</text>"
+  },
+  {
+   "file": "03-torque.jpg",
+   "type": "bar",
+   "title": "무게가 올라가면 토크는 줄어든다",
+   "sub": "무게대별 S 또는 X 플렉스 토크, 단위 °",
+   "cols": [
+    "50g대 S",
+    "60g대 S",
+    "70g대 S",
+    "80g대 X"
+   ],
+   "min": 0,
+   "max": 6,
+   "ticks": [
+    0,
+    2,
+    4,
+    6
+   ],
+   "series": [
+    {
+     "values": [
+      "4.6",
+      "3.9",
+      "3.6",
+      "3.3"
+     ]
+    }
+   ],
+   "foot": "Pro's Choice 공식 제원. LL·ML·HL 모두 같은 값입니다"
+  }
+ ]
+}
