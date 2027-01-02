@@ -1,114 +1,47 @@
 ---
-// SwingAppPromo.astro — 스윙공작소 앱 안내 (작은 하단 카드)
-// - 첫 방문 후 8초 또는 화면 40% 스크롤 시 한 번 등장
-// - 닫으면 14일간 다시 안 뜸 (localStorage, 실패해도 페이지 정상)
-// - /swing-app, /contact, /price 등 '도착지' 페이지에선 안 뜸
-// - 데스크톱: 왼쪽 아래 / 모바일: 하단 CTA 바 위, 카카오 버튼 피해서 왼쪽
+// SwingAppPromo.astro — 스윙공작소 앱 안내 배너
+// 본문이 끝나는 곳(맨 아래 메뉴 위)에 놓인다. 화면을 가리는 팝업은 쓰지 않는다.
+// 첫 화면(도구 소개에 이미 있음)과 '도착지' 페이지에서는 나오지 않는다.
 const STORE_URL = 'https://apps.apple.com/kr/app/%EC%8A%A4%EC%9C%99%EA%B3%B5%EC%9E%91%EC%86%8C-ai-%EA%B3%A8%ED%94%84%EC%8A%A4%EC%9C%99-%EB%B6%84%EC%84%9D/id6795053627';
-const hidePaths = ['/swing-app', '/contact', '/price', '/404'];
-const show = !hidePaths.some((p) => Astro.url.pathname.startsWith(p));
+const hidePaths = ['/swing-app', '/contact', '/price', '/workshop', '/404'];
+const path = Astro.url.pathname;
+const show = path !== '/' && !hidePaths.some((p) => path === p || path.startsWith(p + '/'));
 ---
 
 {show && (
-  <aside class="sap" id="sap" role="dialog" aria-label="스윙공작소 앱 안내" hidden>
-    <button type="button" class="sap-close" id="sap-close" aria-label="닫기">×</button>
-    <p class="sap-eyebrow">골프채공작소가 만든 무료 앱</p>
-    <p class="sap-title">내 스윙, 왜 그런지 영상 하나로</p>
-    <p class="sap-desc">스윙공작소 — AI 골프스윙 분석. 결점과 그 이유, 연습 방향까지 무료로 확인하세요.</p>
-    <!-- PC: 휴대폰 카메라로 찍어서 설치 -->
-    <div class="sap-qr">
-      <img src="/images/swing-app-qr.svg" width="96" height="96" alt="스윙공작소 App Store QR 코드" loading="lazy" />
-      <div class="sap-qr-text">
-        <p class="sap-qr-lead">iPhone 카메라로 찍으면<br />바로 설치 화면이 열립니다</p>
-        <a class="sap-more" href="/swing-app">앱 소개 보기 →</a>
+  <aside class="sap" aria-label="스윙공작소 앱 안내">
+    <div class="sap-in">
+      <div class="sap-text">
+        <p class="sap-eyebrow">골프채공작소가 만든 무료 앱 · iPhone</p>
+        <p class="sap-title">내 스윙, 왜 그런지 영상 하나로</p>
+        <p class="sap-desc">스윙공작소는 스윙 영상으로 결점과 그 이유, 연습 방향을 알려 주는 무료 앱입니다.</p>
+        <div class="sap-btns">
+          <a class="sap-store" href={STORE_URL} target="_blank" rel="noopener noreferrer">App Store에서 받기</a>
+          <a class="sap-more" href="/swing-app">앱 소개 보기 →</a>
+        </div>
+      </div>
+      <!-- PC: 휴대폰 카메라로 찍어서 설치 -->
+      <div class="sap-qr">
+        <img src="/images/swing-app-qr.svg" width="104" height="104" alt="스윙공작소 App Store QR 코드" loading="lazy" />
+        <p>iPhone 카메라로<br />찍으면 열립니다</p>
       </div>
     </div>
-    <!-- 모바일: 바로 설치 -->
-    <div class="sap-btns">
-      <a class="sap-store" href={STORE_URL} target="_blank" rel="noopener noreferrer">App Store에서 받기</a>
-      <a class="sap-more" href="/swing-app">자세히 →</a>
-    </div>
-    <p class="sap-note">iPhone 앱입니다</p>
   </aside>
 )}
 
-{show && (
-  <script is:inline>
-    (function () {
-      var KEY = 'sapDismissedUntil';
-      var box = document.getElementById('sap');
-      if (!box) return;
-      try {
-        var until = Number(localStorage.getItem(KEY) || 0);
-        if (until > Date.now()) return;
-      } catch (e) {}
-      var shown = false;
-      function open() {
-        if (shown) return; shown = true;
-        box.hidden = false;
-        requestAnimationFrame(function () { box.classList.add('sap-in'); });
-        window.removeEventListener('scroll', onScroll);
-      }
-      function close() {
-        box.classList.remove('sap-in');
-        setTimeout(function () { box.hidden = true; }, 250);
-        try { localStorage.setItem(KEY, String(Date.now() + 14 * 864e5)); } catch (e) {}
-      }
-      function onScroll() {
-        var h = document.documentElement.scrollHeight - window.innerHeight;
-        if (h > 0 && window.scrollY / h > 0.4) open();
-      }
-      setTimeout(open, 8000);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      document.getElementById('sap-close').addEventListener('click', close);
-      box.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', close); });
-    })();
-  </script>
-)}
-
 <style>
-  .sap {
-    position: fixed; left: 20px; bottom: 20px; z-index: 60;
-    width: 340px; max-width: calc(100vw - 40px);
-    background: #fff; border: 1px solid #E2DACA; border-top: 3px solid #2C5F4F; border-radius: 4px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.12);
-    padding: 18px 18px 14px;
-    font-family: "Pretendard", system-ui, sans-serif;
-    opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s;
-  }
-  .sap.sap-in { opacity: 1; transform: none; }
-  .sap[hidden] { display: none; }
-  .sap-close {
-    position: absolute; top: 6px; right: 8px; width: 32px; height: 32px;
-    border: 0; background: none; font-size: 22px; line-height: 1; color: #6B6358; cursor: pointer;
-  }
-  .sap-eyebrow { margin: 0 0 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: #2C5F4F; }
-  .sap-title { margin: 0 0 6px; padding-right: 20px; font-family: "Noto Serif KR", serif; font-size: 17px; font-weight: 600; color: #1F1B16; line-height: 1.4; word-break: keep-all; }
-  .sap-desc { margin: 0 0 14px; font-size: 13.5px; line-height: 1.6; color: #3A332A; word-break: keep-all; }
-  .sap-btns { display: flex; align-items: center; gap: 14px; }
-  .sap-store {
-    background: #2C5F4F; color: #fff !important; text-decoration: none;
-    font-size: 14px; font-weight: 700; padding: 10px 14px; border-radius: 3px;
-  }
+  .sap { background: var(--bg-soft); border-top: 1px solid var(--line); padding: 44px 24px; }
+  .sap-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+  .sap p { margin: 0; }
+  .sap-eyebrow { font-size: 12.5px; font-weight: 600; letter-spacing: .03em; color: #2C5F4F; }
+  .sap .sap-title { margin: 8px 0 6px; font-family: var(--font-serif); font-size: 22px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .sap-desc { font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+  .sap-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 18px; }
+  .sap-store { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 4px; background: #2C5F4F; color: #fff; font-size: 14.5px; font-weight: 700; }
   .sap-store:hover { background: #224A3D; }
-  .sap-more { color: #2C5F4F; text-decoration: none; font-size: 13.5px; font-weight: 600; }
-  .sap-note { margin: 10px 0 0; font-size: 11.5px; color: #6B6358; }
-
-  /* PC(마우스 환경)에선 QR, 터치 환경에선 버튼 */
-  .sap-btns, .sap-note { display: none; }
-  .sap-qr { display: flex; align-items: center; gap: 14px; }
-  .sap-qr img { display: block; width: 96px; height: 96px; border: 1px solid #E2DACA; border-radius: 3px; flex: none; }
-  .sap-qr-lead { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: #1F1B16; font-weight: 600; word-break: keep-all; }
-  @media (max-width: 720px), (hover: none) {
-    .sap-qr { display: none; }
-    .sap-btns { display: flex; }
-    .sap-note { display: block; }
-  }
-
-  @media (max-width: 720px) {
-    /* 하단 CTA 바(76px) 위, 오른쪽 카카오 버튼(약 64px 폭)은 피해서 */
-    .sap { left: 12px; right: 76px; bottom: 88px; width: auto; max-width: none; padding: 14px 14px 12px; }
-    .sap-title { font-size: 15.5px; }
-    .sap-desc { font-size: 13px; margin-bottom: 12px; }
-  }
+  .sap-more { display: inline-flex; align-items: center; min-height: 44px; color: #2C5F4F; font-size: 14.5px; font-weight: 600; }
+  .sap-qr { flex: none; text-align: center; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .sap-qr img { display: block; margin: 0 auto 8px; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+  @media (max-width: 720px), (hover: none) { .sap-qr { display: none; } }
+  @media (max-width: 720px) { .sap { padding: 36px 24px; } .sap .sap-title { font-size: 20px; } }
 </style>
