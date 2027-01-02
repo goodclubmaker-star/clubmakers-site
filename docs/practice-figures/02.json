@@ -1,0 +1,59 @@
+{
+ "slug": "2027-01-03-first-test-priority-kinematic-graph",
+ "figures": [
+  {
+   "file": "01-candidates.jpg",
+   "type": "bar",
+   "title": "어느 쪽이 거리 손실과 함께 나타났나",
+   "sub": "여섯 샷 가운데 그 특징이 보인 샷의 수",
+   "cols": [
+    "힐 타점",
+    "초기 흉곽 우세"
+   ],
+   "min": 0,
+   "max": 4,
+   "ticks": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "series": [
+    {
+     "name": "잘 맞은 3샷",
+     "values": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "거리가 줄어든 3샷",
+     "values": [
+      3,
+      3
+     ]
+    }
+   ],
+   "foot": "교육용 합성 사례. 손님을 잰 값이 아닙니다"
+  },
+  {
+   "file": "02-priority.jpg",
+   "type": "svg",
+   "kind": "설명용",
+   "title": "첫 시타를 고르는 세 가지 질문",
+   "sub": "여러 신호가 보일 때 먼저 시험할 하나를 정하는 순서",
+   "foot": "골프채공작소의 제안입니다. 연구로 검증된 절차가 아닙니다",
+   "body": "<rect x=\"70\" y=\"185\" width=\"1060\" height=\"125\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#C9D3CE\" stroke-width=\"2\"/><circle cx=\"125\" cy=\"247\" r=\"26\" fill=\"#0F2922\"/><text x=\"125\" y=\"257\" font-size=\"26\" font-weight=\"700\" fill=\"#FFFFFF\" text-anchor=\"middle\">1</text><text x=\"175\" y=\"237\" font-size=\"28\" font-weight=\"700\" fill=\"#0F0F0E\" text-anchor=\"start\">손실과 같은 샷에 매번 함께 나타나는가</text><text x=\"175\" y=\"279\" font-size=\"21\" font-weight=\"400\" fill=\"#5d6a64\" text-anchor=\"start\">힐 타점은 거리가 줄어든 세 샷 모두. 흉곽 우세는 잘 맞은 샷에도 있음</text><line x1=\"600\" y1=\"314\" x2=\"600\" y2=\"343\" stroke=\"#0F2922\" stroke-width=\"3\" marker-end=\"url(#a)\"/><rect x=\"70\" y=\"350\" width=\"1060\" height=\"125\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#C9D3CE\" stroke-width=\"2\"/><circle cx=\"125\" cy=\"412\" r=\"26\" fill=\"#0F2922\"/><text x=\"125\" y=\"422\" font-size=\"26\" font-weight=\"700\" fill=\"#FFFFFF\" text-anchor=\"middle\">2</text><text x=\"175\" y=\"402\" font-size=\"28\" font-weight=\"700\" fill=\"#0F0F0E\" text-anchor=\"start\">한 가지만 바꿀 수 있고, 바로 되돌릴 수 있는가</text><text x=\"175\" y=\"444\" font-size=\"21\" font-weight=\"400\" fill=\"#5d6a64\" text-anchor=\"start\">그립을 짧게 잡는 것은 바로 되돌림. 스윙 지시는 몸에 남을 수 있음</text><line x1=\"600\" y1=\"479\" x2=\"600\" y2=\"508\" stroke=\"#0F2922\" stroke-width=\"3\" marker-end=\"url(#a)\"/><rect x=\"70\" y=\"515\" width=\"1060\" height=\"125\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#C9D3CE\" stroke-width=\"2\"/><circle cx=\"125\" cy=\"577\" r=\"26\" fill=\"#0F2922\"/><text x=\"125\" y=\"587\" font-size=\"26\" font-weight=\"700\" fill=\"#FFFFFF\" text-anchor=\"middle\">3</text><text x=\"175\" y=\"567\" font-size=\"28\" font-weight=\"700\" fill=\"#0F0F0E\" text-anchor=\"start\">그 시험이 두 설명을 갈라 주는가</text><text x=\"175\" y=\"609\" font-size=\"21\" font-weight=\"400\" fill=\"#5d6a64\" text-anchor=\"start\">타점이 돌아와도 볼스피드가 그대로면 길이 가설을 낮춤</text><text x=\"600\" y=\"712\" font-size=\"22\" font-weight=\"600\" fill=\"#0F2922\" text-anchor=\"middle\">어느 일이 시간상 먼저 일어났는지는, 위 셋이 같을 때만 참고합니다</text>"
+  },
+  {
+   "file": "03-aba-test.jpg",
+   "type": "svg",
+   "kind": "설명용",
+   "title": "평소대로, 바꿔서, 다시 평소대로",
+   "sub": "한 가지만 바꾸고 원래 조건으로 돌아와 확인하는 시타",
+   "foot": "조건마다 5구는 예비 비교입니다. 차이가 작으면 횟수를 늘립니다",
+   "body": "<rect x=\"70\" y=\"200\" width=\"320\" height=\"170\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#C9D3CE\" stroke-width=\"2\"/><text x=\"230\" y=\"262\" font-size=\"28\" font-weight=\"700\" fill=\"#0F0F0E\" text-anchor=\"middle\">A₁ 평소대로</text><text x=\"230\" y=\"312\" font-size=\"22\" font-weight=\"400\" fill=\"#5d6a64\" text-anchor=\"middle\">5구</text><line x1=\"396\" y1=\"285\" x2=\"432\" y2=\"285\" stroke=\"#0F2922\" stroke-width=\"3\" marker-end=\"url(#a)\"/><rect x=\"440\" y=\"200\" width=\"320\" height=\"170\" rx=\"14\" fill=\"#F3E3C3\" stroke=\"#C9D3CE\" stroke-width=\"2\"/><text x=\"600\" y=\"262\" font-size=\"28\" font-weight=\"700\" fill=\"#0F0F0E\" text-anchor=\"middle\">B 그립을 12mm 짧게</text><text x=\"600\" y=\"312\" font-size=\"22\" font-weight=\"400\" fill=\"#5d6a64\" text-anchor=\"middle\">5구, 스윙 지시 없음</text><line x1=\"766\" y1=\"285\" x2=\"802\" y2=\"285\" stroke=\"#0F2922\" stroke-width=\"3\" marker-end=\"url(#a)\"/><rect x=\"810\" y=\"200\" width=\"320\" height=\"170\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#C9D3CE\" stroke-width=\"2\"/><text x=\"970\" y=\"262\" font-size=\"28\" font-weight=\"700\" fill=\"#0F0F0E\" text-anchor=\"middle\">A₂ 다시 평소대로</text><text x=\"970\" y=\"312\" font-size=\"22\" font-weight=\"400\" fill=\"#5d6a64\" text-anchor=\"middle\">5구</text><rect x=\"70\" y=\"420\" width=\"1060\" height=\"130\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#C9D3CE\" stroke-width=\"2\"/><text x=\"110\" y=\"470\" font-size=\"24\" font-weight=\"700\" fill=\"#0F0F0E\" text-anchor=\"start\">조건마다 적는 것</text><text x=\"110\" y=\"515\" font-size=\"23\" font-weight=\"400\" fill=\"#5d6a64\" text-anchor=\"start\">타점 위치, 볼스피드, 헤드스피드, 좌우로 벗어난 거리</text><rect x=\"70\" y=\"585\" width=\"1060\" height=\"120\" rx=\"14\" fill=\"#E9EFEC\" stroke=\"#0F2922\" stroke-width=\"2\"/><text x=\"110\" y=\"633\" font-size=\"24\" font-weight=\"700\" fill=\"#0F2922\" text-anchor=\"start\">A₂가 A₁과 비슷해야 합니다</text><text x=\"110\" y=\"676\" font-size=\"22\" font-weight=\"400\" fill=\"#0F2922\" text-anchor=\"start\">A₂도 B처럼 좋아졌다면 몸이 풀렸거나 익숙해진 것일 수 있습니다</text>"
+  }
+ ]
+}
