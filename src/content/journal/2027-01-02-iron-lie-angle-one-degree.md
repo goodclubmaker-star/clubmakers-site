@@ -5,7 +5,7 @@ pubDate: 2027-01-02T00:00:00+09:00
 category: column
 tags: ["아이언", "라이각", "라이각 조정", "업라이트", "플랫", "클럽피팅", "lie angle"]
 clubType: iron
-cover: "/images/journal/2027-01-02-iron-lie-angle-one-degree/01-upright-flat.jpg"
+cover: "/images/products/work-lie-angle.jpg"
 naverMobile: true
 draft: false
 ---
